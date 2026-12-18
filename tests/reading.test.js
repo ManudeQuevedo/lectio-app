@@ -1,0 +1,7 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {seed,recordReading,recordReflection,xp,streak,bestStreak,pagesToday,validState} from "../lib/reading.js";
+const values={chapter:"Capítulo 1",liked:"Me gustó la idea de mejorar poco a poco.",why:"Permite generar cambios sostenibles.",critique:"No todas las situaciones son iguales.",apply:"Voy a revisar mi rutina diaria.",action:"Mañana escribiré una lista a las 7."};
+test("registro de lectura calcula XP y protege reflexión pendiente",()=>{const s=recordReading(seed(),"atomic",15,20,true,"2026-12-18");assert.equal(xp(s),40);assert.equal(pagesToday(s,new Date(2026,11,18)),15);assert.throws(()=>recordReading(s,"atomic",16,3,false));assert.equal(validState(s),true);});
+test("reflexión exige aplicación y evita duplicados",()=>{const s=recordReading(seed(),"atomic",15,20,true,"2026-12-18");assert.throws(()=>recordReflection(s,"atomic",{...values,action:""}));const next=recordReflection(s,"atomic",values,null,"2026-12-18");assert.equal(xp(next),65);assert.equal(next.books[0].pendingReflection,false);assert.throws(()=>recordReflection(next,"atomic",values));});
+test("racha y récord",()=>{let s=recordReading(seed(),"atomic",10,5,false,"2026-12-16");s=recordReading(s,"atomic",20,5,false,"2026-12-17");s=recordReading(s,"atomic",30,5,false,"2026-12-18");assert.equal(streak(s,new Date(2026,11,19)),3);assert.equal(bestStreak(s),3);assert.equal(streak(s,new Date(2026,11,20)),0);});

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@theme inline {
+ --color-background: var(--background); --color-foreground: var(--foreground);
+ --color-card: var(--card); --color-card-foreground: var(--foreground);
+ --color-primary: var(--primary); --color-primary-foreground: #fff;
+ --color-secondary: #ede9fd; --color-secondary-foreground: #5e49ba;
+ --color-muted: #f0f1f5; --color-muted-foreground: #687386;
+ --color-border: #e1e4eb; --color-input: #d8dde7; --color-ring: #9d87ed;
+ --color-destructive: #b73d3b;
+ --radius-lg: .8rem; --radius-md: .55rem; --radius-sm: .35rem;
+ --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+:root{--background:#f6f7fa;--foreground:#202839;--card:#fff;--primary:#7057ce; color-scheme:light}
+*{box-sizing:border-box}body{font-family:var(--font-sans);margin:0;background:var(--background);color:var(--foreground)}button{cursor:pointer}button:disabled{cursor:not-allowed}::selection{background:#ddd3ff}
+dialog::backdrop{background:#11182799}dialog{max-height:90dvh;overflow-y:auto} .cover{aspect-ratio:2/3;object-fit:cover}
