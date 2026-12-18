@@ -78,7 +78,7 @@ Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continú
 | Componentes | shadcn/ui · New York, componentes locales |
 | Iconos | Lucide React |
 | Catálogo | Open Library Search API y Covers API |
-| Persistencia | LocalStorage · esquema `lectio-v1` |
+| Persistencia | Supabase Auth + PostgreSQL (opcional) · LocalStorage para modo local |
 | PWA | Web App Manifest y Service Worker |
 
 La interfaz utiliza una barra lateral en desktop y navegación inferior en mobile. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
@@ -113,7 +113,39 @@ Para desplegar en Vercel, importa este repositorio y selecciona el preset Next.j
 
 ## Privacidad y persistencia
 
-En esta versión, los libros, el progreso y las reflexiones se guardan en el navegador. Desde Ajustes puedes exportar e importar un respaldo JSON, compatible con el esquema del prototipo original. No existe sincronización entre dispositivos ni autenticación todavía; borrar los datos del navegador sin un respaldo puede eliminar tu historial.
+En modo local, los libros y reflexiones se guardan en el navegador. Cuando configuras Supabase, Lectio requiere una cuenta y sincroniza tu estado de lectura privado. La app usa una fila JSONB por usuario para guardar el estado de forma atómica; RLS restringe el acceso a su propietario. El guardado usa una revisión optimista: si otro dispositivo modificó el estado, la app evita sobrescribirlo y permite descargar el borrador y cargar la versión actual. No hay fusión automática de cambios ni suscripciones Realtime. Desde Ajustes puedes exportar e importar un respaldo JSON. Los borradores pendientes se conservan localmente por cuenta; no se sincronizan hasta confirmar el guardado.
+
+## Configurar Supabase
+
+1. Abre el proyecto de Lectio en [Supabase](https://supabase.com/dashboard/project/ohkpasromsqeuhvzzqze).
+2. Revisa que no exista la tabla `lectio_account_state` y aplica una sola vez la migración [supabase/migrations/20261218201411_lectio_account_state.sql](supabase/migrations/20261218201411_lectio_account_state.sql) desde SQL Editor, o mediante Supabase CLI con el proyecto correcto vinculado.
+3. En Project Settings → API Keys copia la **publishable key** (`sb_publishable_...`).
+4. Copia `.env.example` a `.env.local` y configura:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://ohkpasromsqeuhvzzqze.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+No uses la service_role key ni secret keys. En Vercel, configura estas variables y vuelve a desplegar. Activa Email en Authentication y añade la URL local y la URL de producción a las URLs permitidas de Authentication. La aplicación permite crear una cuenta con correo y contraseña e iniciar sesión; si la confirmación de correo está activa, confirma el registro desde el enlace recibido. Si quieres limitar la app a tu cuenta, deshabilita registros nuevos después de crearla.
+
+Verifica la migración en SQL Editor:
+
+```sql
+select tablename, rowsecurity
+from pg_tables
+where schemaname = 'public'
+  and tablename = 'lectio_account_state';
+
+select policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename = 'lectio_account_state';
+```
+
+RLS debe estar activo y las tres políticas deben limitarse a usuarios autenticados propietarios de su propia fila. Antes de considerar la integración lista para producción, prueba dos cuentas distintas, confirma el aislamiento de datos y simula cambios concurrentes en dos dispositivos.
+
+**Estado:** integración y SQL preparados; migración remota, instalación de dependencias y pruebas de extremo a extremo pendientes de verificar.
 
 ## Roadmap
 
@@ -122,8 +154,10 @@ En esta versión, los libros, el progreso y las reflexiones se guardan en el nav
 - [x] Diario de reflexión y aplicación práctica.
 - [x] Interfaz responsive y configuración PWA.
 - [x] Exportación e importación de respaldos.
-- [ ] Autenticación y sincronización con Supabase.
-- [ ] Políticas de seguridad RLS por usuario.
+- [x] Código de autenticación y sincronización con Supabase.
+- [ ] Validar autenticación y sincronización contra el proyecto real.
+- [x] Migración SQL con RLS por usuario.
+- [ ] Aplicar y verificar la migración en la base remota.
 - [ ] Validación del build y despliegue en Vercel.
 - [ ] Verificación de instalación y experiencia móvil.
 

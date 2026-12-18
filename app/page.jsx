@@ -1,2 +1,2 @@
-import Lectio from "@/components/lectio";
-export default function Page(){return <Lectio/>}
+import LectioGate from "@/components/lectio-gate";
+export default function Page(){return <LectioGate/>}
