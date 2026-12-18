@@ -145,3 +145,7 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
 @media(max-width:359px){.auth-frame{padding-top:max(76px,10vh)}}
 @media(max-height:640px) and (min-width:768px){.auth-frame{padding-block:76px 24px}}
 @media(prefers-reduced-motion:reduce){.auth-preferences button{transition:none}}
+
+/* Hardcover-inspired surfaces, consistent across both themes and screen sizes. */
+:root{--card-radius:2px}
+[data-slot="card"],.auth-panel,.glass-surface,.cover{border-radius:var(--card-radius)}
