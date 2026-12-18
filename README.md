@@ -81,7 +81,7 @@ Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continú
 | Persistencia | Supabase Auth + PostgreSQL (opcional) · LocalStorage para modo local |
 | PWA | Web App Manifest y Service Worker |
 
-La interfaz utiliza una barra lateral en desktop y navegación inferior en mobile. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
+La interfaz editorial usa marfil, tinta, verde bosque y terracota, con modo claro/oscuro, barra lateral compactable animada en desktop, navegación inferior en mobile y traducciones EN/ES. El idioma inicial es inglés. Las preferencias se guardan en el navegador. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
 
 ## Instalación local
 
@@ -127,7 +127,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://ohkpasromsqeuhvzzqze.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-No uses la service_role key ni secret keys. En Vercel, configura estas variables y vuelve a desplegar. Activa Email en Authentication y añade la URL local y la URL de producción a las URLs permitidas de Authentication. La aplicación permite crear una cuenta con correo y contraseña e iniciar sesión; si la confirmación de correo está activa, confirma el registro desde el enlace recibido. Si quieres limitar la app a tu cuenta, deshabilita registros nuevos después de crearla.
+También se admiten los alias de servidor `NEXT_SUPABASE_URL` y `NEXT_SUPABASE_PUBLISHABLE_KEY` si tu plataforma no permite el prefijo público. Lectio solo envía al navegador una URL HTTPS de Supabase y una clave con prefijo `sb_publishable_`. No uses la service_role key ni secret keys. En Vercel, configura estas variables y vuelve a desplegar. Activa Email en Authentication y añade la URL local y la URL de producción a las URLs permitidas de Authentication. La aplicación permite crear una cuenta con correo y contraseña e iniciar sesión; si la confirmación de correo está activa, confirma el registro desde el enlace recibido. Si quieres limitar la app a tu cuenta, deshabilita registros nuevos después de crearla.
 
 Verifica la migración en SQL Editor:
 
