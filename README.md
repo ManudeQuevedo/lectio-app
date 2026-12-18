@@ -170,3 +170,25 @@ Una página a la vez.
 ### Editorial theme and catalogue
 
 The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Lectio book-cover placeholder.
+
+
+## Reading reminders, Google sign-in, and anti-abuse setup
+
+The profile supports one-time, daily, and selected-weekday schedules with start/end dates and an IANA time zone. Enable push on each device. On iPhone/iPad (iOS/iPadOS 16.4+), first add Lectio to the Home Screen and launch it there. Push delivery is best effort; OS/browser permissions, offline periods and focus modes may affect delivery. No exact alarm guarantee. Reminder names may appear on the lock screen. The worker claims each reminder once per local day (15-minute dispatch window); failures are not retried to avoid duplicate notifications. Maximum 30 reminders and 10 devices per account.
+
+### 1. Supabase database and worker
+- Apply `supabase/migrations/20261218234100_reading_reminders.sql` using SQL Editor in project `ohkpasromsqeuhvzzqze` or linked CLI. Existing reading data is untouched. RLS restricts each user to their own reminders and subscriptions; only the service role can claim due reminders.
+- Generate a VAPID key pair locally: `npx web-push generate-vapid-keys`. Keep the private key out of Git and Vercel browser configuration. Generate a separate high-entropy scheduler secret (e.g. `openssl rand -hex 32`).
+- Add Supabase Edge Function secrets in the dashboard: `LECTIO_VAPID_PUBLIC_KEY`, `LECTIO_VAPID_PRIVATE_KEY`, `LECTIO_VAPID_SUBJECT` (e.g. mailto:your-real-email), and `LECTIO_CRON_SECRET`. Standard Supabase URL and service role are provided by the Edge runtime.
+- Deploy from the repository with the Supabase CLI authenticated to your **own** project: `supabase functions deploy lectio-reminders --project-ref ohkpasromsqeuhvzzqze --no-verify-jwt`. The endpoint verifies a timestamped HMAC from the scheduler instead of a user JWT.
+- In Supabase Vault, add a secret named `lectio_cron_secret` with exactly the same value as the Edge secret (do not paste it in Git). Run `supabase/sql/enable-reminder-cron.sql` in SQL Editor. Check Cron job history and Edge logs.
+- In Vercel set **only** `LECTIO_VAPID_PUBLIC_KEY` to the public VAPID key and redeploy. Install or refresh the PWA, open Settings, enable notifications, and create a reminder a few minutes ahead. Test both device types.
+
+### 2. Google authentication
+Create an OAuth Web application in Google Cloud, configure the consent screen and allowed test users if applicable, and add the redirect URI `https://ohkpasromsqeuhvzzqze.supabase.co/auth/v1/callback`. Enable Google in Supabase Authentication > Providers and enter the OAuth client ID and secret there, not in the Next.js client. In Supabase URL configuration use `https://lectio-app-eight.vercel.app/` as Site URL and allow only your actual deployed URLs, including the desired preview. On the app, choose Continue with Google.
+
+### 3. Protect authentication
+- In Supabase Authentication, keep email confirmation on; configure a minimum password length of 12 and reasonable rate limits. Enable CAPTCHA with Cloudflare Turnstile using the Turnstile **secret key** in Supabase and the corresponding **site key** in Vercel as `LECTIO_TURNSTILE_SITE_KEY`. Configure authorized hostnames in Cloudflare (production and any intended previews). Set the site key and deploy first; then enable CAPTCHA in Supabase and verify both login and registration. If the server CAPTCHA is disabled, client-only controls are not a bot defense.
+- The UI prevents duplicate submissions while a request is pending, adds retry cooldown, normalizes email, enforces a 12-character minimum on new accounts, and avoids exposing detailed auth errors. Supabase handles the authoritative email uniqueness, verification, CAPTCHA and rate limits. Email confirmation establishes inbox control, not a person's real-world identity.
+- Existing accounts can still sign in with their current password in the UI. Test a valid login, repeated submission, duplicate registration, invalid CAPTCHA, Google OAuth, and account separation before promoting the preview.
+
