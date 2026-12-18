@@ -169,4 +169,4 @@ Una página a la vez.
 
 ### Editorial theme and catalogue
 
-The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. To use the supplied login artwork, add the original `public/login-background.webp` asset; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Lectio book-cover placeholder.
+The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Lectio book-cover placeholder.
