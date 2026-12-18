@@ -134,3 +134,14 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
  .lectio-picker input::-webkit-calendar-picker-indicator{opacity:1;position:static;transform:none;width:auto;height:auto}
  .lectio-control:focus{outline:2px solid Highlight;outline-offset:2px}
 }
+
+/* Unobtrusive display preferences, separate from the auth card. */
+.auth-preferences{position:absolute;z-index:2;top:max(20px,calc(env(safe-area-inset-top) + 12px));right:max(24px,calc(env(safe-area-inset-right) + 12px));display:flex;align-items:center;gap:4px;color:#fff}
+.auth-preferences button{appearance:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;border-radius:7px;background:transparent;color:inherit;font-family:var(--font-mono);font-size:13px;line-height:1;font-weight:600;letter-spacing:.025em;text-shadow:0 1px 2px #0b141d,0 0 4px #0b141d,0 0 8px #0b141d;transition:opacity .2s ease}
+.auth-preferences button svg{filter:drop-shadow(0 1px 2px #0b141d) drop-shadow(0 0 3px #0b141d)}
+.auth-preferences button:hover{opacity:.82}
+.auth-preferences button:focus-visible{outline:1px solid currentColor;outline-offset:1px}
+@media(max-width:767px){.auth-preferences{top:max(10px,calc(env(safe-area-inset-top) + 6px));right:max(12px,calc(env(safe-area-inset-right) + 6px))}.auth-frame{padding-top:max(76px,18vh)}}
+@media(max-width:359px){.auth-frame{padding-top:max(76px,10vh)}}
+@media(max-height:640px) and (min-width:768px){.auth-frame{padding-block:76px 24px}}
+@media(prefers-reduced-motion:reduce){.auth-preferences button{transition:none}}

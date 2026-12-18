@@ -5,14 +5,28 @@ import Script from "next/script";
 import ReminderSettings,{disconnectDevice} from "@/components/reminder-settings";
 import Lectio from "@/components/lectio";
 import {usePreferences} from "@/components/preferences";
-import {Languages,Moon,Sun} from "lucide-react";
+import {Moon,Sun} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Input} from "@/components/ui/input";
 import {getSupabase} from "@/lib/supabase";
 import {seed,validState,STORAGE_KEY} from "@/lib/reading";
 import {readState,initializeState,saveState,readDraft,storeDraft,clearDraft} from "@/lib/cloud-state";
-function Frame({children}){const {language,theme,setLanguage,setTheme,t}=usePreferences();return <main className="auth-frame"><section className="auth-panel"><div className="mb-9 flex items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="auth-brand-mark" aria-hidden="true"><BookOpen size={26}/></span><div><h1 className="auth-brand">lectio<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[10px] tracking-wide text-muted-foreground">{t("Leer. Reflexionar. Crecer.")}</p></div></div><div className="flex shrink-0 gap-1"><Button variant="ghost" size="sm" aria-label={t("Idioma")} onClick={()=>setLanguage(language==="en"?"es":"en")}>{language.toUpperCase()}</Button><Button variant="ghost" size="icon" aria-label={t(theme==="dark"?"Claro":"Oscuro")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun/>:<Moon/>}</Button></div></div>{children}</section></main>}
+function Frame({children}){
+ const {language,theme,setLanguage,setTheme,t}=usePreferences();
+ const languageLabel=language==="en"?"Switch to Spanish":"Cambiar a inglés";
+ const themeLabel=language==="en"?(theme==="dark"?"Switch to light mode":"Switch to dark mode"):(theme==="dark"?"Cambiar a tema claro":"Cambiar a tema oscuro");
+ return <main className="auth-frame">
+  <div className="auth-preferences" role="group" aria-label={language==="en"?"Display preferences":"Preferencias de pantalla"}>
+   <button type="button" aria-label={languageLabel} title={languageLabel} onClick={()=>setLanguage(language==="en"?"es":"en")}>{language.toUpperCase()}</button>
+   <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
+  </div>
+  <section className="auth-panel">
+   <div className="mb-9 flex items-center gap-3"><span className="auth-brand-mark" aria-hidden="true"><BookOpen size={26}/></span><div><h1 className="auth-brand">lectio<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[10px] tracking-wide text-muted-foreground">{t("Leer. Reflexionar. Crecer.")}</p></div></div>
+   {children}
+  </section>
+ </main>
+}
 function Login({client,features}) {
  const {t,language}=usePreferences();
  const en=language==="en", say=(a,b)=>en?a:b;
