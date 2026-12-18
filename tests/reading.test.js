@@ -11,6 +11,9 @@ test("catalogue filters derivative works while retaining legitimate books",()=>{
   for(const title of ["Summary: Deep Work by Cal Newport","Resumen de Hábitos Atómicos","Practice Workbook Based on Deep Work","Deep Work: Study Guide","Résumé de Deep Work","Crucial Conversations 5 Books Collection Set","Review of Atomic Habits","Guide to Cal Newport’s Deep Work"])assert.equal(isBookWork(doc(title)),false,title);
   for(const title of ["Deep Work","Atomic Habits","A Guide to the Good Life","A Study in Scarlet","The Art of War","Introduction to Mathematical Analysis","Abstract Algebra","Analysis of Algorithms"])assert.equal(isBookWork(doc(title)),true,title);
   assert.equal(isBookWork(doc("Deep Work","/books/OL123M")),false);
+  assert.equal(isBookWork(doc("Time-Block Planner")),false);
+  assert.equal(isBookWork({...doc("DEEP WORK: Rules for Focused Success de Cal Newport"),author_name:["Richesse Durable"]},"Deep Work Cal Newport"),false);
+  assert.equal(isBookWork({...doc("DEEP WORK: Rules for Focused Success de Cal Newport"),author_name:["Cal Newport"]},"Deep Work Cal Newport"),true);
   assert.equal(isBookWork(doc("Deep Work","/works/OL123W","A Study Guide")),false);
 });
 test("missing Open Library cover requests a 404 and rejects unsafe URLs",()=>{
