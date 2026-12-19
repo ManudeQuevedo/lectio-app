@@ -78,10 +78,10 @@ Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continú
 | Componentes | shadcn/ui · New York, componentes locales |
 | Iconos | Lucide React |
 | Catálogo | Open Library Search API y Covers API |
-| Persistencia | LocalStorage · esquema `lectio-v1` |
+| Persistencia | Supabase Auth + PostgreSQL (opcional) · LocalStorage para modo local |
 | PWA | Web App Manifest y Service Worker |
 
-La interfaz utiliza una barra lateral en desktop y navegación inferior en mobile. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
+La interfaz editorial usa marfil, tinta, verde bosque y terracota, con modo claro/oscuro, barra lateral compactable animada en desktop, navegación inferior en mobile y traducciones EN/ES. El idioma inicial es inglés. Las preferencias se guardan en el navegador. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
 
 ## Instalación local
 
@@ -113,7 +113,39 @@ Para desplegar en Vercel, importa este repositorio y selecciona el preset Next.j
 
 ## Privacidad y persistencia
 
-En esta versión, los libros, el progreso y las reflexiones se guardan en el navegador. Desde Ajustes puedes exportar e importar un respaldo JSON, compatible con el esquema del prototipo original. No existe sincronización entre dispositivos ni autenticación todavía; borrar los datos del navegador sin un respaldo puede eliminar tu historial.
+En modo local, los libros y reflexiones se guardan en el navegador. Cuando configuras Supabase, Lectio requiere una cuenta y sincroniza tu estado de lectura privado. La app usa una fila JSONB por usuario para guardar el estado de forma atómica; RLS restringe el acceso a su propietario. El guardado usa una revisión optimista: si otro dispositivo modificó el estado, la app evita sobrescribirlo y permite descargar el borrador y cargar la versión actual. No hay fusión automática de cambios ni suscripciones Realtime. Desde Ajustes puedes exportar e importar un respaldo JSON. Los borradores pendientes se conservan localmente por cuenta; no se sincronizan hasta confirmar el guardado.
+
+## Configurar Supabase
+
+1. Abre el proyecto de Lectio en [Supabase](https://supabase.com/dashboard/project/ohkpasromsqeuhvzzqze).
+2. Revisa que no exista la tabla `lectio_account_state` y aplica una sola vez la migración [supabase/migrations/20261218201411_lectio_account_state.sql](supabase/migrations/20261218201411_lectio_account_state.sql) desde SQL Editor, o mediante Supabase CLI con el proyecto correcto vinculado.
+3. En Project Settings → API Keys copia la **publishable key** (`sb_publishable_...`).
+4. Copia `.env.example` a `.env.local` y configura:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://ohkpasromsqeuhvzzqze.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+También se admiten los alias de servidor `NEXT_SUPABASE_URL` y `NEXT_SUPABASE_PUBLISHABLE_KEY` si tu plataforma no permite el prefijo público. Lectio solo envía al navegador una URL HTTPS de Supabase y una clave con prefijo `sb_publishable_`. No uses la service_role key ni secret keys. En Vercel, configura estas variables y vuelve a desplegar. Activa Email en Authentication y añade la URL local y la URL de producción a las URLs permitidas de Authentication. La aplicación permite crear una cuenta con correo y contraseña e iniciar sesión; si la confirmación de correo está activa, confirma el registro desde el enlace recibido. Si quieres limitar la app a tu cuenta, deshabilita registros nuevos después de crearla.
+
+Verifica la migración en SQL Editor:
+
+```sql
+select tablename, rowsecurity
+from pg_tables
+where schemaname = 'public'
+  and tablename = 'lectio_account_state';
+
+select policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename = 'lectio_account_state';
+```
+
+RLS debe estar activo y las tres políticas deben limitarse a usuarios autenticados propietarios de su propia fila. Antes de considerar la integración lista para producción, prueba dos cuentas distintas, confirma el aislamiento de datos y simula cambios concurrentes en dos dispositivos.
+
+**Estado:** integración y SQL preparados; migración remota, instalación de dependencias y pruebas de extremo a extremo pendientes de verificar.
 
 ## Roadmap
 
@@ -122,8 +154,10 @@ En esta versión, los libros, el progreso y las reflexiones se guardan en el nav
 - [x] Diario de reflexión y aplicación práctica.
 - [x] Interfaz responsive y configuración PWA.
 - [x] Exportación e importación de respaldos.
-- [ ] Autenticación y sincronización con Supabase.
-- [ ] Políticas de seguridad RLS por usuario.
+- [x] Código de autenticación y sincronización con Supabase.
+- [ ] Validar autenticación y sincronización contra el proyecto real.
+- [x] Migración SQL con RLS por usuario.
+- [ ] Aplicar y verificar la migración en la base remota.
 - [ ] Validación del build y despliegue en Vercel.
 - [ ] Verificación de instalación y experiencia móvil.
 
@@ -132,3 +166,54 @@ En esta versión, los libros, el progreso y las reflexiones se guardan en el nav
 **Lectio — Read. Reflect. Grow.**
 
 Una página a la vez.
+
+### Editorial theme and catalogue
+
+The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Lectio book-cover placeholder.
+
+
+## Reading reminders, Google sign-in, and anti-abuse setup
+
+The profile supports one-time, daily, and selected-weekday schedules with start/end dates and an IANA time zone. Enable push on each device. On iPhone/iPad (iOS/iPadOS 16.4+), first add Lectio to the Home Screen and launch it there. Push delivery is best effort; OS/browser permissions, offline periods and focus modes may affect delivery. No exact alarm guarantee. Reminder names may appear on the lock screen. The worker claims each reminder once per local day (15-minute dispatch window); failures are not retried to avoid duplicate notifications. Maximum 30 reminders and 10 devices per account.
+
+### 1. Supabase database and worker
+- Apply `supabase/migrations/20261218234100_reading_reminders.sql` using SQL Editor in project `ohkpasromsqeuhvzzqze` or linked CLI. Existing reading data is untouched. RLS restricts each user to their own reminders and subscriptions; only the service role can claim due reminders.
+- Generate a VAPID key pair locally: `npx web-push generate-vapid-keys`. Keep the private key out of Git and Vercel browser configuration. Generate a separate high-entropy scheduler secret (e.g. `openssl rand -hex 32`).
+- Add Supabase Edge Function secrets in the dashboard: `LECTIO_VAPID_PUBLIC_KEY`, `LECTIO_VAPID_PRIVATE_KEY`, `LECTIO_VAPID_SUBJECT` (e.g. mailto:your-real-email), and `LECTIO_CRON_SECRET`. Standard Supabase URL and service role are provided by the Edge runtime.
+- Deploy from the repository with the Supabase CLI authenticated to your **own** project: `supabase functions deploy lectio-reminders --project-ref ohkpasromsqeuhvzzqze --no-verify-jwt`. The endpoint verifies a timestamped HMAC from the scheduler instead of a user JWT.
+- In Supabase Vault, add a secret named `lectio_cron_secret` with exactly the same value as the Edge secret (do not paste it in Git). Run `supabase/sql/enable-reminder-cron.sql` in SQL Editor. Check Cron job history and Edge logs.
+- In Vercel set **only** `LECTIO_VAPID_PUBLIC_KEY` to the public VAPID key and redeploy. Install or refresh the PWA, open Settings, enable notifications, and create a reminder a few minutes ahead. Test both device types.
+
+### 2. Google authentication
+Create an OAuth Web application in Google Cloud, configure the consent screen and allowed test users if applicable, and add the redirect URI `https://ohkpasromsqeuhvzzqze.supabase.co/auth/v1/callback`. Enable Google in Supabase Authentication > Providers and enter the OAuth client ID and secret there, not in the Next.js client. In Supabase URL configuration use `https://lectio-app-eight.vercel.app/` as Site URL and allow only your actual deployed URLs, including the desired preview. On the app, choose Continue with Google.
+
+### 3. Protect authentication
+- In Supabase Authentication, keep email confirmation on; configure a minimum password length of 12 and reasonable rate limits. Enable CAPTCHA with Cloudflare Turnstile using the Turnstile **secret key** in Supabase and the corresponding **site key** in Vercel as `LECTIO_TURNSTILE_SITE_KEY`. Configure authorized hostnames in Cloudflare (production and any intended previews). Set the site key and deploy first; then enable CAPTCHA in Supabase and verify both login and registration. If the server CAPTCHA is disabled, client-only controls are not a bot defense.
+- The UI prevents duplicate submissions while a request is pending, adds retry cooldown, normalizes email, enforces a 12-character minimum on new accounts, and avoids exposing detailed auth errors. Supabase handles the authoritative email uniqueness, verification, CAPTCHA and rate limits. Email confirmation establishes inbox control, not a person's real-world identity.
+- Existing accounts can still sign in with their current password in the UI. Test a valid login, repeated submission, duplicate registration, invalid CAPTCHA, Google OAuth, and account separation before promoting the preview.
+
+
+
+### Library navigation and categories
+
+The desktop sidebar provides All books, Want to read, Reading, Read, and Categories without scrolling inside the navigation rail. On mobile the same destinations are available under Library. The All books view has search, status, category and star-rating filters, plus sorting. Book search suggests a category from Open Library subjects when available; the user can override it before saving.
+
+Category folders have stable IDs; renaming a folder changes its display name, not the books, history, or self-help reflection requirements. New empty folders and renamed labels are stored in the existing account snapshot, including export and cloud sync. Older snapshots without folders continue to work. No database migration is required for these fields.
+
+The auth screen uses the provided transparent Lectio artwork. Session restoration uses a neutral loading view rather than showing the login card for a signed-in user. Email and password login use the native form submit action (Enter or button); configured CAPTCHA must still be completed.
+
+
+## Account settings and security
+
+Settings opens from the bottom of the sidebar or Ctrl/Cmd + comma. In the modal, Account contains profile, username, email, password and TOTP authenticator controls; Reading contains the reading space name, goals and reminders; Data contains backups and install instructions. Sign out is in the sidebar (in the Settings modal on mobile). Background synchronization still runs automatically; failures/conflicts remain visible with retry and download recovery actions.
+
+### Enable username and MFA
+
+1. In project `ohkpasromsqeuhvzzqze`, apply the reading-state and reminder table migrations first if not already applied. The reminder **cron/worker setup is not required** for this schema step.
+2. Apply [`supabase/migrations/20261219001022_account_security.sql`](supabase/migrations/20261219001022_account_security.sql) in SQL Editor. It adds a private per-account username and restrictive MFA policies to all private Lectio tables. Existing reading data is not deleted.
+3. In Supabase Auth, enable authenticator (TOTP) enrollment and verification, secure email change and secure password change. Keep email confirmation and CAPTCHA enabled; optionally require the current password for password changes, subject to provider support.
+4. For username sign-in, add a **server-only** Supabase secret key (starts with `sb_secret_`) in Vercel as `LECTIO_SUPABASE_SECRET_KEY` and set `LECTIO_TURNSTILE_SITE_KEY` as documented earlier. Turnstile CAPTCHA must be enabled in Supabase. Do not use the NEXT_PUBLIC prefix or place the secret in Git. Redeploy.
+5. Sign in with email, open Settings / Account, choose your unique username (3–30 letters, digits, underscores, hyphens or dots). Then use either the username or email on sign-in. The server never returns the username-to-email mapping; the username route has durable attempt limits and generic errors, and Supabase validates the password and CAPTCHA. Email login remains available if the server secret is missing.
+6. Enable TOTP in Settings / Account by scanning the QR and verifying a six-digit code. On subsequent sessions the app requires the second factor before opening the library, and RLS rejects single-factor data requests if a verified factor exists. Test enrollment, sign-out, sign-in, wrong code, data isolation, password change and email confirmation in a test account before enabling on your primary account. If you lose the authenticator, contact your project's administrator; this implementation does not generate recovery codes.
+
+The reading-space name (maximum 40 characters) is stored in the existing synced reading snapshot. The dashboard greets users by the profile's first name and current local time. Favicon variants are derived from the provided logo and selected by browser color scheme.

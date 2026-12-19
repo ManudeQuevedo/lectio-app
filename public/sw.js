@@ -1,4 +1,15 @@
-const CACHE="lectio-next-v1";
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(["/","/manifest.webmanifest","/icon.svg","/icon-maskable.svg"])).then(()=>self.skipWaiting())));
+const CACHE="lectio-next-v3";
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(["/","/manifest.webmanifest","/icon.svg","/icon-maskable.svg","/favicon-light.svg","/favicon-dark.svg"])).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("lectio-next-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",event=>{const r=event.request,u=new URL(r.url);if(r.method!=="GET")return;if(u.origin===self.location.origin&&(r.mode==="navigate"||u.pathname.startsWith("/_next/static/")||u.pathname.startsWith("/icon")||u.pathname==="/manifest.webmanifest")){event.respondWith(fetch(r).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(r,copy)))}return response}).catch(async()=>await caches.match(r)||(r.mode==="navigate"?await caches.match("/"):null)||Response.error()))}else if(u.hostname==="covers.openlibrary.org"){event.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(response=>{if(response.ok||response.type==="opaque"){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(r,copy)))}return response})))}})
+self.addEventListener("fetch",event=>{const r=event.request,u=new URL(r.url);if(r.method!=="GET")return;if(u.origin===self.location.origin&&(r.mode==="navigate"||u.pathname.startsWith("/_next/static/")||(u.pathname.startsWith("/icon")||u.pathname.startsWith("/favicon"))||u.pathname==="/manifest.webmanifest")){event.respondWith(fetch(r).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(r,copy)))}return response}).catch(async()=>await caches.match(r)||(r.mode==="navigate"?await caches.match("/"):null)||Response.error()))}else if(u.hostname==="covers.openlibrary.org"){event.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(response=>{if(response.ok||response.type==="opaque"){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(r,copy)))}return response})))}})
+
+self.addEventListener("push",event=>{
+ let data={};try{data=event.data?.json()||{}}catch{}
+ const title=typeof data.title==="string"?data.title.slice(0,100):"Lectio";
+ const body=typeof data.body==="string"?data.body.slice(0,160):"";
+ event.waitUntil(self.registration.showNotification(title,{body,icon:"/icon.svg",badge:"/icon.svg",tag:typeof data.tag==="string"?data.tag.slice(0,100):"lectio-reminder"}));
+});
+self.addEventListener("notificationclick",event=>{
+ event.notification.close();
+ event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of windows){if(new URL(client.url).origin===self.location.origin)return client.focus()}return self.clients.openWindow("/")})());
+});

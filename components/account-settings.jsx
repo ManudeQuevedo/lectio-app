@@ -1,0 +1,80 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut} from "lucide-react";
+import {Button} from "@/components/ui/button";
+import {Input,Select} from "@/components/ui/input";
+import {usePreferences} from "@/components/preferences";
+import {normalizeUsername,validUsername,validTotp} from "@/lib/account";
+
+function Label({children,label}){return <label className="grid gap-1.5 text-sm">{label}{children}</label>}
+function useText(){const {language}=usePreferences();return (en,es)=>language==="es"?es:en}
+const factorName=(f,txt)=>f.friendly_name||txt("Authenticator","Autenticador");
+export function SettingsTabs({account,reading,data,onSignOut}){
+ const txt=useText(),[tab,setTab]=useState(account?"account":"reading");
+ const tabs=[...(account?[["account",txt("Account","Cuenta")]]:[]),["reading",txt("Reading","Lectura")],["data",txt("Data","Datos")]];
+ return <div className="grid gap-5"><div className="flex flex-wrap gap-1 border-b border-border pb-3" aria-label={txt("Settings sections","Secciones de configuración")}>{tabs.map(([id,label])=><Button key={id} size="sm" variant={tab===id?"secondary":"ghost"} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</Button>)}</div>
+ {tab==="account"?account:tab==="reading"?reading:data}
+ {onSignOut&&<div className="settings-mobile-signout border-t border-border pt-3 lg:hidden"><Button variant="ghost" className="w-full justify-start" onClick={onSignOut}><LogOut/>{txt("Sign out","Cerrar sesión")}</Button></div>}</div>
+}
+export function AccountSettings({client,user,features}){
+ const txt=useText(),[username,setUsername]=useState(""),[profileReady,setProfileReady]=useState(false),[factors,setFactors]=useState([]),[factorsReady,setFactorsReady]=useState(false),[enrollment,setEnrollment]=useState(null),[nonceRequested,setNonceRequested]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[failed,setFailed]=useState(false);
+ const lock=useRef(false);
+ async function loadFactors(){const {data,error}=await client.auth.mfa.listFactors();if(error)throw error;setFactors(data.all||[]);setFactorsReady(true)}
+ useEffect(()=>{let live=true;(async()=>{
+  try{const {data,error}=await client.from("lectio_profiles").select("username").eq("user_id",user.id).maybeSingle();if(!live)return;if(!error){setUsername(data?.username||"");setProfileReady(true)}}catch{}
+  try{const {data,error}=await client.auth.mfa.listFactors();if(live&&!error){setFactors(data.all||[]);setFactorsReady(true)}}catch{}
+ })();return()=>{live=false}},[client,user.id]);
+ async function run(action,success){
+  if(lock.current)return;lock.current=true;setBusy(true);setMessage("");setFailed(false);
+  try{await action();if(success)setMessage(success)}catch(e){setFailed(true);setMessage(e?.code==="23505"?txt("That username is not available.","Ese nombre de usuario no está disponible."):e?.code==="reauthentication_needed"?txt("Request a verification code and try again.","Solicita un código de verificación e intenta nuevamente."):txt("Could not complete this change. Check the details and try again.","No se pudo completar el cambio. Revisa los datos e intenta de nuevo."))}finally{lock.current=false;setBusy(false)}
+ }
+ const submit=(action,success)=>e=>{e.preventDefault();const form=e.currentTarget,values=Object.fromEntries(new FormData(form));run(()=>action(values,form),success)};
+ const verified=factors.filter(f=>f.status==="verified");
+ return <div className="grid gap-4">
+ <section className="settings-section"><h3 className="settings-heading"><UserRound size={18}/>{txt("Profile","Perfil")}</h3>
+ <form className="grid gap-3" onSubmit={submit(async(v)=>{const name=String(v.fullName).trim();if(!name||name.length>100)throw Error();const {error}=await client.auth.updateUser({data:{full_name:name}});if(error)throw error},txt("Profile updated.","Perfil actualizado."))}>
+  <Label label={txt("Full name","Nombre completo")}><Input name="fullName" autoComplete="name" maxLength={100} required defaultValue={user.user_metadata?.full_name||user.user_metadata?.name||""}/></Label><Button disabled={busy} type="submit" variant="outline">{txt("Save name","Guardar nombre")}</Button>
+ </form>
+ <form className="mt-4 grid gap-3 border-t border-border pt-4" onSubmit={submit(async(v)=>{const next=normalizeUsername(v.username);if(!validUsername(next)||!profileReady)throw Error();const {error}=await client.from("lectio_profiles").upsert({user_id:user.id,username:next},{onConflict:"user_id"});if(error)throw error;setUsername(next)},txt("Username updated.","Nombre de usuario actualizado."))}>
+  <Label label={txt("Username","Nombre de usuario")}><Input name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={e=>setUsername(e.target.value)} maxLength={30} minLength={3} pattern="[a-zA-Z0-9][a-zA-Z0-9_.\x2d]{2,29}" required disabled={!profileReady}/></Label>
+  <p className="text-xs text-muted-foreground">{!profileReady?txt("Username setup is awaiting the database migration.","El nombre de usuario espera la migración de base de datos."):features?.usernameLogin?txt("Use 3–30 letters, numbers, dots, underscores or hyphens. You can sign in with this name.","Usa de 3 a 30 letras, números, puntos, guiones bajos o guiones. Puedes iniciar sesión con este nombre."):txt("3–30 letters, numbers, dots, underscores or hyphens. Username sign-in awaits server configuration.","De 3 a 30 letras, números, puntos, guiones bajos o guiones. El acceso con usuario espera configuración del servidor.")}</p>
+  <Button disabled={busy||!profileReady} variant="outline" type="submit">{txt("Save username","Guardar usuario")}</Button>
+ </form></section>
+ <section className="settings-section"><h3 className="settings-heading"><Mail size={18}/>{txt("Email address","Correo electrónico")}</h3>
+ <p className="break-all text-sm text-muted-foreground">{user.email||txt("No email set","Sin correo")}</p>
+ <form className="mt-3 grid gap-3" onSubmit={submit(async(v,form)=>{const email=String(v.email).trim().toLowerCase();if(!email||email===user.email)throw Error();const {error}=await client.auth.updateUser({email},{emailRedirectTo:window.location.origin+"/"});if(error)throw error;form.reset()},txt("Check your inboxes to confirm the email change.","Revisa tus bandejas de entrada para confirmar el cambio de correo."))}>
+  <Label label={txt("New email","Nuevo correo")}><Input name="email" type="email" autoComplete="email" required maxLength={254}/></Label><Button disabled={busy} variant="outline" type="submit">{txt("Request email change","Solicitar cambio de correo")}</Button>
+ </form></section>
+ <section className="settings-section"><h3 className="settings-heading"><KeyRound size={18}/>{txt("Password","Contraseña")}</h3>
+ <form className="grid gap-3" onSubmit={submit(async(v,form)=>{if(v.password!==v.confirm||String(v.password).length<12)throw Error();const changes={password:String(v.password),...(v.current?{current_password:String(v.current)}:{}),...(v.nonce?{nonce:String(v.nonce).trim()}: {})};const {error}=await client.auth.updateUser(changes);if(error)throw error;form.reset();setNonceRequested(false)},txt("Password updated.","Contraseña actualizada."))}>
+  <Label label={txt("Current password (if set)","Contraseña actual (si ya existe)")}><Input name="current" type="password" autoComplete="current-password"/></Label>
+  <Label label={txt("New password","Nueva contraseña")}><Input name="password" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></Label>
+  <Label label={txt("Confirm new password","Confirmar nueva contraseña")}><Input name="confirm" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></Label>
+  {nonceRequested&&<Label label={txt("Verification code","Código de verificación")}><Input name="nonce" inputMode="numeric" autoComplete="one-time-code" required maxLength={12}/></Label>}
+  <Button disabled={busy} variant="outline" type="button" onClick={()=>run(async()=>{const {error}=await client.auth.reauthenticate();if(error)throw error;setNonceRequested(true)},txt("Verification code requested.","Código de verificación solicitado."))}>{txt("Request verification code","Solicitar código de verificación")}</Button>
+  <Button disabled={busy} type="submit">{txt("Change password","Cambiar contraseña")}</Button>
+ </form></section>
+ <section className="settings-section"><h3 className="settings-heading">{verified.length?<ShieldCheck size={18}/>:<Shield size={18}/>} {txt("Two-factor authentication","Autenticación en dos pasos")}</h3>
+ <p className="mb-3 text-sm text-muted-foreground">{verified.length?txt("A second factor is configured.","Hay un segundo factor configurado."):txt("Protect your account with an authenticator app.","Protege tu cuenta con una aplicación de autenticación.")}</p>
+ {!profileReady&&<p className="mb-3 text-xs text-muted-foreground">{txt("Activation requires the account security migration so that MFA is enforced on your data.","Para activarlo, aplica la migración de seguridad que protege tus datos con MFA.")}</p>}
+ {factors.map(f=><div key={f.id} className="mb-2 flex flex-wrap items-center gap-2 border border-border p-3"><span className="min-w-0 flex-1 break-words text-sm">{factorName(f,txt)} <span className="block text-xs text-muted-foreground">{f.status==="verified"?txt("Verified","Verificado"):txt("Not verified","Sin verificar")}</span></span><Button variant="outline" size="sm" disabled={busy||Boolean(enrollment)} onClick={()=>{if(confirm(txt("Remove this authenticator?","¿Eliminar este autenticador?")))run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:f.id});if(error)throw error;await client.auth.refreshSession();await loadFactors()},txt("Authenticator removed.","Autenticador eliminado."))}}>{txt("Remove","Eliminar")}</Button></div>)}
+ {!enrollment&&<Button variant="outline" disabled={busy||!profileReady||!factorsReady} onClick={()=>run(async()=>{const {data,error}=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Lectio "+new Date().toISOString().slice(0,19)});if(error)throw error;setEnrollment(data);await loadFactors()})}>{txt("Add authenticator","Añadir autenticador")}</Button>}
+ {enrollment&&<form className="mt-4 grid gap-3" onSubmit={submit(async(v)=>{const code=String(v.code).trim();if(!validTotp(code))throw Error();const {error}=await client.auth.mfa.challengeAndVerify({factorId:enrollment.id,code});if(error)throw error;setEnrollment(null);await loadFactors()},txt("Two-factor authentication enabled.","Autenticación en dos pasos activada."))}>
+ <p className="text-sm">{txt("Scan this QR code in your authenticator app, then enter its six-digit code.","Escanea el código QR con tu autenticador y escribe el código de seis dígitos.")}</p>
+ {enrollment.totp?.qr_code&&<img className="mx-auto size-44 bg-white p-2" src={enrollment.totp.qr_code} alt={txt("Authenticator setup QR","QR para configurar autenticador")}/>}
+ <details className="text-xs"><summary>{txt("Manual setup key","Clave de configuración manual")}</summary><p className="mt-2 break-all font-mono">{enrollment.totp?.secret}</p></details>
+ <Label label={txt("Authenticator code","Código de autenticador")}><Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></Label>
+ <Button disabled={busy} type="submit">{txt("Verify and enable","Verificar y activar")}</Button>
+ <Button disabled={busy} variant="ghost" onClick={()=>run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:enrollment.id});if(error)throw error;setEnrollment(null);await loadFactors()})}>{txt("Cancel setup","Cancelar configuración")}</Button>
+ </form>}
+ </section>
+ {message&&<p role={failed?"alert":"status"} className="sticky bottom-0 border border-border bg-card p-3 text-sm">{message}</p>}
+ </div>
+}
+export function MfaChallenge({client,factors,onVerified,onSignOut}){
+ const txt=useText(),[id,setId]=useState(factors[0]?.id||""),[busy,setBusy]=useState(false),[error,setError]=useState("");const lock=useRef(false);
+ async function verify(e){e.preventDefault();if(lock.current)return;const code=String(new FormData(e.currentTarget).get("code")||"").trim();if(!validTotp(code)||!id)return;lock.current=true;setBusy(true);setError("");try{const {error}=await client.auth.mfa.challengeAndVerify({factorId:id,code});if(error)throw error;onVerified()}catch{setError(txt("Invalid or expired code. Try again.","Código inválido o vencido. Intenta de nuevo."))}finally{lock.current=false;setBusy(false)}}
+ return <><h2 className="auth-heading text-center">{txt("Verify your identity","Verifica tu identidad")}</h2><p className="mt-3 text-center text-sm text-muted-foreground">{txt("Enter the six-digit code from your authenticator app.","Introduce el código de seis dígitos de tu autenticador.")}</p>
+ {factors.length?<form className="mt-5 grid gap-4" onSubmit={verify}>{factors.length>1&&<Label label={txt("Authenticator","Autenticador")}><Select value={id} onChange={e=>setId(e.target.value)}>{factors.map(f=><option key={f.id} value={f.id}>{factorName(f,txt)}</option>)}</Select></Label>}<Label label={txt("Verification code","Código de verificación")}><Input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required autoFocus/></Label><Button type="submit" disabled={busy}>{txt("Verify","Verificar")}</Button></form>:<p className="mt-4 text-sm" role="alert">{txt("No supported authenticator is available. Recover your account through your administrator.","No hay autenticador compatible. Recupera tu cuenta con el administrador.")}</p>}
+ {error&&<p role="alert" className="mt-3 text-sm">{error}</p>}<Button variant="link" className="mt-4 w-full" disabled={busy} onClick={onSignOut}>{txt("Sign out","Cerrar sesión")}</Button></>
+}
