@@ -551,3 +551,24 @@ body{
  .auth-frame::before{animation:none}
 }
 @media(forced-colors:active){.auth-frame,.auth-frame::after{background:Canvas}.auth-frame::before{display:none}.auth-goals{color:CanvasText}.dashboard-chart-bar{background:Highlight}}
+
+/* Luminous brand vectors: authored shapes, application theme (not OS theme). */
+.melior-vector{display:block;flex:none;pointer-events:none;background-image:var(--brand-image);background-repeat:no-repeat;background-position:center;background-size:contain}
+.melior-vector-full{--brand-image:url("/melior-logo-luminous.svg");aspect-ratio:2400/740}
+.melior-vector-icon{--brand-image:url("/melior-icon-luminous.svg");aspect-ratio:1}
+.melior-auth-logo .melior-vector-full{width:100%;max-height:100%}
+.sidebar-logo.melior-sidebar-brand{height:64px}
+.melior-sidebar-full.melior-vector{height:64px;aspect-ratio:auto}
+.mobile-brand-mark{width:32px;height:32px}
+@supports (mask-image:url("")) or (-webkit-mask-image:url("")){
+ .melior-vector{
+  --brand-start:#0e6b64;--brand-end:#247d75;--brand-word:#193642;
+  background-image:linear-gradient(90deg,var(--brand-start),var(--brand-end));
+  mask-image:var(--brand-image);-webkit-mask-image:var(--brand-image);
+  mask-size:contain;-webkit-mask-size:contain;mask-position:center;-webkit-mask-position:center;
+  mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;
+ }
+ .melior-vector-full{background-image:linear-gradient(90deg,var(--brand-start) 0%,var(--brand-end) 31%,var(--brand-word) 34%,var(--brand-word) 100%)}
+ :root[data-theme=dark] .melior-vector{--brand-start:#86e5ca;--brand-end:#8ec9e7;--brand-word:#f8f7f2}
+ @media(forced-colors:active){.melior-vector{background:CanvasText;forced-color-adjust:none}}
+}
