@@ -18,6 +18,10 @@
 
 Melior es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
 
+## Autoconocimiento sin IA
+
+Melior no usa inteligencia artificial para pensar, escribir reflexiones ni decidir por ti. El conocimiento propio se construye con atención, práctica y esfuerzo personal. La plataforma proporciona preguntas, estructura y métricas basadas en tus propios registros; tú descubres, interpretas y decides. Las recomendaciones de onboarding son reglas transparentes, no respuestas generadas por IA.
+
 ## Filosofía visual
 
 La paleta Luminous Growth combina jade, menta, dorado, cielo, coral y Deep Ocean. La transparencia representa la honestidad y la ética, tanto con uno mismo como con los demás. Los bordes suaves representan la flexibilidad: mantener principios firmes no exige ser rígido contigo mismo. La interfaz debe reflejar ambas ideas con claridad, contraste accesible y espacios que permitan avanzar, aprender y volver a empezar sin culpa. La privacidad de las reflexiones personales sigue siendo esencial: transparencia no significa exposición.
@@ -256,7 +260,7 @@ The reading-space name (maximum 40 characters) is stored in the existing synced 
 
 ## Public landing and first-time onboarding
 
-The public root displays Melior's product overview; existing authenticated users go directly to their private workspace. Use `/?auth=signin` or `/?auth=signup` for account access. Newly initialized accounts complete a five-step onboarding after authentication, with a deterministic first-week plan based on goals and challenges rather than gender. Rose Bloom is the default appearance when a user chooses woman; any user can switch palettes. Existing account data stays intact.
+The public root displays Melior's product overview; existing authenticated users go directly to their private workspace. Use `/?auth=signin` for existing accounts or `/beta` to request an invitation. Newly initialized accounts complete a five-step onboarding after authentication, with a deterministic first-week plan based on goals and challenges rather than gender. Rose Bloom is the default appearance when a user chooses woman; any user can switch palettes. Existing account data stays intact.
 
 The product walkthrough is generated in Canvas from `lib/product-film.js` with an original procedural 120 BPM soundtrack. It starts paused; users can enable sound, seek, or export a 3840×2160 video with audio on browsers supporting Canvas capture and MediaRecorder. The export is real-time (30 seconds) and outputs the format supported by the browser. All displayed activity is illustrative.
 
@@ -268,3 +272,64 @@ The product walkthrough is generated in Canvas from `lib/product-film.js` with a
 4. Register a test account, check the delivered email and confirm. Verify onboarding, reload, and sign-in on a second device. Existing signed-in users do not need to repeat onboarding; they can personalize their plan in Settings.
 
 The onboarding record is included within the existing account state JSON; no new database table or service-role key is required.
+
+### Public beta landing and branded confirmation email
+
+The public landing includes an illustrative growth chart (not real user analytics), feature film, purpose, practice guide and beta CTA. The Terms and Privacy Notice are available at `/terms` and `/privacy`. Before public release, review the legal text, confirm the complete legal service/contact address and applicable consent and retention requirements.
+
+The signup email uses the selected language stored as non-authoritative signup metadata. The template file is [supabase/templates/confirmation.html](supabase/templates/confirmation.html). Updating the file in Git **does not** update Supabase Auth.
+
+1. In the Melior Supabase project (`ohkpasromsqeuhvzzqze`), configure custom SMTP (e.g. Resend with a verified sending domain and SMTP credential). Set the sender display name to `Melior` and use an authorized From address on your verified domain. Never put SMTP credentials in Git or the frontend. Disable email link tracking for authentication emails.
+2. Open Authentication → Email Templates → Confirm sign up. Paste the full HTML from the file, keeping the confirmation URL variable, and set the subject to `Melior · One day at a time / Un día a la vez`. Save changes. Free projects created on or after June 3, 2026 require a custom sending method (SMTP/Send Email hook) or eligible paid plan to edit templates.
+3. Confirm that users must verify email, and check the production redirect URL allowlist. Register a fresh test account and verify message branding, sender and confirmation flow in both languages.
+
+The film's procedural score now runs in a Web Worker and transfers stereo PCM to the playback/export context. Browsers without worker support use small asynchronous synthesis chunks rather than a blocking 30-second render. Use Vercel Toolbar to remeasure cold sound activation on desktop and mobile.
+
+
+### Privacidad entre cuentas (requerido antes de abrir la beta)
+
+Una cuenta nueva se inicializa con una biblioteca vacía. No se importan
+automáticamente datos guardados en la clave local histórica `lectio-v1`, ya que
+no permite verificar su propietario. Los borradores pendientes siguen separados
+por el UUID de la cuenta. En equipos compartidos, usa perfiles del navegador
+separados: un respaldo local no es almacenamiento cifrado.
+
+1. En el proyecto **Melior** de Supabase, ejecuta el contenido de
+   [la migración de aislamiento](supabase/migrations/20261219203934_enforce_account_isolation.sql)
+   desde SQL Editor (o aplícala mediante el flujo habitual de migraciones).
+   Conserva las filas existentes, exige `auth.uid() = user_id` incluso si se
+   añade una política permisiva por error y conserva las políticas de MFA.
+2. Inicializa dos cuentas de prueba distintas y ejecuta
+   [la prueba SQL](supabase/tests/account_isolation.sql). Debe terminar sin
+   excepciones y emitir PASS. No muestra contenidos ni cambia datos de forma
+   permanente.
+3. Con las dos cuentas, verifica en la misma instalación que los libros,
+   sesiones, diario, compromisos y progreso de A no aparecen en B. Prueba cierre
+   de sesión y recarga. Revisa también recordatorios y perfil si están activos.
+4. Las cuentas antiguas pueden contener los libros de ejemplo anteriores.
+   No se eliminan automáticamente: no es posible distinguir con certeza un
+   ejemplo de un libro que el usuario decidió conservar. Si se detectan datos
+   personales copiados antes de esta corrección, restringe el acceso y revisa
+   esas cuentas antes de reabrir la beta.
+
+### Movement, wellbeing and ambience
+- Movement and drink entries live in the account-owned state snapshot. The 3D muscle map is schematic and offers educational exercise options, not medical advice.
+- The step sensor is opt-in, approximate, foreground-only, with manual correction; there is no Apple Health or Google Fit connection.
+- Wellbeing onboarding is optional. Age-based step ranges are observational population ranges rather than goals. Medicine reminders use generic labels and only user-entered times. Applying a revised schedule adds missing reminders; manage existing ones separately in Settings. Push notifications require the existing VAPID/server configuration and device permission.
+- The 48-second original ambience is generated by `scripts/render-ambient.py`; audio loads on interaction only and pauses when hidden. No additional audio library.
+- Magic links use Supabase email OTP and require the configured magic-link template, allowed redirect URL and email delivery service.
+
+### Beta pública por invitación (activación obligatoria)
+1. Aplica la migración `20261219210000_beta_requests.sql` en Supabase. Desactiva **Allow new users to sign up** en Authentication; verifica que correo, Google y magic link de cuentas existentes sigan funcionando, y que no puedan crear cuentas nuevas. La UI por sí sola no impide el registro directo.
+2. En Vercel configura `RESEND_API_KEY` (solo envío, dominio melior.live), `MELIOR_TURNSTILE_SECRET_KEY` (secreto del mismo widget que `LECTIO_TURNSTILE_SITE_KEY`), `LECTIO_SUPABASE_SECRET_KEY` y `MELIOR_BETA_ORIGIN` (URL canónica HTTPS). No uses prefijos públicos para secretos. Configura hostnames autorizados en Turnstile y allowlist de redirect en Supabase. Mantén SMTP Resend e instala `supabase/templates/invite.html` y su asunto bilingüe.
+3. Solicitar acceso en /beta manda una confirmación de correo de un solo uso; no crea una cuenta. El enlace abre una pantalla y requiere confirmación explícita. Límite durable por correo, por IP con hash y global, CAPTCHA de servidor y RLS sin acceso desde el cliente.
+4. Desde una terminal de administrador con credenciales de servidor en variables de entorno: `node scripts/approve-beta.mjs list` y luego `node scripts/approve-beta.mjs approve correo@dominio.com`. Solo se envía la invitación a una solicitud verificada. El correo personalizado de Supabase permite iniciar sesión y completar onboarding. Si el envío queda incierto, revisa Auth y Resend antes de cambiar el estado inviting a verified.
+5. Prueba correo real, doble envío, bots, expiración, registro directo rechazado, y cuentas existentes. Purga periódicamente solicitudes pendientes expiradas y claves de límite antiguas según la política de retención.
+
+### Instagram launch film
+A native 9:16 editorial launch film is authored in `scripts/render-instagram.swift` (macOS / AppKit + CoreGraphics). Compile and render with the original brand SVGs and ambient music:
+```bash
+swiftc -O scripts/render-instagram.swift -o /tmp/melior-instagram-render
+/tmp/melior-instagram-render "$PWD" | ffmpeg -f rawvideo -pixel_format rgb0 -video_size 2160x3840 -framerate 24 -i - -i public/audio/melior-ambient-v1.mp3 -t 20 -c:v libx264 -preset ultrafast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=in:d=0.5,afade=t=out:st=18.5:d=1.5" -movflags +faststart Melior-Instagram-UHD.mp4
+```
+The chart and UI-inspired cards are illustrative, not personal user data.

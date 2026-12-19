@@ -1,8 +1,10 @@
+import {redirect} from "next/navigation";
 import LectioGate from "@/components/lectio-gate";
 export const dynamic = "force-dynamic";
 export default async function Page({searchParams}){
   const {auth}=await searchParams;
-  const entry=auth==="signup"?"signup":auth==="signin"?"signin":"landing";
+  if(auth==="signup")redirect("/beta");
+  const entry=auth==="signin"?"signin":"landing";
   // Read server-side aliases as well as standard browser-prefixed config.
   // Only an HTTPS Supabase project URL and a publishable key may leave the server.
   const url=process.env.NEXT_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL||"";
