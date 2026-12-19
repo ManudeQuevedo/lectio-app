@@ -10,9 +10,20 @@
 
 # Melior
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/melior-brand-dark.jpeg" />
+    <img src="public/melior-brand.jpeg" alt="Melior — The Art of Becoming" width="420" />
+  </picture>
+</p>
+
 **Vive con intención. Aprende con profundidad. Vuelve a empezar.**
 
 Melior es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
+
+## Filosofía visual
+
+La transparencia representa la honestidad y la ética, tanto con uno mismo como con los demás. Los bordes suaves representan la flexibilidad: mantener principios firmes no exige ser rígido contigo mismo. La interfaz debe reflejar ambas ideas con claridad, contraste accesible y espacios que permitan avanzar, aprender y volver a empezar sin culpa. La privacidad de las reflexiones personales sigue siendo esencial: transparencia no significa exposición.
 
 ## Autonomía y conexión
 

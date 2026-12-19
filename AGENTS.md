@@ -6,10 +6,12 @@
 - Celebrate restarting and process, not perfection. Intentional rest is not a failure. Points do not measure a person's worth.
 - Separate what can be controlled from external events. Invite reflection, gratitude (one to three), and one weekly adjustment.
 - Knowledge includes books and other learning, with active recall, critical reasoning and application.
-- Use English by default with complete Spanish equivalents; preserve the editorial light/dark theme, sharp corners, accessible controls and mobile-first responsive layouts.
+- Use English by default with complete Spanish equivalents; preserve the editorial light/dark theme, soft, consistent corners and restrained translucent surfaces, accessible controls and mobile-first responsive layouts.
 - Keep personal journal content private. Use existing authenticated account state and RLS; never expose private notes to other users.
 - Use small, reversible changes and run the project's tests before updating the existing PR.
 - The app is a personal organization aid, not a clinical ADHD treatment or assessment.
 
 - Autonomy practices support considerate assertiveness, not indiscriminate refusal. Never rank a person's relationship or family members, never award points for family presence or private memories, and do not turn family practices into mandatory quotas.
 - Keep journal and letters private; no automatic sharing. Preserve legacy Lectio persistence identifiers across branding changes.
+
+- Visual transparency expresses honesty and ethical integrity with oneself and others, never exposure of private data. Soft corners express flexibility and self-compassion. Keep glass restrained, accessible, and readable in light and dark modes; avoid purely decorative copy in the interface.
