@@ -63,7 +63,44 @@ function LibraryEmpty({phase,onClear,onDiscover}){
  if(phase==="no-match")return <Empty><span>{t("Ningún libro coincide con los filtros actuales.")}</span><Button size="sm" variant="outline" onClick={onClear}>{t("Limpiar filtros")}</Button></Empty>;
  return null;
 }
-function Catalogue({onSelect}){const {t,language,theme,setLanguage,setTheme}=usePreferences();const [query,setQuery]=useState(""),[results,setResults]=useState([]),[message,setMessage]=useState(t("Busca por título, autor o ISBN.")),[busy,setBusy]=useState(false);const abort=useRef(null);useEffect(()=>()=>abort.current?.abort(),[]);async function submit(e){e.preventDefault();if(!query.trim())return;abort.current?.abort();const controller=new AbortController();abort.current=controller;setBusy(true);setResults([]);setMessage(t("Buscando…"));const timer=setTimeout(()=>controller.abort(),15000);try{const found=await searchBooks(query.trim(),controller.signal);setResults(found);setMessage(found.length?"":t("No encontramos resultados. Prueba otro término."))}catch{setMessage(t("No se pudo consultar el catálogo. Intenta nuevamente o añade un libro manualmente."))}finally{clearTimeout(timer);setBusy(false)}}return <><form onSubmit={submit} className="mb-4 flex gap-2"><Input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("Título, autor o ISBN")} aria-label={t("Buscar libros")} required/><Button type="submit" disabled={busy}><Search/> {t("Buscar")}</Button></form>{message&&<p role="status" className="py-4 text-sm text-muted-foreground">{message}</p>}<div className="grid gap-2">{results.map((b,i)=><div className="flex items-center gap-3 rounded-[2px] border border-border p-3" key={b.source||i}><Cover key={b.cover} book={b} className="w-10"/><div className="min-w-0 flex-1"><p className="font-serif text-base font-semibold leading-snug">{b.title}</p><p className="text-sm text-muted-foreground">{b.author||t("Autor desconocido")} · {b.year||t("Sin año")}</p></div><Button size="sm" variant="secondary" onClick={()=>onSelect(b)}>{t("Añadir")}</Button></div>)}</div><Button className="mt-4" variant="outline" onClick={()=>onSelect({})}>{t("Añadir manualmente")}</Button></>}
+function Catalogue({onSelect}){
+  const {t,language}=usePreferences();
+  const [query,setQuery]=useState("");
+  const [outcome,setOutcome]=useState(null);
+  const term=query.trim();
+  const eligible=term.length>=3;
+  const current=outcome?.term===term?outcome:null;
+  const busy=eligible&&!current;
+  const results=current?.results||[];
+  const message=!eligible
+    ?(language==="es"?"Escribe al menos 3 caracteres para buscar por título, autor o ISBN.":"Type at least 3 characters to search by title, author or ISBN.")
+    :busy?t("Buscando…"):current?.message?t(current.message):"";
+  useEffect(()=>{
+    if(term.length<3)return;
+    const controller=new AbortController();
+    let active=true,timeout;
+    const debounce=setTimeout(async()=>{
+      timeout=setTimeout(()=>controller.abort(),15000);
+      try{
+        const found=await searchBooks(term,controller.signal);
+        if(active&&!controller.signal.aborted)setOutcome({term,results:found,message:found.length?"":"No encontramos resultados. Prueba otro término."});
+        else if(active)setOutcome({term,results:[],message:"No se pudo consultar el catálogo. Intenta nuevamente o añade un libro manualmente."});
+      }catch{
+        if(active)setOutcome({term,results:[],message:"No se pudo consultar el catálogo. Intenta nuevamente o añade un libro manualmente."});
+      }finally{clearTimeout(timeout)}
+    },400);
+    return ()=>{active=false;clearTimeout(debounce);clearTimeout(timeout);controller.abort()};
+  },[term]);
+  return <>
+    <div className="relative mb-4">
+      <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/>
+      <Input style={{paddingInlineStart:"2.5rem"}} value={query} onChange={e=>{const value=e.target.value;if(value.trim()!==term)setOutcome(null);setQuery(value)}} placeholder={t("Título, autor o ISBN")} aria-label={t("Buscar libros")} autoComplete="off"/>
+    </div>
+    {message&&<p role="status" className="py-4 text-sm text-muted-foreground">{message}</p>}
+    <div className="grid gap-2" aria-busy={busy}>{results.map((b,i)=><div className="flex items-center gap-3 rounded-[2px] border border-border p-3" key={b.source||i}><Cover key={b.cover} book={b} className="w-10"/><div className="min-w-0 flex-1"><p className="font-serif text-base font-semibold leading-snug">{b.title}</p><p className="text-sm text-muted-foreground">{b.author||t("Autor desconocido")} · {b.year||t("Sin año")}</p></div><Button size="sm" variant="secondary" onClick={()=>onSelect(b)}>{t("Añadir")}</Button></div>)}</div>
+    <Button className="mt-4" variant="outline" onClick={()=>onSelect({})}>{t("Añadir manualmente")}</Button>
+  </>
+}
 function BookForm({book,folders,onSubmit}){const {t,language,theme,setLanguage,setTheme}=usePreferences();return <form className="grid gap-4" onSubmit={e=>{e.preventDefault();onSubmit(Object.fromEntries(new FormData(e.currentTarget)))}}><Field label={t("Título")}><Input name="title" required defaultValue={book.title||""}/></Field><Field label={t("Autor")}><Input name="author" required defaultValue={book.author||""}/></Field><div className="grid grid-cols-2 gap-3"><Field label={t("Año de publicación")}><Input type="number" min="1" max="2100" name="year" defaultValue={book.year||""}/></Field><Field label={t("Páginas de tu edición")}><Input type="number" min={Math.max(book.page||0,1)} max="100000" name="pages" required defaultValue={book.pages||""}/></Field></div><Field label={t("URL de portada (opcional)")}><Input type="url" name="cover" defaultValue={book.cover||""}/></Field><Field label={t("Categoría")}><Select name="category" defaultValue={bookCategory(book)}>{[...folders,...(!folders.some(f=>f.id===bookCategory(book))?[{id:bookCategory(book),name:null}]:[])].map(f=><option key={f.id} value={f.id}>{folderName(folders,f.id,t)}</option>)}</Select></Field><label className="flex items-center gap-2 text-sm"><Checkbox name="selfHelp" defaultChecked={isSelfHelp(book)}/>{t("Es un libro de desarrollo personal")}</label><Field label={t("Estado")}><Select name="status" defaultValue={book.status||"want"}>{Object.entries(STATUSES).map(([k,v])=><option key={k} value={k}>{t(v)}</option>)}</Select></Field><Button type="submit">{t("Guardar libro")}</Button></form>}
 function CategoryForm({folder,folders,onSubmit}){
  const {t}=usePreferences();
