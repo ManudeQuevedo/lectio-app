@@ -240,3 +240,11 @@ body{background-color:var(--background);background-image:none}
 :root[data-theme=dark] .logo-light{display:none}
 :root[data-theme=dark] .logo-dark{display:block}
 :root[data-theme=dark] .text-muted-foreground{font-weight:450}
+
+
+/* Compact navigation: show a label without relying on a mouse-only native title. */
+[data-collapsed=true] .sidebar-item[data-tooltip]{position:relative;overflow:visible}
+[data-collapsed=true] .sidebar-item[data-tooltip]:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;left:calc(100% + 9px);top:50%;transform:translateY(-50%);z-index:55;white-space:nowrap;pointer-events:none;padding:7px 10px;background:var(--card);border:1px solid var(--border);color:var(--foreground);font-size:12px;box-shadow:0 4px 14px #17232b22}
+.lectio-sidebar{z-index:25}
+@media(max-height:670px) and (min-width:1024px){.sidebar-level{display:none}.sidebar-nav .sidebar-item,.sidebar-account .sidebar-item{min-height:33px;padding-block:5px}}
+@media(max-height:500px) and (min-width:1024px){.lectio-shell{display:block}.lectio-sidebar{display:none}.lectio-mobile-nav{display:grid}.library-mobile-links{display:flex}}
