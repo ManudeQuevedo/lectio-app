@@ -1,22 +1,35 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Script from "next/script";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import {requiresMfa,normalizeUsername,validUsername} from "@/lib/account";
 import {usePreferences} from "@/components/preferences";
-import {Moon,Sun} from "lucide-react";
+import {ArrowLeft,ArrowRight,Moon,Sun} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {getSupabase} from "@/lib/supabase";
 import WorkspaceLoading from "@/components/workspace-loading";
 import {afterNextPaint,readLoginFields,authenticatePassword} from "@/lib/login-submit";
+import {animateAuthStep} from "@/lib/auth-step-motion";
 function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>}
 function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Conectando con Melior…")}</p>}
 // Keep authenticated code out of the anonymous login's initial module graph.
 const Account=dynamic(()=>import("@/components/authenticated-account"),{loading:WorkspacePending});
 const Lectio=dynamic(()=>import("@/components/lectio"),{loading:WorkspacePending});
 const MfaChallenge=dynamic(()=>import("@/components/account-settings").then(m=>m.MfaChallenge),{loading:MfaPending});
+function AuthGoals(){
+ const {language}=usePreferences(),es=language==="es";
+ const goals=es?["Construye hábitos que perduren.","Aprende algo nuevo cada día.","Vive según tus valores.","Vuelve a empezar con gratitud."]:["Build habits that last.","Learn something new every day.","Live by your values.","Begin again with gratitude."];
+ return <aside className="auth-goals" aria-label={es?"Objetivos de Melior":"Melior goals"}>
+  <div className="auth-goals-inner">
+   <p className="auth-goals-kicker">{es?"Un día a la vez.":"One day at a time."}</p>
+   <div className="auth-goals-words" aria-hidden="true">
+    {goals.map((goal,index)=><span key={index} className="auth-goal" style={{"--goal-delay":index*5+"s"}}>{goal}</span>)}
+   </div>
+   <span className="sr-only">{goals.join(" ")}</span>
+  </div>
+ </aside>
+}
 function Frame({children}){
  const {language,theme,setLanguage,setTheme,t}=usePreferences();
  const languageLabel=language==="en"?"Switch to Spanish":"Cambiar a inglés";
@@ -27,25 +40,39 @@ function Frame({children}){
    <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
-   <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><Image src="/melior-logo-complete.png" alt="" width={2688} height={1512} sizes="(max-width: 767px) 220px, 320px" className="melior-brand-image logo-light" priority/><Image src="/melior-logo-complete-dark.png" alt="" width={3456} height={1152} sizes="(max-width: 767px) 220px, 320px" className="melior-brand-image logo-dark" priority/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
+   <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><span aria-hidden="true" className="melior-vector melior-vector-full"/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
    {children}
   </section>
+  <AuthGoals/>
  </main>
 }
 function Login({client,features,onAuthenticated}) {
  const {t,language}=usePreferences();
  const en=language==="en", say=(a,b)=>en?a:b;
- const [signup,setSignup]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
- const lock=useRef(false),last=useRef(0),captcha=useRef(null),widget=useRef(null),mounted=useRef(false);
- useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
+ const [step,setStep]=useState("identifier"),[identifier,setIdentifier]=useState(""),[signup,setSignup]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
+ const lock=useRef(false),last=useRef(0),captcha=useRef(null),widget=useRef(null),mounted=useRef(false),field=useRef(null),focusNext=useRef(false),viewport=useRef(null),stepContent=useRef(null),stepMotion=useRef(null);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;stepMotion.current?.cancel();stepMotion.current=null}},[]);
+ useLayoutEffect(()=>{stepMotion.current?.enter(stepContent.current)},[step,signup]);
  const siteKey=features?.turnstileSiteKey;
+ useEffect(()=>{if(focusNext.current){focusNext.current=false;field.current?.focus({preventScroll:true})}},[step]);
  useEffect(()=>{
-  if(!siteKey||!loaded||!captcha.current||!window.turnstile)return;
+  if(step!=="password"||!siteKey||!loaded||!captcha.current||!window.turnstile)return;
   widget.current=window.turnstile.render(captcha.current,{sitekey:siteKey,language,callback:setToken,"expired-callback":()=>setToken(""),"error-callback":()=>setToken("")});
   return()=>{if(widget.current!==null)window.turnstile?.remove(widget.current);widget.current=null;setToken("")};
- },[siteKey,loaded,language,signup]);
+ },[step,siteKey,loaded,language,signup]);
+ function changeView(update,direction="forward"){
+  if(lock.current||stepMotion.current)return;
+  stepMotion.current=animateAuthStep(viewport.current,stepContent.current,direction,update,()=>{stepMotion.current=null});
+ }
  async function submit(e){
-  e.preventDefault();if(lock.current)return;
+  e.preventDefault();if(lock.current||stepMotion.current)return;
+  if(step==="identifier"){
+   const value=normalizeUsername(e.currentTarget.elements.namedItem("email").value);
+   if(!signup&&!value.includes("@")&&(!features?.usernameLogin||!validUsername(value))){
+    setMessage(say("Enter your email address or a configured username.","Introduce tu correo electrónico o un nombre de usuario configurado."));return;
+   }
+   changeView(()=>{setIdentifier(value);setMessage("");focusNext.current=true;setStep("password")});return;
+  }
   if(Date.now()-last.current<(signup?15000:2000)){setMessage(say("Please wait before trying again.","Espera antes de volver a intentarlo."));return}
   if(siteKey&&!token){setMessage(say("Complete the security verification before continuing.","Completa la verificación de seguridad antes de continuar."));return;}
   const {email,password}=readLoginFields(e.currentTarget);
@@ -62,20 +89,36 @@ function Login({client,features,onAuthenticated}) {
   finally{lock.current=false;if(mounted.current){setBusy(false);setToken("");if(widget.current!==null)window.turnstile?.reset(widget.current)}}
  }
  async function google(){
-  if(lock.current)return;lock.current=true;setBusy(true);setMessage("");
+  if(lock.current||stepMotion.current)return;lock.current=true;setBusy(true);setMessage("");
   try{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});if(error)throw error}
   catch{setMessage(say("Google sign-in is unavailable. Try again or use email.","Google no está disponible. Intenta de nuevo o usa tu correo."));lock.current=false;setBusy(false)}
  }
- return <Frame><h2 className="auth-heading text-center">{signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2>
- <p className="auth-caption mt-2 text-center text-muted-foreground">{t("Tu biblioteca y diario son privados y se sincronizan entre dispositivos.")}</p>
- <form onSubmit={submit} aria-busy={busy} className="auth-form mt-6 grid gap-4"><label className="grid gap-2 text-sm">{signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}<Input name="email" type={signup||!features?.usernameLogin?"email":"text"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/></label>
- <label className="grid gap-2 text-sm">{t("Contraseña")}<Input name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
- {siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
- <Button type="submit" disabled={busy}>{busy?t("Conectando…"):signup?t("Crear cuenta"):t("Iniciar sesión")}</Button></form>
- {message&&<p role="status" className="mt-3 text-sm leading-relaxed">{message}</p>}
- <div className="auth-divider my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or","o")}<span className="h-px flex-1 bg-border"/></div>
- <Button type="button" variant="outline" className="auth-google w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
- <Button disabled={busy} variant="link" className="auth-switch-account mt-4 w-full" onClick={()=>{setSignup(!signup);setToken("");setMessage("")}}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button></Frame>
+ function back(){changeView(()=>{focusNext.current=true;setMessage("");setToken("");setStep("identifier")},"back")}
+ function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("")},signup?"back":"forward")}
+ return <Frame>
+  <div className="auth-step-viewport" ref={viewport}>
+  <div className="auth-step" ref={stepContent} key={(signup?"signup-":"login-")+step}>
+   <h2 className="auth-heading text-center">{step==="password"?signup?say("Create your password","Crea tu contraseña"):say("Enter your password","Introduce tu contraseña"):signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2>
+   {step==="identifier"?<p className="auth-caption mt-2 text-center text-muted-foreground">{signup?say("A little better, every day.","Un poco mejor, cada día."):say("Your space to grow.","Tu espacio para crecer.")}</p>:<button type="button" className="auth-identifier-summary" disabled={busy} onClick={back}><ArrowLeft size={15} aria-hidden="true"/><span>{identifier}</span><span className="auth-edit-label">{say("Edit","Editar")}</span></button>}
+   <form onSubmit={submit} aria-busy={busy} className="auth-form grid gap-4">
+    {step==="identifier"?<label className="grid gap-2 text-sm">{signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}
+     <Input ref={field} name="email" type={signup||!features?.usernameLogin?"email":"text"} defaultValue={identifier} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/>
+    </label>:<>
+     <input type="hidden" name="email" autoComplete="username" value={identifier}/>
+     <label className="grid gap-2 text-sm">{t("Contraseña")}<Input ref={field} name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
+     {siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
+    </>}
+    <Button type="submit" disabled={busy}>{busy?t("Conectando…"):step==="identifier"?<>{say("Continue","Continuar")}<ArrowRight aria-hidden="true"/></>:signup?t("Crear cuenta"):t("Iniciar sesión")}</Button>
+   </form>
+   {message&&<p role="status" className="mt-3 text-sm leading-relaxed">{message}</p>}
+   {step==="identifier"&&<>
+    <div className="auth-divider my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or","o")}<span className="h-px flex-1 bg-border"/></div>
+    <Button type="button" variant="outline" className="auth-google w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
+    <Button type="button" disabled={busy} variant="link" className="auth-switch-account mt-4 w-full" onClick={toggleSignup}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button>
+   </>}
+  </div>
+  </div>
+ </Frame>
 }
 function SecureSession({client,session,features}){
  const {t,language}=usePreferences();

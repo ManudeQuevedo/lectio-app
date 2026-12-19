@@ -49,7 +49,7 @@ export function PersonalToday({state,onChange,date,onJournal}){
   {id:"presence",icon:Heart,title:label("presence"),detail:s("Reflect on a meaningful connection","Reflexiona sobre una conexión significativa"),onClick:()=>setKind("presence")},
   {id:"journal",icon:BookHeart,title:s("Personal journal","Diario personal"),detail:s("Explore your private reflections","Explora tus reflexiones privadas"),onClick:onJournal}
  ];
- return <Card className="grid min-w-0 grid-rows-[auto_1fr] gap-3 p-4 sm:p-6">
+ return <Card className="dashboard-values grid min-w-0 grid-rows-[auto_1fr] gap-3 p-4 sm:p-6">
   <h2 className="editorial-title text-xl sm:text-2xl">{s("Live your values","Vive según tus valores")}</h2>
   <div className="grid auto-rows-fr gap-2">{actions.map(({id,icon:Icon,title,detail,onClick})=><Button key={id} type="button" variant="outline" className="h-auto min-h-12 w-full justify-start gap-3 whitespace-normal px-3 py-2 text-start" onClick={onClick}><Icon size={19} className="shrink-0"/><span className="grid min-w-0 flex-1 gap-0.5"><span className="font-semibold">{title}</span><span className="text-xs font-normal leading-snug text-muted-foreground">{detail}</span></span><ChevronRight size={16} className="shrink-0 text-muted-foreground" aria-hidden="true"/></Button>)}</div>
   <Modal open={Boolean(kind)} title={kind?label(kind):undefined} closeLabel={s("Close","Cerrar")} onClose={()=>setKind("")}>{kind&&<Editor key={kind} state={state} onChange={onChange} date={date} kind={kind} onDone={()=>setKind("")}/>}</Modal>
