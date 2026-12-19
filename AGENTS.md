@@ -1,4 +1,4 @@
-# Lectio product principles
+# Melior product principles
 
 - Preserve user data, backups, account security, and existing reading workflows. Add optional fields compatibly and test legacy imports.
 - Default to Today with one priority and clear immediate actions. Avoid clutter, endless task lists, guilt, coercive reminders or punitive gamification.
@@ -10,3 +10,6 @@
 - Keep personal journal content private. Use existing authenticated account state and RLS; never expose private notes to other users.
 - Use small, reversible changes and run the project's tests before updating the existing PR.
 - The app is a personal organization aid, not a clinical ADHD treatment or assessment.
+
+- Autonomy practices support considerate assertiveness, not indiscriminate refusal. Never rank a person's relationship or family members, never award points for family presence or private memories, and do not turn family practices into mandatory quotas.
+- Keep journal and letters private; no automatic sharing. Preserve legacy Lectio persistence identifiers across branding changes.

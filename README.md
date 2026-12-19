@@ -1,21 +1,26 @@
 ```text
-          .---------------------------------------.
-         /                                         \
-        /   L     EEEE   CCCC  TTTTT  III   OOO    \
-       |    L     E     C        T     I   O   O    |
-       |    L     EEE   C        T     I   O   O    |
-       |    L     E     C        T     I   O   O    |
-       |    LLLL  EEEE   CCCC    T    III   OOO  .  |
-        \___________________  _____________________/
-                            \/
-                 R E A D  /  R E F L E C T  /  G R O W
+ __  __ _____ _     ___ ___  ____  
+|  \/  | ____| |   |_ _/ _ \|  _ \ 
+| |\/| |  _| | |    | | | | | |_) |
+| |  | | |___| |___ | | |_| |  _ < 
+|_|  |_|_____|_____|___\___/|_| \_\
+
+       THE ART OF BECOMING
 ```
 
-# Lectio
+# Melior
 
 **Vive con intención. Aprende con profundidad. Vuelve a empezar.**
 
-Lectio es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
+Melior es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
+
+## Autonomía y conexión
+
+Melior integra un diario personal privado de límites, decisiones conscientes y asertividad. **The Pause** ayuda a reflexionar antes de aceptar compromisos; la biblioteca de respuestas y el código personal son editables. Growth muestra registros voluntarios, no un diagnóstico. El XP de autonomía tiene un máximo de 40 por día y no se duplica por el mismo tipo de práctica.
+
+**Connection** incluye presencia, reparación tras equivocaciones, reflexión de pareja, recuerdos escritos, cartas privadas y legado. Los rituales familiares son sugerencias opcionales en el editor de hábitos existente. Las relaciones, familiares y memorias no generan puntos, rachas ni calificaciones. Los textos quedan en el estado privado de la cuenta; no se envían a familiares.
+
+Los nombres internos de bases de datos, claves de almacenamiento, variables y repositorio se mantienen por compatibilidad. El estado opcional `personal` utiliza la misma sincronización y RLS. Cambiar de dominio requiere iniciar sesión de nuevo y exportar/importar cualquier estado exclusivamente local; también revisar notificaciones y reinstalar la PWA con el nuevo dominio.
 
 ## Tu sistema diario
 
@@ -50,7 +55,7 @@ Los datos nuevos se guardan en la propiedad opcional `life` del estado JSON exis
 
 1. **Elige tu próxima lectura.** Busca un libro por título, autor o ISBN mediante Open Library. Añádelo a tu biblioteca con su portada, autor, año de publicación y páginas de la edición.
 2. **Lee a tu ritmo.** Registra las páginas nuevas que has leído y, opcionalmente, el tiempo dedicado. Define tu meta diaria y sigue tu progreso.
-3. **Reflexiona por capítulo.** Al marcar un capítulo como terminado, debes completar una reflexión antes de registrar más páginas de ese libro. Lectio no detecta capítulos automáticamente: el registro es manual.
+3. **Reflexiona por capítulo.** Al marcar un capítulo como terminado, debes completar una reflexión antes de registrar más páginas de ese libro. Melior no detecta capítulos automáticamente: el registro es manual.
 4. **Aplica lo aprendido.** Para libros de desarrollo personal, debes identificar una situación real en la que aplicar las ideas y definir una acción concreta.
 5. **Celebra tu progreso.** Acumula experiencia, sube de nivel, consigue logros y consulta tus rachas. Si pierdes una racha, puedes retomar la lectura al día siguiente: la constancia importa más que la perfección.
 
@@ -135,11 +140,11 @@ Para desplegar en Vercel, importa este repositorio y selecciona el preset Next.j
 
 ## Privacidad y persistencia
 
-En modo local, los libros y reflexiones se guardan en el navegador. Cuando configuras Supabase, Lectio requiere una cuenta y sincroniza tu estado de lectura privado. La app usa una fila JSONB por usuario para guardar el estado de forma atómica; RLS restringe el acceso a su propietario. El guardado usa una revisión optimista: si otro dispositivo modificó el estado, la app evita sobrescribirlo y permite descargar el borrador y cargar la versión actual. No hay fusión automática de cambios ni suscripciones Realtime. Desde Ajustes puedes exportar e importar un respaldo JSON. Los borradores pendientes se conservan localmente por cuenta; no se sincronizan hasta confirmar el guardado.
+En modo local, los libros y reflexiones se guardan en el navegador. Cuando configuras Supabase, Melior requiere una cuenta y sincroniza tu estado de lectura privado. La app usa una fila JSONB por usuario para guardar el estado de forma atómica; RLS restringe el acceso a su propietario. El guardado usa una revisión optimista: si otro dispositivo modificó el estado, la app evita sobrescribirlo y permite descargar el borrador y cargar la versión actual. No hay fusión automática de cambios ni suscripciones Realtime. Desde Ajustes puedes exportar e importar un respaldo JSON. Los borradores pendientes se conservan localmente por cuenta; no se sincronizan hasta confirmar el guardado.
 
 ## Configurar Supabase
 
-1. Abre el proyecto de Lectio en [Supabase](https://supabase.com/dashboard/project/ohkpasromsqeuhvzzqze).
+1. Abre el proyecto de Melior en [Supabase](https://supabase.com/dashboard/project/ohkpasromsqeuhvzzqze).
 2. Revisa que no exista la tabla `lectio_account_state` y aplica una sola vez la migración [supabase/migrations/20261218201411_lectio_account_state.sql](supabase/migrations/20261218201411_lectio_account_state.sql) desde SQL Editor, o mediante Supabase CLI con el proyecto correcto vinculado.
 3. En Project Settings → API Keys copia la **publishable key** (`sb_publishable_...`).
 4. Copia `.env.example` a `.env.local` y configura:
@@ -149,7 +154,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://ohkpasromsqeuhvzzqze.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-También se admiten los alias de servidor `NEXT_SUPABASE_URL` y `NEXT_SUPABASE_PUBLISHABLE_KEY` si tu plataforma no permite el prefijo público. Lectio solo envía al navegador una URL HTTPS de Supabase y una clave con prefijo `sb_publishable_`. No uses la service_role key ni secret keys. En Vercel, configura estas variables y vuelve a desplegar. Activa Email en Authentication y añade la URL local y la URL de producción a las URLs permitidas de Authentication. La aplicación permite crear una cuenta con correo y contraseña e iniciar sesión; si la confirmación de correo está activa, confirma el registro desde el enlace recibido. Si quieres limitar la app a tu cuenta, deshabilita registros nuevos después de crearla.
+También se admiten los alias de servidor `NEXT_SUPABASE_URL` y `NEXT_SUPABASE_PUBLISHABLE_KEY` si tu plataforma no permite el prefijo público. Melior solo envía al navegador una URL HTTPS de Supabase y una clave con prefijo `sb_publishable_`. No uses la service_role key ni secret keys. En Vercel, configura estas variables y vuelve a desplegar. Activa Email en Authentication y añade la URL local y la URL de producción a las URLs permitidas de Authentication. La aplicación permite crear una cuenta con correo y contraseña e iniciar sesión; si la confirmación de correo está activa, confirma el registro desde el enlace recibido. Si quieres limitar la app a tu cuenta, deshabilita registros nuevos después de crearla.
 
 Verifica la migración en SQL Editor:
 
@@ -185,18 +190,18 @@ RLS debe estar activo y las tres políticas deben limitarse a usuarios autentica
 
 ---
 
-**Lectio — Read. Reflect. Grow.**
+**Melior — Read. Reflect. Grow.**
 
 Una página a la vez.
 
 ### Editorial theme and catalogue
 
-The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Lectio book-cover placeholder.
+The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Melior book-cover placeholder.
 
 
 ## Reading reminders, Google sign-in, and anti-abuse setup
 
-The profile supports one-time, daily, and selected-weekday schedules with start/end dates and an IANA time zone. Enable push on each device. On iPhone/iPad (iOS/iPadOS 16.4+), first add Lectio to the Home Screen and launch it there. Push delivery is best effort; OS/browser permissions, offline periods and focus modes may affect delivery. No exact alarm guarantee. Reminder names may appear on the lock screen. The worker claims each reminder once per local day (15-minute dispatch window); failures are not retried to avoid duplicate notifications. Maximum 30 reminders and 10 devices per account.
+The profile supports one-time, daily, and selected-weekday schedules with start/end dates and an IANA time zone. Enable push on each device. On iPhone/iPad (iOS/iPadOS 16.4+), first add Melior to the Home Screen and launch it there. Push delivery is best effort; OS/browser permissions, offline periods and focus modes may affect delivery. No exact alarm guarantee. Reminder names may appear on the lock screen. The worker claims each reminder once per local day (15-minute dispatch window); failures are not retried to avoid duplicate notifications. Maximum 30 reminders and 10 devices per account.
 
 ### 1. Supabase database and worker
 - Apply `supabase/migrations/20261218234100_reading_reminders.sql` using SQL Editor in project `ohkpasromsqeuhvzzqze` or linked CLI. Existing reading data is untouched. RLS restricts each user to their own reminders and subscriptions; only the service role can claim due reminders.
@@ -222,7 +227,7 @@ The desktop sidebar provides All books, Want to read, Reading, Read, and Categor
 
 Category folders have stable IDs; renaming a folder changes its display name, not the books, history, or self-help reflection requirements. New empty folders and renamed labels are stored in the existing account snapshot, including export and cloud sync. Older snapshots without folders continue to work. No database migration is required for these fields.
 
-The auth screen uses the provided transparent Lectio artwork. Session restoration uses a neutral loading view rather than showing the login card for a signed-in user. Email and password login use the native form submit action (Enter or button); configured CAPTCHA must still be completed.
+The auth screen uses the provided transparent Melior artwork. Session restoration uses a neutral loading view rather than showing the login card for a signed-in user. Email and password login use the native form submit action (Enter or button); configured CAPTCHA must still be completed.
 
 
 ## Account settings and security
@@ -232,7 +237,7 @@ Settings opens from the bottom of the sidebar or Ctrl/Cmd + comma. In the modal,
 ### Enable username and MFA
 
 1. In project `ohkpasromsqeuhvzzqze`, apply the reading-state and reminder table migrations first if not already applied. The reminder **cron/worker setup is not required** for this schema step.
-2. Apply [`supabase/migrations/20261219001022_account_security.sql`](supabase/migrations/20261219001022_account_security.sql) in SQL Editor. It adds a private per-account username and restrictive MFA policies to all private Lectio tables. Existing reading data is not deleted.
+2. Apply [`supabase/migrations/20261219001022_account_security.sql`](supabase/migrations/20261219001022_account_security.sql) in SQL Editor. It adds a private per-account username and restrictive MFA policies to all private Melior tables. Existing reading data is not deleted.
 3. In Supabase Auth, enable authenticator (TOTP) enrollment and verification, secure email change and secure password change. Keep email confirmation and CAPTCHA enabled; optionally require the current password for password changes, subject to provider support.
 4. For username sign-in, add a **server-only** Supabase secret key (starts with `sb_secret_`) in Vercel as `LECTIO_SUPABASE_SECRET_KEY` and set `LECTIO_TURNSTILE_SITE_KEY` as documented earlier. Turnstile CAPTCHA must be enabled in Supabase. Do not use the NEXT_PUBLIC prefix or place the secret in Git. Redeploy.
 5. Sign in with email, open Settings / Account, choose your unique username (3–30 letters, digits, underscores, hyphens or dots). Then use either the username or email on sign-in. The server never returns the username-to-email mapping; the username route has durable attempt limits and generic errors, and Supabase validates the password and CAPTCHA. Email login remains available if the server secret is missing.
