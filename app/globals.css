@@ -248,3 +248,8 @@ body{background-color:var(--background);background-image:none}
 .lectio-sidebar{z-index:25}
 @media(max-height:670px) and (min-width:1024px){.sidebar-level{display:none}.sidebar-nav .sidebar-item,.sidebar-account .sidebar-item{min-height:33px;padding-block:5px}}
 @media(max-height:500px) and (min-width:1024px){.lectio-shell{display:block}.lectio-sidebar{display:none}.lectio-mobile-nav{display:grid}.library-mobile-links{display:flex}}
+
+/* Melior mark is tightly cropped; no oversizing from legacy image assets. */
+.auth-identity .auth-logo {width:76px;height:76px;max-width:100%}
+.sidebar-logo-image {width:36px;height:36px;max-width:100%}
+.mobile-brand-mark .sidebar-logo-image {width:30px;height:30px;max-width:100%}

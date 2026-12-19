@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {seed,validState,xp} from "../lib/reading.js";
+import {personalOf,savePersonalRecord,savePersonalList,deletePersonalRecord,personalXP,autonomyStats} from "../lib/personal.js";
+const date="2026-12-18";
+const value={kind:"decision",title:"A request",action:"Ask for time",answers:["yes","yes","no","no","yes"],confirmed:true,motive:"values",before:4,after:2};
+test("personal entries are optional and preserve legacy state",()=>{const s=seed();assert.ok(validState(s));assert.deepEqual(personalOf(s).records,[]);const next=savePersonalRecord(s,value,date);assert.ok(validState(JSON.parse(JSON.stringify(next))));assert.equal(xp(next),xp(s)+5)});
+test("pause requires all five prompts, rejects invalid values and blank content",()=>{assert.throws(()=>savePersonalRecord(seed(),{...value,answers:["yes"]},date));assert.throws(()=>savePersonalRecord(seed(),{...value,answers:Array(5)},date));assert.throws(()=>savePersonalRecord(seed(),{...value,action:"",note:""},date));assert.throws(()=>savePersonalRecord(seed(),{...value,before:9},date))});
+test("autonomy XP is capped daily and repeat actions do not stack",()=>{let s=savePersonalRecord(seed(),value,date);for(let i=0;i<4;i++)s=savePersonalRecord(s,value,date);assert.equal(personalXP(s),5);for(const kind of ["boundary","practice","reflection"])s=savePersonalRecord(s,{...value,kind,answers:[],maintained:true},date);assert.equal(personalXP(s),40);assert.equal(autonomyStats(s,date).maintained,1)});
+test("family journals, repair and legacy never receive XP",()=>{let s=seed();for(const kind of ["presence","repair","partnership","letter","memory","legacy"])s=savePersonalRecord(s,{kind,title:kind,note:"A significant moment",confirmed:true},date);assert.equal(personalXP(s),0);assert.equal(autonomyStats(s,date).practices,0);assert.ok(validState(s));const r=personalOf(s).records[0];s=deletePersonalRecord(s,r.id);assert.equal(personalOf(s).records.length,5)});
+test("principles and response library support private edits",()=>{let s=savePersonalList(seed(),"responses",["Let me think"]);assert.deepEqual(personalOf(s).responses,["Let me think"]);assert.throws(()=>savePersonalList(s,"responses",Array(21).fill("a")));assert.ok(validState(s));assert.equal(validState({...s,personal:{records:[null]}}),false)});

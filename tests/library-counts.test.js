@@ -12,12 +12,12 @@ test("navigation renders each destination once, including Progress",()=>{
  assert.equal(DESKTOP_NAV.some(x=>x.id==="ajustes"),false);
 });
 test("exactly one route is active for every view",()=>{
- for(const view of ["inicio","biblioteca","por-leer","leyendo","leidos","categorias","diario","conocimiento","progreso"]){
+ for(const view of ["inicio","biblioteca","por-leer","leyendo","leidos","categorias","diario","conocimiento","progreso","compromisos","editor"]){
   assert.equal(DESKTOP_NAV.filter(x=>x.id===activeRoute(view,DESKTOP_NAV)).length,1,view);
   assert.equal(MOBILE_NAV.filter(x=>x.id===activeRoute(view,MOBILE_NAV)).length,1,view);
  }
- assert.equal(activeRoute("leyendo",MOBILE_NAV),"biblioteca");
- assert.equal(activeRoute("conocimiento",MOBILE_NAV),"diario");
+ assert.equal(activeRoute("leyendo",MOBILE_NAV),"conocimiento");
+ assert.equal(activeRoute("conocimiento",MOBILE_NAV),"conocimiento");
 });
 test("sidebar shelves and header totals come from the same helper",()=>{
  const books=[...seed().books,{...seed().books[0],id:"x",status:"done"}];

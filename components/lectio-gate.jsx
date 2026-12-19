@@ -25,7 +25,7 @@ function Frame({children}){
    <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
-   <div className="auth-identity"><span className="auth-logo-mark" aria-hidden="true"><Image src="/lectio-logo-no-bg.png" alt="" width={240} height={240} className="auth-logo" priority/></span><h1 className="auth-brand">lectio<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("Leer. Reflexionar. Crecer.")}</p></div>
+   <div className="auth-identity"><span className="auth-logo-mark" aria-hidden="true"><Image src="/melior-mark-dark.svg" alt="" width={240} height={240} className="auth-logo" priority/></span><h1 className="auth-brand">melior<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
    {children}
   </section>
  </main>
@@ -76,7 +76,7 @@ function Login({client,features,onAuthenticated}) {
  <Button disabled={busy} variant="link" className="mt-4 w-full" onClick={()=>{setSignup(!signup);setToken("");setMessage("")}}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button></Frame>
 }
 function WorkspaceLoading({children,error=false}){return <main className="workspace-loading" aria-busy={!error}><div className="flex flex-col items-center gap-4 text-center">{!error&&<span className="workspace-spinner" aria-hidden="true"/>}{children}</div></main>}
-function download(state){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="lectio-borrador.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function download(state){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="melior-draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function Account({client,user,features}){const {t}=usePreferences();const id=user.id;const [data,setData]=useState(null),[status,setStatus]=useState("loading"),[error,setError]=useState(""),[epoch,setEpoch]=useState(0);const revision=useRef(null),current=useRef(null),pending=useRef(null),writing=useRef(false),live=useRef(false),loadGeneration=useRef(0);
 function localBackup(state,rev){try{storeDraft(id,state,rev)}catch{setError(t("No se pudo guardar el respaldo local. Descárgalo antes de cerrar la app."))}}
 async function sync(){if(writing.current||!pending.current||!live.current)return;writing.current=true;setStatus("saving");try{while(pending.current&&live.current){const next=pending.current;pending.current=null;const base=revision.current;try{revision.current=await saveState(client,id,next,base)}catch(e){pending.current=pending.current||next;throw e}if(!live.current)return;if(pending.current)localBackup(pending.current,revision.current);else{try{clearDraft(id)}catch{}}}if(live.current){setStatus("saved");setError("")}}catch(e){if(live.current){setStatus(e.code==="CONFLICT"?"conflict":"error");setError(t(e.message)||t("Error de sincronización."));localBackup(pending.current,revision.current)}}finally{writing.current=false}}
@@ -104,7 +104,7 @@ function SecureSession({client,session,features}){
  async function signOut(){await client.auth.signOut({scope:"local"})}
  if(status==="allowed")return <Account client={client} user={session.user} features={features}/>;
  if(status==="challenge")return <Frame><MfaChallenge key={factors.map(f=>f.id).join(",")} client={client} factors={factors} onVerified={()=>setRetry(n=>n+1)} onSignOut={signOut}/></Frame>;
- return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Conectando con Lectio…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setStatus("checking");setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
+ return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Conectando con Melior…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setStatus("checking");setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
 }
 
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
@@ -124,6 +124,7 @@ export default function LectioGate({config,features,configurationError=false}){
  if(configurationError)return <WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>;
  if(!cloudConfigured)return <Lectio/>;
  if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
- if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Lectio…")}</p></WorkspaceLoading>;
+ if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>;
  return session?<SecureSession key={session.user.id} client={client} session={session} features={features}/>:<Login client={client} features={features} onAuthenticated={setSession}/>;
 }
+

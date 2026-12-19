@@ -5,7 +5,7 @@ import {PreferencesProvider} from "@/components/preferences";
 const newsreader=Newsreader({subsets:["latin"],weight:["400","500","600","700"],style:["normal","italic"],variable:"--font-newsreader",display:"swap"});
 const inter=Inter({subsets:["latin"],weight:["400","500","600","700"],variable:"--font-inter",display:"swap"});
 
-export const metadata={title:"Lectio — Read. Reflect. Grow.",description:"Your personal reading library and reflective journal",manifest:"/manifest.webmanifest",appleWebApp:{capable:true,statusBarStyle:"default",title:"Lectio"},icons:{icon:[{url:"/icon.svg",type:"image/svg+xml"},{url:"/favicon-light.svg",type:"image/svg+xml",media:"(prefers-color-scheme: light)"},{url:"/favicon-dark.svg",type:"image/svg+xml",media:"(prefers-color-scheme: dark)"}],apple:"/icon.svg"}};
+export const metadata={title:"Melior — The Art of Becoming",description:"Your personal life system for knowledge, habits, gratitude and reflection",manifest:"/manifest.webmanifest",appleWebApp:{capable:true,statusBarStyle:"default",title:"Melior"},icons:{icon:[{url:"/icon.svg",type:"image/svg+xml"},{url:"/favicon-light.svg",type:"image/svg+xml",media:"(prefers-color-scheme: light)"},{url:"/favicon-dark.svg",type:"image/svg+xml",media:"(prefers-color-scheme: dark)"}],apple:"/icon.svg"}};
 export const viewport={themeColor:"#f0f2f3",width:"device-width",initialScale:1};
 
 const themeInitScript=`try{var t=localStorage.getItem("lectio-theme"),l=localStorage.getItem("lectio-language");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;if(l==="es"||l==="en")document.documentElement.lang=l;}catch(e){}`;
