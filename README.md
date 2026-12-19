@@ -284,3 +284,30 @@ The signup email uses the selected language stored as non-authoritative signup m
 3. Confirm that users must verify email, and check the production redirect URL allowlist. Register a fresh test account and verify message branding, sender and confirmation flow in both languages.
 
 The film's procedural score now runs in a Web Worker and transfers stereo PCM to the playback/export context. Browsers without worker support use small asynchronous synthesis chunks rather than a blocking 30-second render. Use Vercel Toolbar to remeasure cold sound activation on desktop and mobile.
+
+
+### Privacidad entre cuentas (requerido antes de abrir la beta)
+
+Una cuenta nueva se inicializa con una biblioteca vacía. No se importan
+automáticamente datos guardados en la clave local histórica `lectio-v1`, ya que
+no permite verificar su propietario. Los borradores pendientes siguen separados
+por el UUID de la cuenta. En equipos compartidos, usa perfiles del navegador
+separados: un respaldo local no es almacenamiento cifrado.
+
+1. En el proyecto **Melior** de Supabase, ejecuta el contenido de
+   [la migración de aislamiento](supabase/migrations/20261219203934_enforce_account_isolation.sql)
+   desde SQL Editor (o aplícala mediante el flujo habitual de migraciones).
+   Conserva las filas existentes, exige `auth.uid() = user_id` incluso si se
+   añade una política permisiva por error y conserva las políticas de MFA.
+2. Inicializa dos cuentas de prueba distintas y ejecuta
+   [la prueba SQL](supabase/tests/account_isolation.sql). Debe terminar sin
+   excepciones y emitir PASS. No muestra contenidos ni cambia datos de forma
+   permanente.
+3. Con las dos cuentas, verifica en la misma instalación que los libros,
+   sesiones, diario, compromisos y progreso de A no aparecen en B. Prueba cierre
+   de sesión y recarga. Revisa también recordatorios y perfil si están activos.
+4. Las cuentas antiguas pueden contener los libros de ejemplo anteriores.
+   No se eliminan automáticamente: no es posible distinguir con certeza un
+   ejemplo de un libro que el usuario decidió conservar. Si se detectan datos
+   personales copiados antes de esta corrección, restringe el acceso y revisa
+   esas cuentas antes de reabrir la beta.

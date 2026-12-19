@@ -4,25 +4,41 @@ import {Download} from "lucide-react";
 import {AccountSettings} from "@/components/account-settings";
 import ReminderSettings,{disconnectDevice} from "@/components/reminder-settings";
 import Onboarding from "@/components/onboarding";
+import EntryHalo from "@/components/entry-halo";
+import {entryMotionAllowed} from "@/lib/entry-motion";
 import Lectio from "@/components/lectio";
 import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import WorkspaceLoading from "@/components/workspace-loading";
-import {seed,validState,STORAGE_KEY,firstName} from "@/lib/reading";
+import {seed,firstName} from "@/lib/reading";
 import {readState,initializeState,saveState,readDraft,storeDraft,clearDraft} from "@/lib/cloud-state";
 function download(state){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="melior-draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-export default function Account({client,user,features}){const {t,setPalette}=usePreferences();const id=user.id;const [data,setData]=useState(null),[status,setStatus]=useState("loading"),[error,setError]=useState(""),[epoch,setEpoch]=useState(0);const revision=useRef(null),current=useRef(null),pending=useRef(null),writing=useRef(false),live=useRef(false),loadGeneration=useRef(0);
+export default function Account({client,user,features,welcomeOnEntry=false}){const {t,setPalette}=usePreferences();const id=user.id;const [data,setData]=useState(null),[status,setStatus]=useState("loading"),[error,setError]=useState(""),[epoch,setEpoch]=useState(0);const [welcomeStage,setWelcomeStage]=useState(null);const entryHandled=useRef(false);const revision=useRef(null),current=useRef(null),pending=useRef(null),writing=useRef(false),live=useRef(false),loadGeneration=useRef(0);
 function localBackup(state,rev){try{storeDraft(id,state,rev)}catch{setError(t("No se pudo guardar el respaldo local. Descárgalo antes de cerrar la app."))}}
 async function sync(){if(writing.current||!pending.current||!live.current)return;writing.current=true;setStatus("saving");try{while(pending.current&&live.current){const next=pending.current;pending.current=null;const base=revision.current;try{revision.current=await saveState(client,id,next,base)}catch(e){pending.current=pending.current||next;throw e}if(!live.current)return;if(pending.current)localBackup(pending.current,revision.current);else{try{clearDraft(id)}catch{}}}if(live.current){setStatus("saved");setError("")}}catch(e){if(live.current){setStatus(e.code==="CONFLICT"?"conflict":"error");setError(t(e.message)||t("Error de sincronización."));localBackup(pending.current,revision.current)}}finally{writing.current=false}}
-async function load({discard=false}={}){const generation=++loadGeneration.current;setStatus("loading");setError("");try{let row=await readState(client,id);if(!live.current||generation!==loadGeneration.current)return;if(!row){let initial=seed();try{const previous=JSON.parse(localStorage.getItem(STORAGE_KEY));if(validState(previous)&&window.confirm(t("¿Importar la biblioteca local de este navegador a tu nueva cuenta?")))initial=previous}catch{}row=await initializeState(client,id,{...initial,onboarding:{version:1,status:"pending"}})}if(!live.current||generation!==loadGeneration.current)return;revision.current=row.revision;current.current=row.state;setData(row.state);setEpoch(e=>e+1);pending.current=null;const draft=discard?null:readDraft(id);if(discard)try{clearDraft(id)}catch{}if(draft){if(draft.revision===row.revision){current.current=draft.state;setData(draft.state);pending.current=draft.state;sync()}else{current.current=draft.state;setData(draft.state);pending.current=draft.state;setStatus("conflict");setError(t("Hay cambios locales sin sincronizar y una versión más nueva en la nube."))}}else setStatus("saved")}catch(e){if(live.current&&generation===loadGeneration.current){setStatus("load-error");setError(t(e.message)||t("No se pudo abrir la biblioteca."))}}}
+async function load({discard=false}={}){const generation=++loadGeneration.current;setStatus("loading");setError("");try{let row=await readState(client,id);if(!live.current||generation!==loadGeneration.current)return;if(!row){row=await initializeState(client,id,{...seed(),onboarding:{version:1,status:"pending"}})}if(!live.current||generation!==loadGeneration.current)return;revision.current=row.revision;current.current=row.state;setData(row.state);setEpoch(e=>e+1);pending.current=null;const draft=discard?null:readDraft(id);if(discard)try{clearDraft(id)}catch{}if(draft){if(draft.revision===row.revision){current.current=draft.state;setData(draft.state);pending.current=draft.state;sync()}else{current.current=draft.state;setData(draft.state);pending.current=draft.state;setStatus("conflict");setError(t("Hay cambios locales sin sincronizar y una versión más nueva en la nube."))}}else setStatus("saved");if(!entryHandled.current){entryHandled.current=true;if(welcomeOnEntry&&current.current?.onboarding?.status!=="pending"&&entryMotionAllowed())setWelcomeStage("arrive")}}catch(e){if(live.current&&generation===loadGeneration.current){setStatus("load-error");setError(t(e.message)||t("No se pudo abrir la biblioteca."))}}}
 useEffect(()=>{live.current=true;load();return()=>{live.current=false;loadGeneration.current++}},[id]);
 useEffect(()=>{setPalette(data?.onboarding?.palette||data?.palette||"luminous")},[data?.onboarding?.palette,data?.palette,setPalette]);
 useEffect(()=>()=>setPalette("luminous"),[setPalette]);
+useEffect(()=>{
+ if(!welcomeStage)return;
+ if(welcomeStage==="reveal"||welcomeStage==="arrive")window.scrollTo(0,0);
+ const advance=()=>setWelcomeStage(welcomeStage==="gather"?"reveal":null);
+ const timer=setTimeout(advance,welcomeStage==="gather"?380:1450);
+ const media=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+ const reduce=()=>{if(media?.matches)setWelcomeStage(null)};
+ media?.addEventListener?.("change",reduce);
+ return()=>{clearTimeout(timer);media?.removeEventListener?.("change",reduce)};
+},[welcomeStage]);
+function completeOnboarding(profile){
+ if(current.current?.onboarding?.status!=="pending")return;
+ if(entryMotionAllowed())setWelcomeStage("gather");
+ change({...current.current,onboarding:profile});
+}
 function change(next){current.current=next;setData(next);pending.current=next;localBackup(next,revision.current);if(status!=="conflict")sync()}
 async function signOut(){if(writing.current||pending.current){if(!confirm(t("Hay cambios pendientes. ¿Cerrar sesión? El borrador permanece en este navegador.")))return}try{await disconnectDevice(client,id)}catch{setError(t("No se pudo desconectar este dispositivo. Intenta nuevamente."));return}const {error}=await client.auth.signOut({scope:"local"});if(error)setError(t(error.message))}
 if(!data||status==="loading"||status==="load-error")return <WorkspaceLoading error={status==="load-error"}><p role={status==="load-error"?"alert":"status"}>{status==="load-error"?error:t("Cargando tu biblioteca…")}</p>{status==="load-error"&&<div className="mt-4 flex gap-2"><Button onClick={()=>load()}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>;
 const conflict=status==="conflict";
 const issue=(error||conflict||status==="error")?<div role="alert" className="mb-4 border border-border bg-card p-3 text-sm"><p>{error||t("Sin sincronizar")}</p><div className="mt-2 flex flex-wrap gap-2">{(status==="error"||conflict)&&<Button size="sm" variant="outline" onClick={()=>download(current.current)}><Download/> {t("Descargar borrador")}</Button>}{status==="error"&&<Button size="sm" variant="outline" onClick={sync}>{t("Reintentar")}</Button>}{conflict&&<Button size="sm" variant="outline" onClick={()=>{if(confirm(t("¿Descartar el borrador local y cargar la versión remota? Descárgalo antes si quieres conservarlo.")))load({discard:true})}}>{t("Cargar nube")}</Button>}</div></div>:null;
-if(data.onboarding?.status==="pending")return <Onboarding onComplete={profile=>change({...data,onboarding:profile})} onSignOut={signOut} issue={issue}/>;
-return <Lectio key={epoch} cloudState={data} onCloudChange={change} firstName={firstName(user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.first_name)} onSignOut={signOut} syncIssue={issue} account={<AccountSettings client={client} user={user} features={features}/>} profile={<ReminderSettings client={client} user={user} vapidKey={features?.vapidPublicKey}/>}/>}
+return <><div inert={Boolean(welcomeStage)}>{data.onboarding?.status==="pending"||welcomeStage==="gather"?<Onboarding onComplete={completeOnboarding} onSignOut={signOut} issue={issue}/>:<Lectio key={epoch} cloudState={data} onCloudChange={change} firstName={firstName(user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.first_name)} onSignOut={signOut} syncIssue={issue} account={<AccountSettings client={client} user={user} features={features}/>} profile={<ReminderSettings client={client} user={user} vapidKey={features?.vapidPublicKey}/>}/>}</div>{welcomeStage&&<EntryHalo stage={welcomeStage}/>}</>}
 

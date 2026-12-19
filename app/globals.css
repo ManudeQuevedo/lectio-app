@@ -760,3 +760,67 @@ body{
  .editorial-footer .noctra-credit img{width:105px;height:29px}
 }
 @media(prefers-reduced-motion:reduce){.editorial-footer-group a,.editorial-footer-arrow{transition:none}.editorial-footer-top:hover .editorial-footer-arrow{transform:none}}
+
+/* The entry ritual: one circular, finite light reveal; never blocks session
+   persistence or repeats on ordinary refreshes. */
+@property --melior-halo-radius{syntax:"<length>";inherits:false;initial-value:0px}
+.melior-entry-halo{
+ position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;
+ pointer-events:auto;isolation:isolate;
+ --halo-mint:#91e5c7;--halo-sky:#98c9ef;--halo-gold:#f6d997;--halo-coral:#eba9a2;
+ --halo-center:#fffdf3;--halo-edge:#d7ebe7;
+}
+:root[data-theme=dark] .melior-entry-halo{--halo-center:#284f53;--halo-edge:#14232c;--halo-mint:#a8f6df;--halo-sky:#91c9f0}
+:root[data-palette=rose] .melior-entry-halo{--halo-mint:#f8c9da;--halo-sky:#e5b6d9;--halo-gold:#f9d8bc;--halo-coral:#ebaabe;--halo-edge:#f5dfeb}
+:root[data-palette=rose][data-theme=dark] .melior-entry-halo{--halo-center:#65465d;--halo-edge:#251c2b}
+.melior-entry-veil{
+ position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,var(--halo-center) 0%,var(--halo-edge) 61%,var(--background) 100%);
+}
+.melior-entry-orbit{
+ position:absolute;left:50%;top:50%;width:clamp(130px,30vmin,245px);aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:conic-gradient(from 25deg,var(--halo-mint),var(--halo-sky),var(--halo-gold),var(--halo-coral),var(--halo-mint));
+ mask-image:radial-gradient(circle,transparent 52%,#0004 56%,#000 61%,#0008 65%,transparent 71%);
+ box-shadow:0 0 38px var(--halo-mint);
+ pointer-events:none;
+}
+.melior-entry-mark{position:relative;width:clamp(56px,11vmin,86px);pointer-events:none}
+.melior-entry-mark .melior-vector{width:100%}
+.melior-entry-halo[data-stage=gather] .melior-entry-veil{animation:melior-halo-gather .38s ease-out both}
+.melior-entry-halo[data-stage=gather] .melior-entry-orbit{animation:melior-halo-form .38s ease-out both}
+.melior-entry-halo[data-stage=gather] .melior-entry-mark{animation:melior-halo-gather .38s ease-out both}
+.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-veil{animation:melior-halo-reveal 1.4s cubic-bezier(.45,.08,.21,1) both}
+.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-orbit{animation:melior-halo-expand 1.4s cubic-bezier(.45,.08,.21,1) both}
+.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-mark{animation:melior-halo-mark 1.4s ease both}
+@supports(mask-image:radial-gradient(circle,transparent,#000)){
+ .melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-veil{
+  mask-image:radial-gradient(circle at center,transparent var(--melior-halo-radius),#000 calc(var(--melior-halo-radius) + 11vmax));
+ }
+}
+@keyframes melior-halo-gather{from{opacity:0}to{opacity:1}}
+@keyframes melior-halo-form{from{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-45deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}}
+@keyframes melior-halo-reveal{
+ 0%,24%{--melior-halo-radius:-12vmax;opacity:1}
+ 78%{--melior-halo-radius:72vmax;opacity:1}
+ 100%{--melior-halo-radius:85vmax;opacity:0}
+}
+@keyframes melior-halo-expand{
+ 0%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+ 24%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(38deg)}
+ 82%{opacity:.8;transform:translate(-50%,-50%) scale(7) rotate(140deg)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(10) rotate(160deg)}
+}
+@keyframes melior-halo-mark{0%,20%{opacity:1;transform:scale(1)}46%,100%{opacity:0;transform:scale(.86)}}
+@media(prefers-reduced-motion:reduce){.melior-entry-halo{display:none!important}}
+
+/* Workspace chrome: controls float on the canvas, not inside a top bar. */
+.workspace-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 0;max-width:100%;background:none}
+.workspace-controls>div:last-child{margin-left:auto}
+.workspace-controls button{background:transparent;border-color:transparent}
+.workspace-controls button:hover{background:color-mix(in srgb,var(--card) 65%,transparent)}
+.workspace-controls button[aria-label][class*="bg-primary"]{background:var(--primary);color:var(--primary-foreground)}
+@media(min-width:640px){.workspace-controls{padding:18px 32px 0}}
+@media(min-width:1024px){.workspace-controls{padding-left:44px}}
+.lectio-sidebar .sidebar-toggle{top:24px;right:auto;left:100%;width:29px;height:43px;border-left:0;border-radius:0 15px 15px 0;background:var(--sidebar);box-shadow:4px 2px 8px -4px #102b3330;z-index:1}
+.lectio-sidebar .sidebar-toggle:hover{background:var(--secondary)}
+@media(max-height:760px) and (min-width:1024px){.lectio-sidebar .sidebar-toggle{top:15px}}

@@ -11,6 +11,7 @@ import {getSupabase} from "@/lib/supabase";
 import WorkspaceLoading from "@/components/workspace-loading";
 import {afterNextPaint,readLoginFields,authenticatePassword} from "@/lib/login-submit";
 import {animateAuthStep} from "@/lib/auth-step-motion";
+import {markEntryIntent,clearEntryIntent,consumeEntryIntent} from "@/lib/entry-motion";
 function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>}
 function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Conectando con Melior…")}</p>}
 // Keep authenticated code out of the anonymous login's initial module graph.
@@ -83,16 +84,17 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    // React can commit the disabled/busy button before SDK or fetch setup.
    await afterNextPaint();
    if(!mounted.current)return;
+   markEntryIntent();
    const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin,language});
    if(error)throw error;
-   if(data.session){onAuthenticated(data.session);return;}if(signup&&!data.session)setConfirmed(true);
-  }catch(err){setMessage(err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
+   if(data.session){onAuthenticated(data.session);return;}clearEntryIntent();if(signup&&!data.session)setConfirmed(true);
+  }catch(err){clearEntryIntent();setMessage(err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
   finally{lock.current=false;if(mounted.current){setBusy(false);setToken("");if(widget.current!==null)window.turnstile?.reset(widget.current)}}
  }
  async function google(){
   if(lock.current||stepMotion.current)return;lock.current=true;setBusy(true);setMessage("");
-  try{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});if(error)throw error}
-  catch{setMessage(say("Google sign-in is unavailable. Try again or use email.","Google no está disponible. Intenta de nuevo o usa tu correo."));lock.current=false;setBusy(false)}
+  try{markEntryIntent();const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});if(error)throw error}
+  catch{clearEntryIntent();setMessage(say("Google sign-in is unavailable. Try again or use email.","Google no está disponible. Intenta de nuevo o usa tu correo."));lock.current=false;setBusy(false)}
  }
  function back(){changeView(()=>{focusNext.current=true;setMessage("");setToken("");setStep("identifier")},"back")}
  function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("")},signup?"back":"forward")}
@@ -124,7 +126,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
   <a className="auth-home-link" href="/">{say("Back to Melior","Volver a Melior")}</a>
  </Frame>
 }
-function SecureSession({client,session,features}){
+function SecureSession({client,session,features,welcomeOnEntry}){
  const {t,language}=usePreferences();
  const [status,setStatus]=useState("checking"),[factors,setFactors]=useState([]),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;(async()=>{try{
@@ -138,7 +140,7 @@ function SecureSession({client,session,features}){
   }else setStatus("allowed");
  }catch{if(live)setStatus("error")}})();return()=>{live=false}},[client,session.access_token,retry]);
  async function signOut(){await client.auth.signOut({scope:"local"})}
- if(status==="allowed")return <Account client={client} user={session.user} features={features}/>;
+ if(status==="allowed")return <Account client={client} user={session.user} features={features} welcomeOnEntry={welcomeOnEntry}/>;
  if(status==="challenge")return <Frame><MfaChallenge key={factors.map(f=>f.id).join(",")} client={client} factors={factors} onVerified={()=>setRetry(n=>n+1)} onSignOut={signOut}/></Frame>;
  return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Conectando con Melior…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setStatus("checking");setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
 }
@@ -146,14 +148,15 @@ function SecureSession({client,session,features}){
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
 export default function LectioGate({config,features,configurationError=false,entry="landing"}){
  const {t}=usePreferences();const cloudConfigured=Boolean(config);
- const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState("");
+ const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState(""),[entryUser,setEntryUser]=useState(null);
+ function acceptSession(s){if(s&&consumeEntryIntent())setEntryUser(s.user.id);else if(!s)setEntryUser(null);setSession(s)}
  useEffect(()=>{
   if(!cloudConfigured)return;let subscription,live=true,eventSeen=false;
   try{
    const c=getSupabase(config);setClient(c);
-   const result=c.auth.onAuthStateChange((_event,s)=>{if(live){eventSeen=true;setError("");setSession(s)}});
+   const result=c.auth.onAuthStateChange((_event,s)=>{if(live){eventSeen=true;setError("");acceptSession(s)}});
    subscription=result.data.subscription;
-   c.auth.getSession().then(({data,error})=>{if(!live||eventSeen)return;if(error)setError(error.message);else setSession(data.session)}).catch(e=>{if(live&&!eventSeen)setError(e.message)});
+   c.auth.getSession().then(({data,error})=>{if(!live||eventSeen)return;if(error)setError(error.message);else acceptSession(data.session)}).catch(e=>{if(live&&!eventSeen)setError(e.message)});
   }catch(e){if(live)setError(e.message)}
   return()=>{live=false;subscription?.unsubscribe()};
  },[cloudConfigured,config]);
@@ -161,7 +164,7 @@ export default function LectioGate({config,features,configurationError=false,ent
  if(!cloudConfigured)return entry==="landing"?<Landing local/>:<Lectio/>;
  if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
  if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>;
- return session?<SecureSession key={session.user.id} client={client} session={session} features={features}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={entry==="signup"} client={client} features={features} onAuthenticated={setSession}/>;
+ return session?<SecureSession key={session.user.id} client={client} session={session} features={features} welcomeOnEntry={entryUser===session.user.id}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={entry==="signup"} client={client} features={features} onAuthenticated={acceptSession}/>;
 }
 
 
