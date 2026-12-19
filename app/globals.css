@@ -653,3 +653,51 @@ body{
   88%{transform:scaleX(.91);animation-timing-function:ease-out}
   100%{transform:scaleX(1)}
 }
+
+/* Editorial landing masthead: stable language slots, small typographic accents and
+   a mobile disclosure that animates in both directions without shifting the page. */
+.landing-fixed-nav{
+  background:linear-gradient(110deg,color-mix(in srgb,var(--card) 88%,transparent),transparent 65%),color-mix(in srgb,var(--background) 94%,transparent);
+  box-shadow:0 8px 30px -26px color-mix(in srgb,var(--foreground) 45%,transparent);
+}
+.landing-nav-inner{gap:16px}
+.landing-desktop-links{font-family:var(--font-serif);font-size:1.14rem;font-weight:500;letter-spacing:-.025em}
+.landing-desktop-links a{position:relative;white-space:nowrap;transition:color .2s ease}
+.landing-desktop-links a::after{content:"";position:absolute;height:1px;bottom:8px;left:24%;right:24%;background:var(--primary);transform:scaleX(0);transition:transform .24s ease}
+.landing-desktop-links a:hover::after,.landing-desktop-links a:focus-visible::after{transform:scaleX(1)}
+.landing-nav-actions button{border-radius:8px;transition:color .18s ease,background-color .18s ease}
+.landing-nav-actions .landing-signin{background:transparent;box-shadow:none;border:0;border-left:1px solid var(--border);border-radius:0;font-weight:600;min-height:40px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color .2s ease,color .2s ease}
+.landing-nav-actions .landing-signin:hover{text-decoration-color:var(--primary);color:var(--primary)}
+.landing-menu-glyph{display:grid;place-items:center;width:23px;height:24px;position:relative}
+.landing-menu-glyph i{position:absolute;width:21px;height:1.7px;background:currentColor;border-radius:2px;transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.landing-menu-glyph i:first-child{transform:translateY(-4px)}
+.landing-menu-glyph i:last-child{transform:translateY(4px)}
+.landing-menu-trigger[aria-expanded=true] .landing-menu-glyph i:first-child{transform:rotate(45deg)}
+.landing-menu-trigger[aria-expanded=true] .landing-menu-glyph i:last-child{transform:rotate(-45deg)}
+@media(max-width:900px){
+ .landing-nav-inner{gap:8px}
+ .landing-mobile-menu{display:block;position:absolute;inset:100% 0 auto;padding:0;max-height:calc(100dvh - var(--landing-nav-height,82px));overflow:auto;overscroll-behavior:contain;text-align:left;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 90%,transparent),color-mix(in srgb,var(--background) 96%,transparent));border-bottom:1px solid var(--border);box-shadow:0 22px 40px -25px color-mix(in srgb,var(--foreground) 40%,transparent);opacity:0;transform:translateY(-9px);clip-path:inset(0 0 100% 0);visibility:hidden;pointer-events:none;transition:clip-path .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1),opacity .24s ease,visibility 0s linear .38s}
+ .landing-mobile-menu[data-open=true]{opacity:1;transform:none;clip-path:inset(0);visibility:visible;pointer-events:auto;transition-delay:0s}
+ .landing-menu-content{max-width:900px;margin:auto;padding:8px 24px 20px}
+ .landing-menu-content a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 4px;border-bottom:1px solid var(--border);font:400 clamp(1.75rem,5vw,2.25rem)/1.15 var(--font-serif);letter-spacing:-.035em;opacity:0;transform:translateY(-5px);transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease,color .2s ease}
+ .landing-menu-content a:last-child{border-bottom:0}
+ .landing-menu-content a svg{color:var(--primary);flex:none}
+ .landing-mobile-menu[data-open=true] a{opacity:1;transform:none}
+ .landing-mobile-menu[data-open=true] a:nth-child(2){transition-delay:45ms}
+ .landing-mobile-menu[data-open=true] a:nth-child(3){transition-delay:90ms}
+}
+@media(max-width:560px){
+ .landing-nav-inner{gap:5px}
+ .landing-nav-actions{grid-template-columns:34px 34px 34px 105px;gap:3px}
+ .landing-nav-actions button{width:34px;height:44px}
+ .landing-nav-actions .landing-signin{width:105px;min-height:44px;font-size:.72rem;padding-inline:4px}
+ .landing-menu-content{padding:5px 16px 16px}
+}
+@media(max-width:340px){
+ .landing-nav-actions{grid-template-columns:30px 30px 30px 98px}
+ .landing-nav-actions button{width:30px}
+ .landing-nav-actions .landing-signin{width:98px}
+}
+@media(prefers-reduced-motion:reduce){
+ .landing-mobile-menu,.landing-menu-content a,.landing-nav-actions button,.landing-menu-glyph i,.landing-desktop-links a,.landing-desktop-links a::after,.landing-nav-actions .landing-signin{transition:none!important}
+}
