@@ -25,7 +25,7 @@ function Frame({children}){
    <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
-   <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><Image src={theme==="dark"?"/melior-logo-complete-dark.png":"/melior-logo-complete.png"} alt="" width={theme==="dark"?3456:2688} height={theme==="dark"?1152:1512} data-brand-theme={theme} sizes="(max-width: 480px) 90vw, 320px" className="melior-brand-image" priority/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
+   <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><Image src="/melior-logo-complete.png" alt="" width={2688} height={1512} sizes="(max-width: 767px) 220px, 320px" className="melior-brand-image logo-light" priority/><Image src="/melior-logo-complete-dark.png" alt="" width={3456} height={1152} sizes="(max-width: 767px) 220px, 320px" className="melior-brand-image logo-dark" priority/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
    {children}
   </section>
  </main>
@@ -66,14 +66,14 @@ function Login({client,features,onAuthenticated}) {
  }
  return <Frame><h2 className="auth-heading text-center">{signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2>
  <p className="auth-caption mt-2 text-center text-muted-foreground">{t("Tu biblioteca y diario son privados y se sincronizan entre dispositivos.")}</p>
- <form onSubmit={submit} className="mt-6 grid gap-4"><label className="grid gap-2 text-sm">{signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}<Input name="email" type={signup||!features?.usernameLogin?"email":"text"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/></label>
+ <form onSubmit={submit} className="auth-form mt-6 grid gap-4"><label className="grid gap-2 text-sm">{signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}<Input name="email" type={signup||!features?.usernameLogin?"email":"text"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/></label>
  <label className="grid gap-2 text-sm">{t("Contraseña")}<Input name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
  {siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
  <Button type="submit" disabled={busy}>{busy?t("Conectando…"):signup?t("Crear cuenta"):t("Iniciar sesión")}</Button></form>
  {message&&<p role="status" className="mt-3 text-sm leading-relaxed">{message}</p>}
- <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or","o")}<span className="h-px flex-1 bg-border"/></div>
- <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
- <Button disabled={busy} variant="link" className="mt-4 w-full" onClick={()=>{setSignup(!signup);setToken("");setMessage("")}}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button></Frame>
+ <div className="auth-divider my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or","o")}<span className="h-px flex-1 bg-border"/></div>
+ <Button type="button" variant="outline" className="auth-google w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
+ <Button disabled={busy} variant="link" className="auth-switch-account mt-4 w-full" onClick={()=>{setSignup(!signup);setToken("");setMessage("")}}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button></Frame>
 }
 function WorkspaceLoading({children,error=false}){return <main className="workspace-loading" aria-busy={!error}><div className="flex flex-col items-center gap-4 text-center">{!error&&<span className="workspace-spinner" aria-hidden="true"/>}{children}</div></main>}
 function download(state){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="melior-draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
