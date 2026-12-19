@@ -333,3 +333,11 @@ swiftc -O scripts/render-instagram.swift -o /tmp/melior-instagram-render
 /tmp/melior-instagram-render "$PWD" | ffmpeg -f rawvideo -pixel_format rgb0 -video_size 2160x3840 -framerate 24 -i - -i public/audio/melior-ambient-v1.mp3 -t 20 -c:v libx264 -preset ultrafast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=in:d=0.5,afade=t=out:st=18.5:d=1.5" -movflags +faststart Melior-Instagram-UHD.mp4
 ```
 The chart and UI-inspired cards are illustrative, not personal user data.
+
+### Public discovery and accessibility
+
+- Indexable Spanish and English pages: `/es`, `/en` and their localized `/privacy` and `/terms` paths. The root retains the existing session gate; its canonical is `/en`.
+- Set `MELIOR_SITE_ORIGIN` to the actual production canonical HTTPS origin if it differs from `https://www.melior.live`. Preview deployments get noindex and an empty sitemap. Production publishes `/robots.txt` and `/sitemap.xml`; submit the latter in Search Console after deployment.
+- Public metadata, Open Graph images and structured data are localized. No fabricated reviews or private workspace records are published.
+- Keyboard skip links, semantic landmarks, chart data and product-film transcript are available in both languages. All Supabase email templates include a main landmark; reapply the updated HTML in the hosted Auth email editor after merge.
+- Run `npm test` for regression checks. Before promoting the deployment, run a browser accessibility audit on both languages and themes at desktop and mobile widths, and verify keyboard navigation, the social cards, canonical URLs, robots and sitemap.
