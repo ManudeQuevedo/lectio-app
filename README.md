@@ -268,3 +268,15 @@ The product walkthrough is generated in Canvas from `lib/product-film.js` with a
 4. Register a test account, check the delivered email and confirm. Verify onboarding, reload, and sign-in on a second device. Existing signed-in users do not need to repeat onboarding; they can personalize their plan in Settings.
 
 The onboarding record is included within the existing account state JSON; no new database table or service-role key is required.
+
+### Public beta landing and branded confirmation email
+
+The public landing includes an illustrative growth chart (not real user analytics), feature film, purpose, practice guide and beta CTA. The Terms and Privacy Notice are available at `/terms` and `/privacy`. Before public release, review the legal text, confirm the complete legal service/contact address and applicable consent and retention requirements.
+
+The signup email uses the selected language stored as non-authoritative signup metadata. The template file is [supabase/templates/confirmation.html](supabase/templates/confirmation.html). Updating the file in Git **does not** update Supabase Auth.
+
+1. In the Melior Supabase project (`ohkpasromsqeuhvzzqze`), configure custom SMTP (e.g. Resend with a verified sending domain and SMTP credential). Set the sender display name to `Melior` and use an authorized From address on your verified domain. Never put SMTP credentials in Git or the frontend. Disable email link tracking for authentication emails.
+2. Open Authentication → Email Templates → Confirm sign up. Paste the full HTML from the file, keeping the confirmation URL variable, and set the subject to `Melior · One day at a time / Un día a la vez`. Save changes. Free projects created on or after June 3, 2026 require a custom sending method (SMTP/Send Email hook) or eligible paid plan to edit templates.
+3. Confirm that users must verify email, and check the production redirect URL allowlist. Register a fresh test account and verify message branding, sender and confirmation flow in both languages.
+
+The film's procedural score now runs in a Web Worker and transfers stereo PCM to the playback/export context. Browsers without worker support use small asynchronous synthesis chunks rather than a blocking 30-second render. Use Vercel Toolbar to remeasure cold sound activation on desktop and mobile.

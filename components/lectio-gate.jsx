@@ -83,7 +83,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    // React can commit the disabled/busy button before SDK or fetch setup.
    await afterNextPaint();
    if(!mounted.current)return;
-   const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin});
+   const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin,language});
    if(error)throw error;
    if(data.session){onAuthenticated(data.session);return;}if(signup&&!data.session)setConfirmed(true);
   }catch(err){setMessage(err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
@@ -96,7 +96,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
  }
  function back(){changeView(()=>{focusNext.current=true;setMessage("");setToken("");setStep("identifier")},"back")}
  function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("")},signup?"back":"forward")}
- if(confirmed)return <Frame><h2 className="auth-heading text-center">{say("Check your inbox","Revisa tu correo")}</h2><p className="auth-caption mt-3">{say("If eligible, you will receive a confirmation link. Open it to personalize your starting plan.","Si corresponde, recibirás un enlace de confirmación. Ábrelo para personalizar tu plan inicial.")}</p><a className="launch-primary mt-5" href="/?auth=signin">{say("Back to sign in","Volver a iniciar sesión")}</a></Frame>;
+ if(confirmed)return <Frame><h2 className="auth-heading text-center">{say("Check your inbox","Revisa tu correo")}</h2><p className="auth-caption mt-3">{say("If eligible, you will receive a confirmation link. When you are ready, open it and we will find a starting point together.","Si corresponde, recibirás un enlace de confirmación. Cuando estés listo, ábrelo y encontraremos un punto de partida juntos.")}</p><a className="launch-primary mt-5" href="/?auth=signin">{say("Back to sign in","Volver a iniciar sesión")}</a></Frame>;
  return <Frame>
   <div className="auth-step-viewport" ref={viewport}>
   <div className="auth-step" ref={stepContent} key={(signup?"signup-":"login-")+step}>
@@ -120,6 +120,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    </>}
   </div>
   </div>
+  <p className="auth-legal">{say("By creating an account, you agree to the ","Al crear una cuenta, aceptas los ")}<a href="/terms" target="_blank" rel="noopener noreferrer">{say("Terms & Conditions","Términos y condiciones")}</a>{say(" and acknowledge the "," y reconoces el ")}<a href="/privacy" target="_blank" rel="noopener noreferrer">{say("Privacy Notice","Aviso de privacidad")}</a>.</p>
   <a className="auth-home-link" href="/">{say("Back to Melior","Volver a Melior")}</a>
  </Frame>
 }
