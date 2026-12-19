@@ -938,3 +938,15 @@ body{
 .auth-home-link{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin:0 0 18px;color:var(--muted-fg);text-decoration:none;font-size:.8rem;transition:color .2s ease}.auth-home-link svg{transition:transform .2s ease}.auth-home-link:hover{color:var(--primary)}.auth-home-link:hover svg{transform:translateX(-3px)}.auth-home-link:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){.auth-home-link,.auth-home-link svg{transition:none}.auth-home-link:hover svg{transform:none}}
 .exercise-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border)}.exercise-row-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}.exercise-catalog-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.exercise-catalog-actions button{height:auto;min-height:42px;white-space:normal;padding:8px}.exercise-diagrams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exercise-diagrams figure{margin:0;border-radius:12px;overflow:hidden;background:#102f40;color:#bceee7;border:1px solid #315c6d}.exercise-pose{width:100%;display:block;background-image:linear-gradient(#6591a41c 1px,transparent 1px),linear-gradient(90deg,#6591a41c 1px,transparent 1px);background-size:16px 16px}.exercise-diagrams figcaption{padding:8px 12px;font:12px monospace;border-top:1px solid #315c6d}@media(max-width:420px){.exercise-row{align-items:flex-start;flex-direction:column}.exercise-row-actions{width:100%;justify-content:flex-end}.exercise-catalog-actions{grid-template-columns:1fr}}
+
+/* Today: the greeting replaces the breadcrumb, with controls aligned to its first line. */
+.workspace-controls[data-home]{align-items:flex-start}
+.workspace-controls[data-home] .workspace-greeting h1{overflow-wrap:anywhere}
+.workspace-controls[data-home]>div:last-child{margin-top:5px}
+@media(max-width:639px){
+ .workspace-controls[data-home]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 8px}
+ .workspace-controls[data-home] .workspace-context{display:contents}
+ .workspace-controls[data-home] .mobile-brand-mark{grid-column:1;grid-row:1;justify-self:start}
+ .workspace-controls[data-home]>div:last-child{grid-column:2;grid-row:1;margin-top:0}
+ .workspace-controls[data-home] .workspace-greeting{grid-column:1/-1;grid-row:2}
+}
