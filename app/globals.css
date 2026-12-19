@@ -824,3 +824,71 @@ body{
 .lectio-sidebar .sidebar-toggle{top:24px;right:auto;left:100%;width:29px;height:43px;border-left:0;border-radius:0 15px 15px 0;background:var(--sidebar);box-shadow:4px 2px 8px -4px #102b3330;z-index:1}
 .lectio-sidebar .sidebar-toggle:hover{background:var(--secondary)}
 @media(max-height:760px) and (min-width:1024px){.lectio-sidebar .sidebar-toggle{top:15px}}
+
+.sidebar-chevron{transform:rotate(0deg);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.lectio-shell[data-collapsed=true] .sidebar-chevron{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.sidebar-chevron{transition:none}}
+.ambient-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:40px;min-height:40px;color:var(--muted-foreground);border-radius:10px}
+.ambient-toggle[aria-pressed=true]{color:var(--primary)}
+.ambient-toggle:hover{background:var(--muted)}
+.ambient-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ambient-toggle[aria-busy=true] svg{opacity:.6}
+.landing-nav-actions{grid-template-columns:40px 40px 40px 132px}
+.landing-ambient-mobile{display:none}
+@media(max-width:900px){.landing-nav-actions .landing-ambient-desktop{display:none}.landing-nav-actions{grid-template-columns:40px 40px 40px 132px}.landing-ambient-mobile{display:flex;width:100%;justify-content:flex-start;padding:12px 4px;margin-top:10px}}
+@media(max-width:560px){.landing-nav-actions{grid-template-columns:34px 34px 34px 105px}}
+@media(max-width:340px){.landing-nav-actions{grid-template-columns:30px 30px 30px 98px}}
+
+/* Compact, responsive workspace: meaningful regions, not stretched filler. */
+.dashboard-overview,.internal-card-grid,.growth-overview,.activity-top-grid,.book-collection{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.dashboard-overview{margin-bottom:18px;align-items:stretch}
+.dashboard-overview>.plan-summary,.dashboard-overview>.activity-preview{margin:0;min-width:0}
+.dashboard-overview>.plan-summary{padding:20px;align-items:flex-start;flex-direction:column}
+.library-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.library-toolbar>input{flex:1;min-width:145px}
+.book-collection{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:stretch}
+.book-collection:has(> :only-child){grid-template-columns:minmax(0,480px)}
+[data-density=compact] .book-collection{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
+[data-density=compact] .book-card{display:grid;grid-template-columns:85px minmax(0,1fr);gap:8px;padding:15px}
+[data-density=compact] .book-card>div:first-child{grid-row:span 5;padding:0;display:block}
+[data-density=compact] .book-card>div:first-child .cover-frame{width:85px}
+[data-density=compact] .book-card h3{min-height:0}
+[data-density=compact] .book-card>div:last-child{grid-column:1/-1}
+.wellbeing-fields label{display:grid;gap:6px;font-size:.875rem}
+.wellbeing-guidance{padding:12px;border-radius:12px;background:var(--secondary);font-size:.85rem;line-height:1.5}
+.wellbeing-guidance p{margin-top:5px}
+.activity-preview-stats,.activity-week-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.activity-preview-stats>div,.activity-week-stats>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:9px;border-radius:10px;background:color-mix(in srgb,var(--secondary) 55%,transparent)}
+.activity-preview-stats strong,.activity-week-stats strong{font-size:clamp(1rem,1.7vw,1.45rem);font-variant-numeric:tabular-nums}
+.activity-preview-stats span,.activity-week-stats span{font-size:.75rem;color:var(--muted-foreground)}
+.activity-drink-card .activity-week-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.activity-big{font-size:3rem;display:block;line-height:1.15;margin:12px 0;font-variant-numeric:tabular-nums}
+.activity-step-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:20px}
+.activity-step-chart>div{display:grid;gap:4px;text-align:center;font-size:10px;overflow:hidden}
+.activity-bar-track{height:66px;border-bottom:1px solid var(--border);display:flex;align-items:end;justify-content:center}
+.activity-bar-track i{width:60%;min-height:2px;border-radius:5px 5px 0 0;background:var(--primary)}
+.activity-coffee,.drink-advice{padding:12px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--secondary) 45%,transparent)}
+.drink-advice{font-size:.75rem;margin-top:5px}
+.activity-list-row{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.muscle-map canvas{width:100%;height:auto;max-height:430px;object-fit:contain;touch-action:pan-y;background:radial-gradient(ellipse,color-mix(in srgb,var(--primary) 12%,transparent),transparent 70%);border-radius:15px;cursor:grab}
+.muscle-rotation,.muscle-views,.muscle-groups{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.muscle-rotation input{max-width:55%;accent-color:var(--primary)}
+.muscle-map button{padding:8px 12px;border:1px solid var(--border);border-radius:10px;font-size:12px}
+.muscle-map button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+@media(min-width:760px){.internal-card-grid,.growth-overview,.activity-top-grid,.dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-card-grid> :first-child{grid-row:span 2}.growth-detail-grid{grid-template-columns:1fr}.growth-overview .dashboard-metric{padding:8px}.growth-overview .dashboard-metric>span{font-size:.76rem}}
+@media(min-width:1200px){.dashboard-overview,.activity-top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.growth-overview{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.internal-card-grid:not(.journal-card-grid):not(.growth-detail-grid){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.workspace-controls{gap:5px}.workspace-controls .ambient-toggle{width:34px!important;min-width:34px!important}.workspace-controls button{padding-inline:6px}}
+.cookie-notice{position:fixed;z-index:100;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;max-width:min(440px,calc(100% - 32px));display:flex;align-items:center;gap:16px;padding:15px 16px;border:1px solid var(--border);border-radius:15px;background:var(--card);box-shadow:var(--lift-shadow);font-size:.82rem}
+.cookie-notice p{margin:4px 0 0;color:var(--muted-foreground);line-height:1.35}
+.cookie-notice a{text-decoration:underline}
+.cookie-notice button{flex:none;background:var(--primary);color:var(--primary-foreground);border-radius:10px;padding:10px 14px;font-weight:600}
+@media(max-width:640px){.cookie-notice{bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}}
+.editorial-footer-group button{font:inherit;color:inherit;cursor:pointer}
+.activity-map-grid{display:grid;gap:22px;margin-top:14px;align-items:start}
+@media(min-width:850px){.activity-map-grid{grid-template-columns:minmax(0,.88fr) minmax(0,1fr)}}
+.growth-overview .dashboard-metric{min-width:0}
+.growth-overview .dashboard-metric span{overflow-wrap:anywhere}
+@media(min-width:1200px){.growth-overview .dashboard-metric{padding:8px}}
+@media(min-width:760px){.dashboard-overview{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}}
+@media(min-width:1000px){[data-density=compact] .internal-card-grid:not(.journal-card-grid):not(.growth-detail-grid){grid-template-columns:repeat(3,minmax(0,1fr))}[data-density=compact] main [data-slot=card]{padding:16px}}
+@media(min-width:1200px){.growth-overview [role=group][aria-label="Metrics"],.growth-overview [role=group][aria-label="Indicadores"]{grid-template-columns:repeat(3,minmax(0,1fr))}}

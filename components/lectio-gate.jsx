@@ -1,15 +1,16 @@
 "use client";
+import AmbientToggle from "@/components/ambient-audio";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Script from "next/script";
 import dynamic from "next/dynamic";
 import {requiresMfa,normalizeUsername,validUsername} from "@/lib/account";
 import {usePreferences} from "@/components/preferences";
-import {ArrowLeft,ArrowRight,Moon,Sun} from "lucide-react";
+import {ArrowLeft,ArrowRight,Moon,Sun,Mail} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {getSupabase} from "@/lib/supabase";
 import WorkspaceLoading from "@/components/workspace-loading";
-import {afterNextPaint,readLoginFields,authenticatePassword} from "@/lib/login-submit";
+import {afterNextPaint,readLoginFields,authenticatePassword,authenticateMagicLink} from "@/lib/login-submit";
 import {animateAuthStep} from "@/lib/auth-step-motion";
 import {markEntryIntent,clearEntryIntent,consumeEntryIntent} from "@/lib/entry-motion";
 function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>}
@@ -39,7 +40,7 @@ function Frame({children}){
  return <main className="auth-frame">
   <div className="auth-preferences" role="group" aria-label={language==="en"?"Display preferences":"Preferencias de pantalla"}>
    <button type="button" aria-label={languageLabel} title={languageLabel} onClick={()=>setLanguage(language==="en"?"es":"en")}>{language.toUpperCase()}</button>
-   <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
+   <AmbientToggle/><button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
    <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><span aria-hidden="true" className="melior-vector melior-vector-full"/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
@@ -58,7 +59,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
  const siteKey=features?.turnstileSiteKey;
  useEffect(()=>{if(focusNext.current){focusNext.current=false;field.current?.focus({preventScroll:true})}},[step]);
  useEffect(()=>{
-  if(step!=="password"||!siteKey||!loaded||!captcha.current||!window.turnstile)return;
+  if(!["password","magic"].includes(step)||!siteKey||!loaded||!captcha.current||!window.turnstile)return;
   widget.current=window.turnstile.render(captcha.current,{sitekey:siteKey,language,callback:setToken,"expired-callback":()=>setToken(""),"error-callback":()=>setToken("")});
   return()=>{if(widget.current!==null)window.turnstile?.remove(widget.current);widget.current=null;setToken("")};
  },[step,siteKey,loaded,language,signup]);
@@ -75,20 +76,27 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    }
    changeView(()=>{setIdentifier(value);setMessage("");focusNext.current=true;setStep("password")});return;
   }
-  if(Date.now()-last.current<(signup?15000:2000)){setMessage(say("Please wait before trying again.","Espera antes de volver a intentarlo."));return}
+  if(Date.now()-last.current<(step==="magic"?60000:signup?15000:2000)){setMessage(say("Please wait before trying again.","Espera antes de volver a intentarlo."));return}
   if(siteKey&&!token){setMessage(say("Complete the security verification before continuing.","Completa la verificación de seguridad antes de continuar."));return;}
-  const {email,password}=readLoginFields(e.currentTarget);
+  const {email,password}=step==="magic"?{email:String(e.currentTarget.elements.namedItem("email").value).trim().toLowerCase(),password:""}:readLoginFields(e.currentTarget);
   if(!signup&&!email.includes("@")&&(!features?.usernameLogin||!validUsername(normalizeUsername(email)))){setMessage(say("Enter your email address or a configured username.","Introduce tu correo electrónico o un nombre de usuario configurado."));return;}
   lock.current=true;last.current=Date.now();setBusy(true);setMessage("");
   try{
    // React can commit the disabled/busy button before SDK or fetch setup.
    await afterNextPaint();
    if(!mounted.current)return;
+   if(step==="magic"){
+    // Uniform response avoids exposing whether the address has an account.
+    const {error}=await authenticateMagicLink({client,email,siteKey,token,origin:window.location.origin});
+    if(error&&(!error.status||error.status>=500))throw error;
+    if(mounted.current)setConfirmed("magic");
+    return;
+   }
    markEntryIntent();
    const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin,language});
    if(error)throw error;
    if(data.session){onAuthenticated(data.session);return;}clearEntryIntent();if(signup&&!data.session)setConfirmed(true);
-  }catch(err){clearEntryIntent();setMessage(err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
+  }catch(err){clearEntryIntent();setMessage(step==="magic"?say("Unable to request a sign-in link. Try again later.","No se pudo solicitar el enlace. Intenta más tarde."):err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
   finally{lock.current=false;if(mounted.current){setBusy(false);setToken("");if(widget.current!==null)window.turnstile?.reset(widget.current)}}
  }
  async function google(){
@@ -96,25 +104,28 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
   try{markEntryIntent();const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});if(error)throw error}
   catch{clearEntryIntent();setMessage(say("Google sign-in is unavailable. Try again or use email.","Google no está disponible. Intenta de nuevo o usa tu correo."));lock.current=false;setBusy(false)}
  }
+ function magic(){const email=step==="identifier"?(field.current?.value||identifier):identifier;changeView(()=>{setIdentifier(email.includes("@")?email:"");setMessage("");setToken("");focusNext.current=true;setStep("magic")})}
  function back(){changeView(()=>{focusNext.current=true;setMessage("");setToken("");setStep("identifier")},"back")}
  function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("")},signup?"back":"forward")}
- if(confirmed)return <Frame><h2 className="auth-heading text-center">{say("Check your inbox","Revisa tu correo")}</h2><p className="auth-caption mt-3">{say("If eligible, you will receive a confirmation link. When you are ready, open it and we will find a starting point together.","Si corresponde, recibirás un enlace de confirmación. Cuando estés listo, ábrelo y encontraremos un punto de partida juntos.")}</p><a className="launch-primary mt-5" href="/?auth=signin">{say("Back to sign in","Volver a iniciar sesión")}</a></Frame>;
+ if(confirmed)return <Frame><h2 className="auth-heading text-center">{say("Check your inbox","Revisa tu correo")}</h2><p className="auth-caption mt-3">{confirmed==="magic"?say("If an account exists, a one-time sign-in link will arrive shortly. Check your inbox and spam folder.","Si existe una cuenta, recibirás un enlace de acceso de un solo uso. Revisa tu bandeja y correo no deseado."):say("If eligible, you will receive a confirmation link. When you are ready, open it and we will find a starting point together.","Si corresponde, recibirás un enlace de confirmación. Cuando estés listo, ábrelo y encontraremos un punto de partida juntos.")}</p><a className="launch-primary mt-5" href="/?auth=signin">{say("Back to sign in","Volver a iniciar sesión")}</a></Frame>;
  return <Frame>
   <div className="auth-step-viewport" ref={viewport}>
   <div className="auth-step" ref={stepContent} key={(signup?"signup-":"login-")+step}>
-   <h2 className="auth-heading text-center">{step==="password"?signup?say("Create your password","Crea tu contraseña"):say("Enter your password","Introduce tu contraseña"):signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2>
-   {step==="identifier"?<p className="auth-caption mt-2 text-center text-muted-foreground">{signup?say("A little better, every day.","Un poco mejor, cada día."):say("Your space to grow.","Tu espacio para crecer.")}</p>:<button type="button" className="auth-identifier-summary" disabled={busy} onClick={back}><ArrowLeft size={15} aria-hidden="true"/><span>{identifier}</span><span className="auth-edit-label">{say("Edit","Editar")}</span></button>}
+   <h2 className="auth-heading text-center">{step==="magic"?say("Enter without a password","Entra sin contraseña"):step==="password"?signup?say("Create your password","Crea tu contraseña"):say("Enter your password","Introduce tu contraseña"):signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2>
+   {step==="magic"?<p className="auth-caption mt-2 text-center text-muted-foreground">{say("We’ll send a private, single-use link to your email.","Te enviaremos un enlace privado de un solo uso.")}</p>:step==="identifier"?<p className="auth-caption mt-2 text-center text-muted-foreground">{signup?say("A little better, every day.","Un poco mejor, cada día."):say("Your space to grow.","Tu espacio para crecer.")}</p>:<button type="button" className="auth-identifier-summary" disabled={busy} onClick={back}><ArrowLeft size={15} aria-hidden="true"/><span>{identifier}</span><span className="auth-edit-label">{say("Edit","Editar")}</span></button>}
    <form onSubmit={submit} aria-busy={busy} className="auth-form grid gap-4">
-    {step==="identifier"?<label className="grid gap-2 text-sm">{signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}
-     <Input ref={field} name="email" type={signup||!features?.usernameLogin?"email":"text"} defaultValue={identifier} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/>
+    {step!=="password"?<label className="grid gap-2 text-sm">{step==="magic"||signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}
+     <Input ref={field} name="email" type={step==="magic"||signup||!features?.usernameLogin?"email":"text"} defaultValue={identifier} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/>
     </label>:<>
      <input type="hidden" name="email" autoComplete="username" value={identifier}/>
      <label className="grid gap-2 text-sm">{t("Contraseña")}<Input ref={field} name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
-     {siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
     </>}
-    <Button type="submit" disabled={busy}>{busy?t("Conectando…"):step==="identifier"?<>{say("Continue","Continuar")}<ArrowRight aria-hidden="true"/></>:signup?t("Crear cuenta"):t("Iniciar sesión")}</Button>
+     {step!=="identifier"&&siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
+    <Button type="submit" disabled={busy}>{busy?t("Conectando…"):step==="magic"?say("Send sign-in link","Enviar enlace de acceso"):step==="identifier"?<>{say("Continue","Continuar")}<ArrowRight aria-hidden="true"/></>:signup?t("Crear cuenta"):t("Iniciar sesión")}</Button>
    </form>
    {message&&<p role="status" className="mt-3 text-sm leading-relaxed">{message}</p>}
+   {step==="magic"&&<Button type="button" variant="link" className="w-full mt-2" disabled={busy} onClick={back}><ArrowLeft aria-hidden="true"/>{say("Back to sign in","Volver a iniciar sesión")}</Button>}
+   {!signup&&step!=="magic"&&<Button type="button" variant="outline" className="auth-magic w-full mt-3" disabled={busy} onClick={magic}><Mail aria-hidden="true"/>{say("Sign in with a magic link","Entrar con enlace mágico")}</Button>}
    {step==="identifier"&&<>
     <div className="auth-divider my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or","o")}<span className="h-px flex-1 bg-border"/></div>
     <Button type="button" variant="outline" className="auth-google w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
@@ -149,10 +160,13 @@ function ConfigurationError(){const {t}=usePreferences();return <p role="alert">
 export default function LectioGate({config,features,configurationError=false,entry="landing"}){
  const {t}=usePreferences();const cloudConfigured=Boolean(config);
  const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState(""),[entryUser,setEntryUser]=useState(null);
- function acceptSession(s){if(s&&consumeEntryIntent())setEntryUser(s.user.id);else if(!s)setEntryUser(null);setSession(s)}
+ const magicArrival=useRef(false);
+ function acceptSession(s){const explicit=s&&consumeEntryIntent();if(s&&(explicit||magicArrival.current)){magicArrival.current=false;setEntryUser(s.user.id)}else if(!s){magicArrival.current=false;setEntryUser(null)};setSession(s)}
+
  useEffect(()=>{
   if(!cloudConfigured)return;let subscription,live=true,eventSeen=false;
   try{
+   const params=new URLSearchParams(window.location.hash.slice(1));magicArrival.current=params.get("type")==="magiclink"&&params.has("access_token");
    const c=getSupabase(config);setClient(c);
    const result=c.auth.onAuthStateChange((_event,s)=>{if(live){eventSeen=true;setError("");acceptSession(s)}});
    subscription=result.data.subscription;

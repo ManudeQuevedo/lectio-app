@@ -1,5 +1,7 @@
 import "./globals.css";
 import {Newsreader,Inter} from "next/font/google";
+import CookieNotice from "@/components/cookie-notice";
+import {AmbientProvider} from "@/components/ambient-audio";
 import {PreferencesProvider} from "@/components/preferences";
 
 const newsreader=Newsreader({subsets:["latin"],weight:["400","500","600","700"],style:["normal","italic"],variable:"--font-newsreader",display:"swap"});
@@ -13,6 +15,6 @@ const themeInitScript=`(function(){var t=null,l=null;try{t=localStorage.getItem(
 export default function RootLayout({children}){
  return <html lang="en" data-theme="light" suppressHydrationWarning className={`${newsreader.variable} ${inter.variable}`}>
   <head><script dangerouslySetInnerHTML={{__html:themeInitScript}}/></head>
-  <body><PreferencesProvider>{children}</PreferencesProvider></body>
+  <body><PreferencesProvider><AmbientProvider>{children}<CookieNotice/></AmbientProvider></PreferencesProvider></body>
  </html>;
 }

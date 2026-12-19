@@ -1,4 +1,5 @@
 "use client";
+import AmbientToggle from "@/components/ambient-audio";
 import {Moon,Sun,ArrowUpRight,ArrowUp} from "lucide-react";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
@@ -22,10 +23,10 @@ export function LaunchNav({local=false,home=false}){
  <div className="landing-nav-actions">
  <button ref={triggerRef} type="button" className="landing-menu-trigger" aria-label={open?s("Close navigation","Cerrar navegación"):s("Open navigation","Abrir navegación")} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(v=>!v)}><span className="landing-menu-glyph" aria-hidden="true"><i/><i/></span></button>
  <button type="button" aria-label={s("Change language","Cambiar idioma")} onClick={()=>setLanguage(es?"en":"es")}>{language.toUpperCase()}</button>
- <button type="button" aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>
+ <AmbientToggle className="landing-ambient-desktop"/><button type="button" aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button>
  <a className="launch-secondary landing-signin" href="/?auth=signin">{local?s("Open app","Abrir app"):s("Sign in","Iniciar sesión")}</a></div>
  </div>
- <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>setOpen(false)} href={(home?"":"/")+"#"+id}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}</div></nav>
+ <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>setOpen(false)} href={(home?"":"/")+"#"+id}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}<AmbientToggle className="landing-ambient-mobile" label/></div></nav>
  </header>
 }
 export function LaunchFooter({home=false,local=false}){
@@ -50,12 +51,12 @@ export function LaunchFooter({home=false,local=false}){
    <nav className="editorial-footer-group" aria-label={s("Legal information","Información legal")}>
     <h2>{s("Legal","Legal")}</h2>
     <a href="/terms">{s("Terms & Conditions","Términos y condiciones")}</a>
-    <a href="/privacy">{s("Privacy Notice","Aviso de privacidad")}</a>
+    <a href="/privacy">{s("Privacy Notice","Aviso de privacidad")}</a><button className="text-left" onClick={()=>window.dispatchEvent(new Event("melior-cookie-settings"))}>{s("Cookie preferences","Preferencias de cookies")}</button>
    </nav>
   </div>
   <div className="editorial-footer-colophon">
-   <p className="editorial-footer-copyright">© Melior</p>
-   <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>Developed by Noctra Studio</span><img src="/noctra-navbar-dark.svg" alt="" width="118" height="31"/></a>
+   <p className="editorial-footer-copyright">© Melior {new Date().getFullYear()} · {s("All rights reserved","Todos los derechos reservados")}</p>
+   <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>{s("A project of","Un proyecto de")}</span><img src="/noctra-navbar-dark.svg" alt="Noctra Studio" width="118" height="31"/></a>
    <a className="editorial-footer-top" href="#top"><span>{s("Back to top","Volver arriba")}</span><span className="editorial-footer-arrow"><ArrowUp size={17} aria-hidden="true"/></span></a>
   </div>
  </footer>
