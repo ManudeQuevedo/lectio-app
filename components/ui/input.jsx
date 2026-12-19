@@ -2,6 +2,7 @@ import {CalendarDays,ChevronDown,Clock} from "lucide-react";
 import {cn} from "@/lib/utils";
 
 export function Input({className,type="text",...props}){
+  if(type==="checkbox"||type==="radio")return <input {...props} type={type} data-slot={type} className={cn(type==="checkbox"?"lectio-checkbox":"lectio-radio",className)}/>;
   const temporal=type==="date"||type==="time";
   const Icon=type==="date"?CalendarDays:Clock;
   const input=<input type={type} data-slot="input" className={cn("lectio-control",!temporal&&className)} {...props}/>;
@@ -15,5 +16,5 @@ export function Select({className,children,...props}){
   return <span className={cn("lectio-select",className)}><select data-slot="select" className="lectio-control" {...props}>{children}</select><ChevronDown aria-hidden="true" size={18} className="lectio-select-icon"/></span>;
 }
 export function Checkbox({className,...props}){
-  return <input type="checkbox" data-slot="checkbox" className={cn("lectio-checkbox",className)} {...props}/>;
+  return <Input {...props} type="checkbox" className={className}/>;
 }
