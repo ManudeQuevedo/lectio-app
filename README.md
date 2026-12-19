@@ -192,3 +192,12 @@ Create an OAuth Web application in Google Cloud, configure the consent screen an
 - The UI prevents duplicate submissions while a request is pending, adds retry cooldown, normalizes email, enforces a 12-character minimum on new accounts, and avoids exposing detailed auth errors. Supabase handles the authoritative email uniqueness, verification, CAPTCHA and rate limits. Email confirmation establishes inbox control, not a person's real-world identity.
 - Existing accounts can still sign in with their current password in the UI. Test a valid login, repeated submission, duplicate registration, invalid CAPTCHA, Google OAuth, and account separation before promoting the preview.
 
+
+
+### Library navigation and categories
+
+The desktop sidebar provides All books, Want to read, Reading, Read, and Categories without scrolling inside the navigation rail. On mobile the same destinations are available under Library. The All books view has search, status, category and star-rating filters, plus sorting. Book search suggests a category from Open Library subjects when available; the user can override it before saving.
+
+Category folders have stable IDs; renaming a folder changes its display name, not the books, history, or self-help reflection requirements. New empty folders and renamed labels are stored in the existing account snapshot, including export and cloud sync. Older snapshots without folders continue to work. No database migration is required for these fields.
+
+The auth screen uses the provided transparent Lectio artwork. Session restoration uses a neutral loading view rather than showing the login card for a signed-in user. Email and password login use the native form submit action (Enter or button); configured CAPTCHA must still be completed.

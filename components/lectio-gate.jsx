@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {BookOpen,Cloud,CloudOff,LogOut,RefreshCw,Download} from "lucide-react";
 import Script from "next/script";
+import Image from "next/image";
 import ReminderSettings,{disconnectDevice} from "@/components/reminder-settings";
 import Lectio from "@/components/lectio";
 import {usePreferences} from "@/components/preferences";
@@ -22,12 +23,12 @@ function Frame({children}){
    <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
-   <div className="mb-9 flex items-center gap-3"><span className="auth-brand-mark" aria-hidden="true"><BookOpen size={26}/></span><div><h1 className="auth-brand">lectio<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[10px] tracking-wide text-muted-foreground">{t("Leer. Reflexionar. Crecer.")}</p></div></div>
+   <div className="mb-8 flex items-center gap-3"><span className="auth-logo-mark" aria-hidden="true"><Image src="/lectio-logo-no-bg.png" alt="" width={200} height={200} className="auth-logo" priority/></span><div><h1 className="auth-brand">lectio<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[10px] tracking-wide text-muted-foreground">{t("Leer. Reflexionar. Crecer.")}</p></div></div>
    {children}
   </section>
  </main>
 }
-function Login({client,features}) {
+function Login({client,features,onAuthenticated}) {
  const {t,language}=usePreferences();
  const en=language==="en", say=(a,b)=>en?a:b;
  const [signup,setSignup]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
@@ -41,14 +42,14 @@ function Login({client,features}) {
  async function submit(e){
   e.preventDefault();if(lock.current)return;
   if(Date.now()-last.current<(signup?15000:2000)){setMessage(say("Please wait before trying again.","Espera antes de volver a intentarlo."));return}
-  if(siteKey&&!token)return;
+  if(siteKey&&!token){setMessage(say("Complete the security verification before continuing.","Completa la verificación de seguridad antes de continuar."));return;}
   const f=new FormData(e.currentTarget),email=String(f.get("email")).trim().toLowerCase(),password=String(f.get("password"));
   lock.current=true;last.current=Date.now();setBusy(true);setMessage("");
   try{
    const options=siteKey?{captchaToken:token}:{};
    const {data,error}=signup?await client.auth.signUp({email,password,options:{...options,emailRedirectTo:window.location.origin+"/"}}):await client.auth.signInWithPassword({email,password,options});
    if(error)throw error;
-   if(signup&&!data.session)setMessage(say("If eligible, you will receive an email to confirm your account.","Si corresponde, recibirás un correo para confirmar tu cuenta."));
+   if(data.session){onAuthenticated(data.session);return;}if(signup&&!data.session)setMessage(say("If eligible, you will receive an email to confirm your account.","Si corresponde, recibirás un correo para confirmar tu cuenta."));
   }catch(err){setMessage(err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
   finally{lock.current=false;setBusy(false);setToken("");if(widget.current!==null)window.turnstile?.reset(widget.current)}
  }
@@ -60,10 +61,11 @@ function Login({client,features}) {
  return <Frame><h2 className="auth-heading">{signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2><p className="auth-caption mt-3 text-muted-foreground">{t("Tu biblioteca y diario son privados y se sincronizan entre dispositivos.")}</p>
  <Button type="button" variant="outline" className="mt-7 w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
  <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or use email","o usa tu correo")}<span className="h-px flex-1 bg-border"/></div>
- <form onSubmit={submit} className="grid gap-4"><label className="grid gap-2 text-sm">{t("Correo electrónico")}<Input name="email" type="email" autoComplete="email" maxLength={254} required/></label><label className="grid gap-2 text-sm">{t("Contraseña")}<Input name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
+ <form onSubmit={submit} className="grid gap-4"><label className="grid gap-2 text-sm">{t("Correo electrónico")}<Input name="email" type="email" autoComplete="username" maxLength={254} required/></label><label className="grid gap-2 text-sm">{t("Contraseña")}<Input name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
  {siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
- <Button type="submit" disabled={busy||Boolean(siteKey&&!token)}>{busy?t("Conectando…"):signup?t("Crear cuenta"):t("Iniciar sesión")}</Button></form>{message&&<p role="status" className="mt-4 text-sm leading-relaxed">{message}</p>}<Button disabled={busy} variant="link" className="mt-3 px-0" onClick={()=>{setSignup(!signup);setToken("");setMessage("")}}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button></Frame>
+ <Button type="submit" disabled={busy}>{busy?t("Conectando…"):signup?t("Crear cuenta"):t("Iniciar sesión")}</Button></form>{message&&<p role="status" className="mt-4 text-sm leading-relaxed">{message}</p>}<Button disabled={busy} variant="link" className="mt-3 px-0" onClick={()=>{setSignup(!signup);setToken("");setMessage("")}}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button></Frame>
 }
+function WorkspaceLoading({children,error=false}){return <main className="workspace-loading" aria-busy={!error}><div className="flex flex-col items-center gap-4 text-center">{!error&&<span className="workspace-spinner" aria-hidden="true"/>}{children}</div></main>}
 function download(state){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="lectio-borrador.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function Account({client,user,features}){const {t}=usePreferences();const id=user.id;const [data,setData]=useState(null),[status,setStatus]=useState("loading"),[error,setError]=useState(""),[epoch,setEpoch]=useState(0);const revision=useRef(null),current=useRef(null),pending=useRef(null),writing=useRef(false),live=useRef(false),loadGeneration=useRef(0);
 function localBackup(state,rev){try{storeDraft(id,state,rev)}catch{setError(t("No se pudo guardar el respaldo local. Descárgalo antes de cerrar la app."))}}
@@ -72,7 +74,25 @@ async function load({discard=false}={}){const generation=++loadGeneration.curren
 useEffect(()=>{live.current=true;load();return()=>{live.current=false;loadGeneration.current++}},[id]);
 function change(next){current.current=next;setData(next);pending.current=next;localBackup(next,revision.current);if(status!=="conflict")sync()}
 async function signOut(){if(writing.current||pending.current){if(!confirm(t("Hay cambios pendientes. ¿Cerrar sesión? El borrador permanece en este navegador.")))return}try{await disconnectDevice(client,id)}catch{setError(t("No se pudo desconectar este dispositivo. Intenta nuevamente."));return}const {error}=await client.auth.signOut();if(error)setError(t(error.message))}
-if(!data||status==="loading"||status==="load-error")return <Frame><p role="status">{status==="load-error"?error:t("Cargando tu biblioteca…")}</p>{status==="load-error"&&<div className="mt-4 flex gap-2"><Button onClick={()=>load()}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</Frame>;
+if(!data||status==="loading"||status==="load-error")return <WorkspaceLoading error={status==="load-error"}><p role={status==="load-error"?"alert":"status"}>{status==="load-error"?error:t("Cargando tu biblioteca…")}</p>{status==="load-error"&&<div className="mt-4 flex gap-2"><Button onClick={()=>load()}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>;
 const conflict=status==="conflict";return <><div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2 text-xs sm:px-6"><div className="flex items-center gap-2">{status==="saved"?<Cloud size={16} className="text-primary"/>:<CloudOff size={16} className="text-muted-foreground"/>}<span role="status">{status==="saved"?t("Sincronizado"):status==="saving"?t("Guardando…"):status==="loading"?t("Actualizando…"):conflict?t("Conflicto de versiones"):t("Sin sincronizar")}</span></div><div className="flex flex-wrap items-center gap-2">{(status==="error"||conflict)&&<Button size="sm" variant="outline" onClick={()=>download(current.current)}><Download/> {t("Descargar borrador")}</Button>}{status==="error"&&<Button size="sm" variant="outline" onClick={sync}>{t("Reintentar")}</Button>}{conflict&&<Button size="sm" variant="outline" onClick={()=>{if(confirm(t("¿Descartar el borrador local y cargar la versión remota? Descárgalo antes si quieres conservarlo.")))load({discard:true})}}>{t("Cargar nube")}</Button>}{status==="saved"&&<Button size="sm" variant="ghost" aria-label={t("Actualizar")} className="max-sm:size-10 max-sm:p-0" onClick={()=>load()}><RefreshCw/><span className="hidden sm:inline">{t("Actualizar")}</span></Button>}<Button size="sm" variant="ghost" aria-label={t("Salir")} className="max-sm:size-10 max-sm:p-0" onClick={signOut}><LogOut/><span className="hidden sm:inline">{t("Salir")}</span></Button></div></div>{error&&<p role="alert" className="bg-secondary px-4 py-3 text-sm text-secondary-foreground">{error}</p>}<Lectio key={epoch} cloudState={data} onCloudChange={change} profile={<ReminderSettings client={client} user={user} vapidKey={features?.vapidPublicKey}/>}/></>}
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
-export default function LectioGate({config,features,configurationError=false}){const {t}=usePreferences();const cloudConfigured=Boolean(config);const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState("");useEffect(()=>{if(!cloudConfigured)return;let c,subscription;try{c=getSupabase(config);setClient(c);const result=c.auth.onAuthStateChange((_event,s)=>setSession(s));subscription=result.data.subscription;c.auth.getSession().then(({data,error})=>{if(error)setError(t(error.message));else setSession(data.session)})}catch(e){setError(e.message)}return()=>subscription?.unsubscribe()},[cloudConfigured,config]);if(configurationError)return <Frame><ConfigurationError/></Frame>;if(!cloudConfigured)return <Lectio/>;if(error)return <Frame><p role="alert">{error}</p><Button variant="outline" className="mt-4" onClick={()=>location.reload()}>{t("Reintentar")}</Button></Frame>;if(!client||session===undefined)return <Frame><p role="status">{t("Conectando con Lectio…")}</p></Frame>;return session?<Account key={session.user.id} client={client} user={session.user} features={features}/>:<Login client={client} features={features}/>}
+export default function LectioGate({config,features,configurationError=false}){
+ const {t}=usePreferences();const cloudConfigured=Boolean(config);
+ const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState("");
+ useEffect(()=>{
+  if(!cloudConfigured)return;let subscription,live=true,eventSeen=false;
+  try{
+   const c=getSupabase(config);setClient(c);
+   const result=c.auth.onAuthStateChange((_event,s)=>{if(live){eventSeen=true;setError("");setSession(s)}});
+   subscription=result.data.subscription;
+   c.auth.getSession().then(({data,error})=>{if(!live||eventSeen)return;if(error)setError(error.message);else setSession(data.session)}).catch(e=>{if(live&&!eventSeen)setError(e.message)});
+  }catch(e){if(live)setError(e.message)}
+  return()=>{live=false;subscription?.unsubscribe()};
+ },[cloudConfigured,config]);
+ if(configurationError)return <WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>;
+ if(!cloudConfigured)return <Lectio/>;
+ if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
+ if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Lectio…")}</p></WorkspaceLoading>;
+ return session?<Account key={session.user.id} client={client} user={session.user} features={features}/>:<Login client={client} features={features} onAuthenticated={setSession}/>;
+}

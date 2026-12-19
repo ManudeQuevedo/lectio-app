@@ -149,3 +149,33 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
 /* Hardcover-inspired surfaces, consistent across both themes and screen sizes. */
 :root{--card-radius:2px}
 [data-slot="card"],.auth-panel,.glass-surface,.cover{border-radius:var(--card-radius)}
+
+/* One hardcover radius for surfaces AND interactive elements. */
+:root{--radius-xs:2px;--radius-sm:2px;--radius-md:2px;--radius-lg:2px;--radius-xl:2px;--radius-2xl:2px;--radius-3xl:2px}
+:root :is(button,input,select,textarea,[data-slot],[class*="rounded"],.auth-panel,.glass-surface,.sidebar-item,.lectio-control,.lectio-checkbox,.auth-brand-mark,.book-placeholder,.cover){border-radius:var(--card-radius)}
+/* The provided transparent square artwork has a generous clear margin.
+   Clip that margin while preserving the original logo colors and proportions. */
+.auth-logo-mark{position:relative;display:grid;place-items:center;flex:none;width:76px;height:80px;overflow:hidden}
+.auth-logo{position:absolute;inset:auto;width:200px;max-width:none;height:200px;object-fit:contain}
+.workspace-loading{min-height:100dvh;display:grid;place-items:center;padding:24px;color:var(--muted-fg);background:var(--background)}
+.workspace-spinner{width:26px;height:26px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:2px;animation:workspace-spin .8s linear infinite}
+@keyframes workspace-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.workspace-spinner{animation:none}}
+/* Sidebar contains only fixed destinations; folder contents live in their own
+   scrollable page instead of an unbounded list in the navigation rail. */
+.lectio-sidebar{overflow:visible;z-index:21;position:sticky;top:0}
+.lectio-shell[data-cloud=true] .lectio-sidebar{height:calc(100dvh - 56px)}
+.sidebar-brand{margin-bottom:23px;min-height:44px}
+.sidebar-toggle{position:absolute;top:22px;right:-16px;width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--border);background:var(--card);color:var(--primary);box-shadow:0 2px 5px #00000012}
+.sidebar-toggle:hover{background:var(--secondary)}
+.sidebar-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.sidebar-nav{flex:none}
+.sidebar-nav .sidebar-item{min-height:43px;padding-block:10px}
+[data-collapsed=true] .sidebar-brand{gap:0;justify-content:center}
+[data-collapsed=true] .sidebar-nav .sidebar-item{justify-content:center;gap:0;padding-inline:0}
+[data-collapsed=true] .sidebar-count{margin:0}
+.sidebar-level{overflow:hidden}
+@media(max-height:760px) and (min-width:1024px){.lectio-sidebar{padding-block:12px}.sidebar-brand{margin-bottom:10px}.sidebar-toggle{top:15px}.sidebar-nav{gap:2px}.sidebar-nav .sidebar-item{min-height:36px;padding-block:6px}.sidebar-level{padding:8px}.sidebar-level [data-slot="progress"]{margin-block:8px}}
+@media(max-height:570px) and (min-width:1024px){.sidebar-level{display:none}.sidebar-nav .sidebar-item{min-height:33px;padding-block:5px}}
+@media(max-height:450px) and (min-width:1024px){.lectio-shell{display:block}.lectio-sidebar{display:none}.lectio-mobile-nav{display:grid}.library-mobile-links{display:flex}}
+@media(max-width:359px){.auth-logo-mark{width:60px;height:64px}.auth-logo{width:164px;height:164px}}
