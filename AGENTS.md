@@ -13,3 +13,5 @@
 
 - Autonomy practices support considerate assertiveness, not indiscriminate refusal. Never rank a person's relationship or family members, never award points for family presence or private memories, and do not turn family practices into mandatory quotas.
 - Keep journal and letters private; no automatic sharing. Preserve legacy Lectio persistence identifiers across branding changes.
+
+- Visual transparency expresses honesty and ethical integrity with oneself and others, never exposure of private data. Soft corners express flexibility and self-compassion. Keep glass restrained, accessible, and readable in light and dark modes; avoid purely decorative copy in the interface.

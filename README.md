@@ -21,6 +21,10 @@
 
 Melior es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
 
+## Filosofía visual
+
+La transparencia representa la honestidad y la ética, tanto con uno mismo como con los demás. Los bordes suaves representan la flexibilidad: mantener principios firmes no exige ser rígido contigo mismo. La interfaz debe reflejar ambas ideas con claridad, contraste accesible y espacios que permitan avanzar, aprender y volver a empezar sin culpa. La privacidad de las reflexiones personales sigue siendo esencial: transparencia no significa exposición.
+
 ## Autonomía y conexión
 
 Melior integra un diario personal privado de límites, decisiones conscientes y asertividad. **The Pause** ayuda a reflexionar antes de aceptar compromisos; la biblioteca de respuestas y el código personal son editables. Growth muestra registros voluntarios, no un diagnóstico. El XP de autonomía tiene un máximo de 40 por día y no se duplica por el mismo tipo de práctica.
