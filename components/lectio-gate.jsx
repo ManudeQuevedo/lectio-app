@@ -14,6 +14,7 @@ import {animateAuthStep} from "@/lib/auth-step-motion";
 function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>}
 function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Conectando con Melior…")}</p>}
 // Keep authenticated code out of the anonymous login's initial module graph.
+const Landing=dynamic(()=>import("@/components/landing"),{loading:WorkspacePending});
 const Account=dynamic(()=>import("@/components/authenticated-account"),{loading:WorkspacePending});
 const Lectio=dynamic(()=>import("@/components/lectio"),{loading:WorkspacePending});
 const MfaChallenge=dynamic(()=>import("@/components/account-settings").then(m=>m.MfaChallenge),{loading:MfaPending});
@@ -46,10 +47,10 @@ function Frame({children}){
   <AuthGoals/>
  </main>
 }
-function Login({client,features,onAuthenticated}) {
+function Login({client,features,onAuthenticated,initialSignup=false}) {
  const {t,language}=usePreferences();
  const en=language==="en", say=(a,b)=>en?a:b;
- const [step,setStep]=useState("identifier"),[identifier,setIdentifier]=useState(""),[signup,setSignup]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
+ const [step,setStep]=useState("identifier"),[identifier,setIdentifier]=useState(""),[signup,setSignup]=useState(initialSignup),[confirmed,setConfirmed]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
  const lock=useRef(false),last=useRef(0),captcha=useRef(null),widget=useRef(null),mounted=useRef(false),field=useRef(null),focusNext=useRef(false),viewport=useRef(null),stepContent=useRef(null),stepMotion=useRef(null);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;stepMotion.current?.cancel();stepMotion.current=null}},[]);
  useLayoutEffect(()=>{stepMotion.current?.enter(stepContent.current)},[step,signup]);
@@ -84,7 +85,7 @@ function Login({client,features,onAuthenticated}) {
    if(!mounted.current)return;
    const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin});
    if(error)throw error;
-   if(data.session){onAuthenticated(data.session);return;}if(signup&&!data.session)setMessage(say("If eligible, you will receive an email to confirm your account.","Si corresponde, recibirás un correo para confirmar tu cuenta."));
+   if(data.session){onAuthenticated(data.session);return;}if(signup&&!data.session)setConfirmed(true);
   }catch(err){setMessage(err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
   finally{lock.current=false;if(mounted.current){setBusy(false);setToken("");if(widget.current!==null)window.turnstile?.reset(widget.current)}}
  }
@@ -95,6 +96,7 @@ function Login({client,features,onAuthenticated}) {
  }
  function back(){changeView(()=>{focusNext.current=true;setMessage("");setToken("");setStep("identifier")},"back")}
  function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("")},signup?"back":"forward")}
+ if(confirmed)return <Frame><h2 className="auth-heading text-center">{say("Check your inbox","Revisa tu correo")}</h2><p className="auth-caption mt-3">{say("If eligible, you will receive a confirmation link. Open it to personalize your starting plan.","Si corresponde, recibirás un enlace de confirmación. Ábrelo para personalizar tu plan inicial.")}</p><a className="launch-primary mt-5" href="/?auth=signin">{say("Back to sign in","Volver a iniciar sesión")}</a></Frame>;
  return <Frame>
   <div className="auth-step-viewport" ref={viewport}>
   <div className="auth-step" ref={stepContent} key={(signup?"signup-":"login-")+step}>
@@ -118,6 +120,7 @@ function Login({client,features,onAuthenticated}) {
    </>}
   </div>
   </div>
+  <a className="auth-home-link" href="/">{say("Back to Melior","Volver a Melior")}</a>
  </Frame>
 }
 function SecureSession({client,session,features}){
@@ -140,7 +143,7 @@ function SecureSession({client,session,features}){
 }
 
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
-export default function LectioGate({config,features,configurationError=false}){
+export default function LectioGate({config,features,configurationError=false,entry="landing"}){
  const {t}=usePreferences();const cloudConfigured=Boolean(config);
  const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState("");
  useEffect(()=>{
@@ -154,9 +157,10 @@ export default function LectioGate({config,features,configurationError=false}){
   return()=>{live=false;subscription?.unsubscribe()};
  },[cloudConfigured,config]);
  if(configurationError)return <WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>;
- if(!cloudConfigured)return <Lectio/>;
+ if(!cloudConfigured)return entry==="landing"?<Landing local/>:<Lectio/>;
  if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
  if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>;
- return session?<SecureSession key={session.user.id} client={client} session={session} features={features}/>:<Login client={client} features={features} onAuthenticated={setSession}/>;
+ return session?<SecureSession key={session.user.id} client={client} session={session} features={features}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={entry==="signup"} client={client} features={features} onAuthenticated={setSession}/>;
 }
+
 
