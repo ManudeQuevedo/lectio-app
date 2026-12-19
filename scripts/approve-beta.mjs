@@ -1,0 +1,8 @@
+// Run on a trusted administrator workstation only. Never put the secret in a browser.
+import {createClient} from "@supabase/supabase-js";
+const [action,emailArg]=process.argv.slice(2),url=process.env.NEXT_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.LECTIO_SUPABASE_SECRET_KEY;
+if(!url||!key?.startsWith("sb_secret_"))throw Error("Set server credentials");
+const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+if(action==="list"){const {data,error}=await client.from("melior_beta_requests").select("email,language,verified_at").eq("status","verified").order("verified_at");if(error)throw error;console.table(data)}
+else if(action==="approve"&&emailArg){const email=emailArg.trim().toLowerCase();const {data:row,error}=await client.from("melior_beta_requests").update({status:"inviting"}).eq("email",email).eq("status","verified").select("email,language").maybeSingle();if(error||!row)throw Error("No verified request available");const {error:inviteError}=await client.auth.admin.inviteUserByEmail(row.email,{data:{language:row.language},redirectTo:(process.env.MELIOR_BETA_ORIGIN||"https://melior.live")+"/?auth=signin"});if(inviteError){console.error("Review status in Supabase before retrying; row remains inviting.");process.exitCode=1}else{const {error:mark}=await client.from("melior_beta_requests").update({status:"invited",invited_at:new Date().toISOString()}).eq("email",email).eq("status","inviting");if(mark)throw mark;console.log("Invitation sent.")}}
+else {console.error("Usage: node scripts/approve-beta.mjs list | approve email@example.com");process.exitCode=1}

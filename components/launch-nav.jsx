@@ -46,7 +46,7 @@ export function LaunchFooter({home=false,local=false}){
    <nav className="editorial-footer-group" aria-label={s("Account","Cuenta")}>
     <h2>{s("Account","Cuenta")}</h2>
     <a href="/?auth=signin">{local?s("Open app","Abrir app"):s("Sign in","Iniciar sesión")}</a>
-    <a href="/?auth=signup">{s("Create an account","Crear una cuenta")}</a>
+    <a href="/beta">{s("Request beta access","Solicitar acceso a beta")}</a>
    </nav>
    <nav className="editorial-footer-group" aria-label={s("Legal information","Información legal")}>
     <h2>{s("Legal","Legal")}</h2>

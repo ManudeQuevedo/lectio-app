@@ -129,7 +129,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    {step==="identifier"&&<>
     <div className="auth-divider my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>{say("or","o")}<span className="h-px flex-1 bg-border"/></div>
     <Button type="button" variant="outline" className="auth-google w-full" disabled={busy} onClick={google}>{say("Continue with Google","Continuar con Google")}</Button>
-    <Button type="button" disabled={busy} variant="link" className="auth-switch-account mt-4 w-full" onClick={toggleSignup}>{signup?t("Ya tengo cuenta"):t("Crear una cuenta")}</Button>
+    <a className="auth-switch-account mt-4 block text-center text-sm font-semibold" href="/beta">{say("Request beta access","Solicitar acceso a beta")}</a>
    </>}
   </div>
   </div>
@@ -166,7 +166,7 @@ export default function LectioGate({config,features,configurationError=false,ent
  useEffect(()=>{
   if(!cloudConfigured)return;let subscription,live=true,eventSeen=false;
   try{
-   const params=new URLSearchParams(window.location.hash.slice(1));magicArrival.current=params.get("type")==="magiclink"&&params.has("access_token");
+   const params=new URLSearchParams(window.location.hash.slice(1));magicArrival.current=["magiclink","invite"].includes(params.get("type"))&&params.has("access_token");
    const c=getSupabase(config);setClient(c);
    const result=c.auth.onAuthStateChange((_event,s)=>{if(live){eventSeen=true;setError("");acceptSession(s)}});
    subscription=result.data.subscription;
@@ -178,7 +178,7 @@ export default function LectioGate({config,features,configurationError=false,ent
  if(!cloudConfigured)return entry==="landing"?<Landing local/>:<Lectio/>;
  if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
  if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>;
- return session?<SecureSession key={session.user.id} client={client} session={session} features={features} welcomeOnEntry={entryUser===session.user.id}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={entry==="signup"} client={client} features={features} onAuthenticated={acceptSession}/>;
+ return session?<SecureSession key={session.user.id} client={client} session={session} features={features} welcomeOnEntry={entryUser===session.user.id}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={false} client={client} features={features} onAuthenticated={acceptSession}/>;
 }
 
 
