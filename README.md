@@ -13,13 +13,32 @@
 
 # Lectio
 
-**Lee con intención. Piensa con profundidad. Crece con cada página.**
+**Vive con intención. Aprende con profundidad. Vuelve a empezar.**
 
-Lectio es una aplicación web progresiva (PWA) de lectura personal que combina la organización de una biblioteca con un sistema de gamificación y un diario de pensamiento crítico. Inspirada en la experiencia de descubrir y registrar libros, pone el foco en algo más importante que la cantidad de lecturas: comprender las ideas, cuestionarlas y convertirlas en conocimiento útil.
+Lectio es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
 
-> El objetivo no es leer más libros por obligación, sino construir una relación sostenible con la lectura.
+## Tu sistema diario
 
-## ¿Cómo funciona?
+| Destino | Qué puedes hacer |
+| --- | --- |
+| Hoy / Today | Elegir una prioridad, practicar hábitos, concentrarte, continuar aprendiendo y escribir. |
+| Conocimiento / Knowledge | Biblioteca, reflexiones de libros, acciones, repaso activo y aprendizajes fuera de los libros. |
+| Compromisos / Commitments | Hasta tres hábitos y tres compromisos activos; pausa, completa o suelta antes de añadir más. |
+| Diario / Journal | Intención de la mañana, gratitud (1–3 cosas), reflexión nocturna, logros cotidianos, control y revisión semanal. |
+| Crecimiento / Growth | Constancia, recuperación, causas registradas, gratitud, virtudes y progreso de lectura. |
+
+### Menos fricción, más continuidad
+
+- Define quién quieres ser, une cada hábito a una señal, elige un mínimo de dos minutos y una meta.
+- Registra el mínimo, la meta, descanso intencional o un tropiezo. No se resta XP; el descanso queda fuera del cálculo de oportunidades y volver después de un tropiezo da XP adicional.
+- Cada compromiso tiene un propósito, definición de terminado, siguiente paso y versión mínima. Guarda ideas en espera en lugar de convertirlas en obligaciones.
+- En el diario distingue lo que puedes influir de lo que debes aceptar; elige un único ajuste para la semana siguiente.
+- Las métricas se basan en tus propios registros: los días sin registro no se inventan como causas ni recuperaciones.
+- Diseño para reducir carga de decisión y facilitar retomar, no una intervención clínica ni diagnóstico de ADHD.
+
+Los datos nuevos se guardan en la propiedad opcional `life` del estado JSON existente. Los respaldos anteriores siguen siendo válidos y los datos conservan el mecanismo privado de sincronización de Supabase bajo RLS. No se requiere otra tabla para estas funciones.
+
+## Cómo funciona Knowledge: la lectura
 
 ```text
   ______________     _____________     ______________     _____________
@@ -43,7 +62,7 @@ Lectio es una aplicación web progresiva (PWA) de lectura personal que combina l
 - Califica cada libro de una a cinco estrellas (1 = malo; 5 = excelente).
 - Añade libros manualmente cuando el catálogo no encuentre una edición.
 
-## El diario: aprender a pensar
+## Reflexiones de libros: aprender a pensar
 
 Cada reflexión está diseñada para practicar tres habilidades: comprensión, razonamiento crítico y escritura.
 
@@ -55,7 +74,7 @@ Cada reflexión está diseñada para practicar tres habilidades: comprensión, r
 | ¿Cómo lo aplicarías a tu vida? | Transferencia del conocimiento |
 | ¿Qué acción concreta realizarás y cuándo? | Toma de decisiones y planificación |
 
-Las primeras tres preguntas son obligatorias para todos los libros. En desarrollo personal, las dos preguntas de aplicación también son obligatorias. Las reflexiones quedan guardadas en tu diario y puedes consultarlas o editarlas más adelante.
+Las primeras tres preguntas son obligatorias para todos los libros. En desarrollo personal, las dos preguntas de aplicación también son obligatorias. Las reflexiones quedan guardadas en Conocimiento y puedes consultarlas o editarlas más adelante.
 
 ## Gamificación
 
@@ -64,7 +83,10 @@ Las primeras tres preguntas son obligatorias para todos los libros. En desarroll
 | Primera sesión de lectura registrada del día | +10 XP |
 | Cada página nueva leída | +2 XP |
 | Reflexión de capítulo | +25 XP |
-| Libro completado | +80 XP |
+| Libro completado | +100 XP |
+| Hábito mínimo / meta | +10 / +15 XP (no acumulables ese día) |
+| Retomar tras un tropiezo registrado | +10 XP |
+| Intención / gratitud / reflexión nocturna | +5 / +5 / +15 XP al día |
 
 Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continúa con rangos de Explorador, Lector constante, Pensador y Sabio. El panel de progreso muestra tu racha actual, récord de días consecutivos, páginas leídas, reflexiones, reto anual y logros desbloqueados.
 

@@ -1,0 +1,12 @@
+# Lectio product principles
+
+- Preserve user data, backups, account security, and existing reading workflows. Add optional fields compatibly and test legacy imports.
+- Default to Today with one priority and clear immediate actions. Avoid clutter, endless task lists, guilt, coercive reminders or punitive gamification.
+- Limit active habits and commitments to three each. Provide a small minimum, clear cues, an actionable next step, and the ability to pause or release.
+- Celebrate restarting and process, not perfection. Intentional rest is not a failure. Points do not measure a person's worth.
+- Separate what can be controlled from external events. Invite reflection, gratitude (one to three), and one weekly adjustment.
+- Knowledge includes books and other learning, with active recall, critical reasoning and application.
+- Use English by default with complete Spanish equivalents; preserve the editorial light/dark theme, sharp corners, accessible controls and mobile-first responsive layouts.
+- Keep personal journal content private. Use existing authenticated account state and RLS; never expose private notes to other users.
+- Use small, reversible changes and run the project's tests before updating the existing PR.
+- The app is a personal organization aid, not a clinical ADHD treatment or assessment.
