@@ -4,6 +4,7 @@ import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} fro
 import {Button} from "@/components/ui/button";
 import {Input,Select} from "@/components/ui/input";
 import {usePreferences} from "@/components/preferences";
+import {useEntranceMotion} from "@/components/ui/motion";
 import {normalizeUsername,validUsername,validTotp} from "@/lib/account";
 
 function Label({children,label}){return <label className="grid gap-1.5 text-sm">{label}{children}</label>}
@@ -23,11 +24,14 @@ export function SettingsTabs({account,reading,data,onSignOut}){
  const select=id=>{setTab(id);if(ACCOUNT_TABS.includes(id))setLastAccount(id)};
  function onKeyDown(e){const i=tabs.findIndex(([id])=>id===tab);const n=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?tabs.length-1:null;if(n===null)return;e.preventDefault();const next=tabs[(n+tabs.length)%tabs.length][0];select(next);refs.current[next]?.focus()}
  const accountActive=ACCOUNT_TABS.includes(tab);
+ const panelContent=useRef(null);
+ useEntranceMotion(panelContent,tab,{kind:"panel",skipInitial:true});
  const panel=(id,active,children)=><div role="tabpanel" id={panelId(id)} aria-labelledby={tabId(active?tab:id==="account"?lastAccount:id)} hidden={!active} tabIndex={0} className="settings-panel grid gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{children}</div>;
  return <div className="grid gap-5"><div role="tablist" aria-label={txt("Settings sections","Secciones de configuración")} onKeyDown={onKeyDown} className="settings-tabs -mx-5 -mt-5 flex gap-1 overflow-x-auto border-b border-border px-5 py-2.5 sm:-mx-6 sm:px-6">{tabs.map(([id,label,Icon])=><Button key={id} ref={el=>{refs.current[id]=el}} id={tabId(id)} role="tab" size="sm" variant={tab===id?"secondary":"ghost"} aria-selected={tab===id} aria-controls={panelId(id)} tabIndex={tab===id?0:-1} className="shrink-0" onClick={()=>select(id)}><Icon aria-hidden="true"/>{label}</Button>)}</div>
+ <div ref={panelContent} className="grid gap-4">
  {account&&panel("account",accountActive,cloneElement(account,{section:accountActive?tab:lastAccount}))}
  {panel("reading",tab==="reading",reading)}
- {panel("data",tab==="data",data)}
+ {panel("data",tab==="data",data)}</div>
  {onSignOut&&<div className="settings-mobile-signout border-t border-border pt-3 lg:hidden"><Button variant="ghost" className="w-full justify-start" onClick={onSignOut}><LogOut/>{txt("Sign out","Cerrar sesión")}</Button></div>}</div>
 }
 export function AccountSettings({client,user,features,section}){

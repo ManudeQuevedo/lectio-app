@@ -3,6 +3,7 @@ import {useEffect,useId,useLayoutEffect,useRef} from "react";
 import {X} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {cn} from "@/lib/utils";
+import {useEntranceMotion} from "@/components/ui/motion";
 
 /**
  * Base modal shell built on the native <dialog> (focus containment and inert
@@ -38,6 +39,7 @@ export function Modal({title,onClose,children,footer,wide=false,contentKey,close
    (next||el.querySelector("header button"))?.focus({preventScroll:true});
   }
  },[contentKey]);
+ useEntranceMotion(body,contentKey,{kind:"panel",skipInitial:true});
  return <dialog
   ref={ref}
   aria-labelledby={titleId}
