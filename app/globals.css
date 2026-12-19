@@ -638,3 +638,18 @@ body{
 @media(max-width:560px){.landing-page{--landing-nav-height:68px}.landing-nav-inner{padding:0 12px;gap:5px}.landing-brand .launch-logo{width:96px}.landing-nav-actions{grid-template-columns:30px 30px 30px 102px;gap:3px}.landing-nav-actions button{width:30px}.landing-nav-actions .landing-signin{width:102px;font-size:.72rem;padding-inline:4px;min-height:40px}.landing-hero .launch-heading h1{font-size:clamp(2.85rem,11vw,3.8rem)}.landing-hero .hero-actions{gap:12px}.landing-hero .launch-primary{padding-inline:13px}.growth-illustration{border-radius:19px;padding:16px}.growth-legend{gap:8px 12px;font-size:.72rem}.landing-footer{gap:16px}.noctra-credit{font-size:.65rem}.noctra-credit img{width:110px;height:29px}.landing-footer nav{font-size:.75rem;gap:12px}.landing-cta{margin-bottom:45px}}
 @media(max-width:340px){.landing-brand .launch-logo{width:80px}.landing-nav-inner{padding-inline:8px}.landing-nav-actions{grid-template-columns:27px 27px 27px 98px}.landing-nav-actions button{width:27px}.landing-nav-actions .landing-signin{width:98px}}
 .legal-content{max-width:790px;margin:0 auto;padding:clamp(35px,6vw,80px) 0;color:var(--foreground)}.legal-content h1{font:400 clamp(2.7rem,5vw,4.3rem)/1.05 var(--font-serif);letter-spacing:-.035em;margin:23px 0 9px}.legal-date{font-size:.8rem;color:var(--muted-fg);margin-bottom:24px}.legal-intro{font-size:1.12rem;line-height:1.65;margin-bottom:30px;color:var(--muted-fg)}.legal-content section{border-top:1px solid var(--border);padding:24px 0}.legal-content h2{font:600 1.6rem var(--font-serif);margin:0 0 11px}.legal-content section p{line-height:1.8;color:var(--muted-fg)}.auth-legal{font-size:.72rem;line-height:1.65;text-align:center;color:var(--muted-fg);margin:14px 0 0}.auth-legal a{text-decoration:underline;text-underline-offset:3px}
+
+/* Landing motion: native anchor history and a shared, variable-speed chart reveal. */
+.growth-reveal{transform-box:fill-box;transform-origin:left center}
+@media(prefers-reduced-motion:no-preference){
+  :root:has(.landing-page){scroll-behavior:smooth}
+  .growth-reveal{animation:melior-growth-reveal 3.8s linear .18s both}
+}
+@keyframes melior-growth-reveal{
+  0%{transform:scaleX(0);animation-timing-function:cubic-bezier(.25,.5,.65,.95)}
+  22%{transform:scaleX(.32);animation-timing-function:cubic-bezier(.25,.15,.7,.85)}
+  53%{transform:scaleX(.47);animation-timing-function:cubic-bezier(.35,.1,.7,.8)}
+  77%{transform:scaleX(.82);animation-timing-function:cubic-bezier(.2,.2,.7,.85)}
+  88%{transform:scaleX(.91);animation-timing-function:ease-out}
+  100%{transform:scaleX(1)}
+}
