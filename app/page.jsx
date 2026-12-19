@@ -1,6 +1,12 @@
+import {publicMetadata} from "@/lib/seo";
 import {redirect} from "next/navigation";
 import LectioGate from "@/components/lectio-gate";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({searchParams}){
+ const {auth}=await searchParams;
+ if(auth)return {title:"Sign in | Melior",description:"Sign in to your private Melior workspace.",robots:{index:false,follow:false}};
+ return publicMetadata("en");
+}
 export default async function Page({searchParams}){
   const {auth}=await searchParams;
   if(auth==="signup")redirect("/beta");
