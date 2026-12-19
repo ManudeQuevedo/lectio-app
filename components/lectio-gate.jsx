@@ -25,7 +25,7 @@ function Frame({children}){
    <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
-   <div className="auth-identity"><span className="auth-logo-mark" aria-hidden="true"><Image src="/melior-mark-dark.svg" alt="" width={240} height={240} className="auth-logo" priority/></span><h1 className="auth-brand">melior<span className="text-primary">.</span></h1><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
+   <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><Image src="/melior-logo-complete.png" alt="" width={2688} height={1512} sizes="(max-width: 480px) 90vw, 320px" className="melior-brand-image" priority/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
    {children}
   </section>
  </main>

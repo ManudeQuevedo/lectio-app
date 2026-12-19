@@ -10,6 +10,8 @@
 
 # Melior
 
+<p align="center"><img src="public/melior-brand.jpeg" alt="Melior — The Art of Becoming" width="420" /></p>
+
 **Vive con intención. Aprende con profundidad. Vuelve a empezar.**
 
 Melior es un sistema de vida personal, privado y bilingüe. Su objetivo es facilitar acciones pequeñas, conocimiento aplicado, gratitud y la capacidad de retomar después de un día difícil. No es un gestor de tareas ilimitado ni una evaluación de la valía personal.
