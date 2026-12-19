@@ -2,6 +2,7 @@
 import {createContext,useContext,useEffect,useRef,useState} from "react";
 import {Music2,VolumeX} from "lucide-react";
 import {usePreferences} from "@/components/preferences";
+import {readOptionalPreference,writeOptionalPreference} from "@/lib/cookie-consent";
 import {afterNextPaint} from "@/lib/login-submit";
 const Ambient=createContext(null);
 const KEY="melior-ambient-enabled";
@@ -12,7 +13,7 @@ export function AmbientProvider({children}){
  const [mode,setMode]=useState("off"),engine=useRef(null),generation=useRef(0),requested=useRef(false),film=useRef(false),live=useRef(false);
  function volume(){const e=engine.current;if(!e)return;const t=e.ctx.currentTime;const target=requested.current&&!film.current&&!document.hidden?LEVEL:0;
   e.gain.gain.cancelScheduledValues(t);e.gain.gain.setTargetAtTime(target,t,.12)}
- function persist(value){try{localStorage.setItem(KEY,value?"yes":"no")}catch{}}
+ function persist(value){writeOptionalPreference(KEY,value?"yes":"no")}
  function stop(){requested.current=false;generation.current++;persist(false);setMode("off");volume();const e=engine.current;e?.abort?.abort();if(e){setTimeout(()=>{if(!requested.current&&engine.current===e)e.ctx.suspend().catch(()=>{})},500)}}
  async function start(){
   if(requested.current)return;requested.current=true;persist(true);setMode("loading");const tick=++generation.current;
@@ -27,7 +28,7 @@ export function AmbientProvider({children}){
  }
  useEffect(()=>{
   live.current=true;
-  const restore=e=>{if(!e.isTrusted||e.target?.closest?.("[data-ambient-toggle]"))return;let enabled=false;try{enabled=localStorage.getItem(KEY)==="yes"}catch{}if(enabled)void start();document.removeEventListener("click",restore);document.removeEventListener("keydown",restore)};
+  const restore=e=>{if(!e.isTrusted||e.target?.closest?.("[data-ambient-toggle]"))return;let enabled=false;try{enabled=readOptionalPreference(KEY)==="yes"}catch{}if(enabled)void start();document.removeEventListener("click",restore);document.removeEventListener("keydown",restore)};
   const visibility=()=>{volume();const e=engine.current;if(!e)return;if(document.hidden){setTimeout(()=>{if(document.hidden&&engine.current===e)e.ctx.suspend().catch(()=>{})},500)}else if(requested.current)e.ctx.resume().catch(()=>{})};
   const filmSound=e=>{film.current=Boolean(e.detail);volume()};
   document.addEventListener("click",restore);document.addEventListener("keydown",restore);document.addEventListener("visibilitychange",visibility);window.addEventListener("melior-film-audio",filmSound);

@@ -43,6 +43,7 @@ function Frame({children}){
    <AmbientToggle/><button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
+   <a className="auth-home-link" href="/"><ArrowLeft size={15} aria-hidden="true"/>{language==="es"?"Volver al inicio":"Back to home"}</a>
    <div className="auth-identity"><h1 className="sr-only">Melior</h1><div className="melior-auth-logo"><span aria-hidden="true" className="melior-vector melior-vector-full"/></div><p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">{t("El arte de convertirte.")}</p></div>
    {children}
   </section>
@@ -134,7 +135,6 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
   </div>
   </div>
   <p className="auth-legal">{say("By creating an account, you agree to the ","Al crear una cuenta, aceptas los ")}<a href="/terms" target="_blank" rel="noopener noreferrer">{say("Terms & Conditions","Términos y condiciones")}</a>{say(" and acknowledge the "," y reconoces el ")}<a href="/privacy" target="_blank" rel="noopener noreferrer">{say("Privacy Notice","Aviso de privacidad")}</a>.</p>
-  <a className="auth-home-link" href="/">{say("Back to Melior","Volver a Melior")}</a>
  </Frame>
 }
 function SecureSession({client,session,features,welcomeOnEntry}){

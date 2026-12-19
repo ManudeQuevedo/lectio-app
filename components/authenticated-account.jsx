@@ -11,6 +11,7 @@ import Lectio from "@/components/lectio";
 import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import WorkspaceLoading from "@/components/workspace-loading";
+import {saveIdentityPrinciples} from "@/lib/personal";
 import {seed,firstName} from "@/lib/reading";
 import {readState,initializeState,saveState,readDraft,storeDraft,clearDraft} from "@/lib/cloud-state";
 function download(state){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="melior-draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -31,10 +32,10 @@ useEffect(()=>{
  media?.addEventListener?.("change",reduce);
  return()=>{clearTimeout(timer);media?.removeEventListener?.("change",reduce)};
 },[welcomeStage]);
-function completeOnboarding(profile){
+function completeOnboarding(profile,lifeContext,identity){
  if(current.current?.onboarding?.status!=="pending")return;
  if(entryMotionAllowed())setWelcomeStage("gather");
- change({...current.current,onboarding:profile});
+ change(saveIdentityPrinciples({...current.current,onboarding:profile,lifeContext},identity,lifeContext?.parent==="yes"));
  if(profile.wellbeing?.enabled)void createWellbeingReminders(client,id,profile.wellbeing,language).catch(()=>{if(live.current)setReminderIssue(true)});
 }
 function change(next){current.current=next;setData(next);pending.current=next;localBackup(next,revision.current);if(status!=="conflict")sync()}
