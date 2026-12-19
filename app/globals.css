@@ -349,6 +349,16 @@ body{
  from{opacity:0;transform:translateY(16px)}
  to{opacity:1;transform:translateY(0)}
 }
+@keyframes melior-modal-exit{
+ from{opacity:1;transform:translateY(0) scale(1)}
+ to{opacity:0;transform:translateY(6px) scale(.985)}
+}
+@keyframes melior-sheet-exit{
+ from{opacity:1;transform:translateY(0)}
+ to{opacity:0;transform:translateY(16px)}
+}
+@keyframes melior-backdrop-exit{from{opacity:1}to{opacity:0}}
+.lectio-modal[data-closing=true]{pointer-events:none}
 @keyframes melior-backdrop-enter{
  from{opacity:0}
  to{opacity:1}
@@ -360,9 +370,12 @@ body{
 @media(prefers-reduced-motion:no-preference){
  .lectio-modal[open]{animation:melior-modal-enter 220ms cubic-bezier(.2,.75,.25,1)}
  .lectio-modal[open]::backdrop{animation:melior-backdrop-enter 180ms ease-out}
+ .lectio-modal[open][data-closing=true]{animation:melior-modal-exit 170ms ease-in both}
+ .lectio-modal[open][data-closing=true]::backdrop{animation:melior-backdrop-exit 170ms ease-in both}
  .melior-focus-content{animation:melior-focus-enter 200ms cubic-bezier(.2,.75,.25,1)}
  @media(max-width:639px){
   .lectio-modal[open]{animation-name:melior-sheet-enter}
+  .lectio-modal[open][data-closing=true]{animation-name:melior-sheet-exit}
  }
 }
 @media(prefers-reduced-motion:reduce){

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {sectionMotionKey,playEntrance} from "../lib/motion.js";
+import {sectionMotionKey,playEntrance,waitForModalExit} from "../lib/motion.js";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 
 test("motion keys change only on navigation, not on filters or input",()=>{
@@ -32,4 +32,24 @@ test("shared native modals animate on open and respect reduced motion",()=>{
  assert.ok(modal.includes('useEntranceMotion(body,contentKey,{kind:"panel",skipInitial:true})'));
  assert.ok(app.includes("useEntranceMotion(mainRef,sectionMotionKey("));
  assert.ok(app.includes("<main ref={mainRef}"));
+});
+
+test("modal exit ends once, ignores backdrop, and skips reduced motion",()=>{
+ let listener,timeout,calls=0,cleared=0;
+ const el={addEventListener(name,fn){assert.equal(name,"animationend");listener=fn},removeEventListener(){}};
+ const cleanup=waitForModalExit(el,()=>calls++,{schedule(fn,ms){assert.equal(ms,230);timeout=fn;return 1},unschedule(){cleared++}});
+ listener({target:el,animationName:"melior-backdrop-exit",pseudoElement:"::backdrop"});assert.equal(calls,0);
+ listener({target:el,animationName:"melior-modal-exit"});assert.equal(calls,1);
+ timeout();cleanup();assert.equal(calls,1);assert.ok(cleared>=1);
+ waitForModalExit(el,()=>calls++,{media:{matches:true},schedule(){throw Error("must not wait")}})();assert.equal(calls,2);
+});
+test("all shared modal call sites retain their dialog while exiting",()=>{
+ const app=read("components/lectio.jsx"),life=read("components/life.jsx"),personal=read("components/personal.jsx"),modal=read("components/ui/modal.jsx"),css=read("app/globals.css");
+ assert.ok(app.includes("<Modal open={Boolean(modal)}"));
+ for(const key of ["reset","open===k","edit"])assert.ok(life.includes("<Modal open={"+key+"}"));
+ assert.ok(personal.includes("<Modal open={Boolean(kind)}"));
+ assert.ok(modal.includes("if(!open&&!present)return null"));
+ assert.ok(modal.includes("inert={!active}"));
+ assert.ok(css.includes("animation:melior-modal-exit 170ms"));
+ assert.ok(css.includes("animation-name:melior-sheet-exit"));
 });
