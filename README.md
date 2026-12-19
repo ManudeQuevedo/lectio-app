@@ -325,3 +325,11 @@ separados: un respaldo local no es almacenamiento cifrado.
 3. Solicitar acceso en /beta manda una confirmación de correo de un solo uso; no crea una cuenta. El enlace abre una pantalla y requiere confirmación explícita. Límite durable por correo, por IP con hash y global, CAPTCHA de servidor y RLS sin acceso desde el cliente.
 4. Desde una terminal de administrador con credenciales de servidor en variables de entorno: `node scripts/approve-beta.mjs list` y luego `node scripts/approve-beta.mjs approve correo@dominio.com`. Solo se envía la invitación a una solicitud verificada. El correo personalizado de Supabase permite iniciar sesión y completar onboarding. Si el envío queda incierto, revisa Auth y Resend antes de cambiar el estado inviting a verified.
 5. Prueba correo real, doble envío, bots, expiración, registro directo rechazado, y cuentas existentes. Purga periódicamente solicitudes pendientes expiradas y claves de límite antiguas según la política de retención.
+
+### Instagram launch film
+A native 9:16 editorial launch film is authored in `scripts/render-instagram.swift` (macOS / AppKit + CoreGraphics). Compile and render with the original brand SVGs and ambient music:
+```bash
+swiftc -O scripts/render-instagram.swift -o /tmp/melior-instagram-render
+/tmp/melior-instagram-render "$PWD" | ffmpeg -f rawvideo -pixel_format rgb0 -video_size 2160x3840 -framerate 24 -i - -i public/audio/melior-ambient-v1.mp3 -t 20 -c:v libx264 -preset ultrafast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=in:d=0.5,afade=t=out:st=18.5:d=1.5" -movflags +faststart Melior-Instagram-UHD.mp4
+```
+The chart and UI-inspired cards are illustrative, not personal user data.
