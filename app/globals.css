@@ -519,10 +519,8 @@ body{
 .auth-goal{grid-area:1/1;min-width:0;font-family:var(--font-serif);font-size:clamp(3.1rem,5.8vw,6.25rem);line-height:.99;letter-spacing:-.048em;opacity:0;overflow-wrap:break-word;animation:luminous-goal 20s var(--goal-delay,0s) infinite both}
 .auth-goal:first-child{animation-delay:0s}
 @keyframes luminous-goal{0%{opacity:0;transform:translateY(-18px)}3.5%,21%{opacity:1;transform:translateY(0)}25%,100%{opacity:0;transform:translateY(18px)}}
-.auth-goals-words[data-paused=true] .auth-goal,.auth-frame:has(.auth-goals-words[data-paused=true])::before{animation-play-state:paused}
-.auth-goals-toggle{display:grid;place-items:center;margin-top:24px;width:44px;height:44px;color:inherit;background:transparent;border:1px solid currentColor;opacity:.8}
-.auth-goals-toggle:hover{opacity:1}
-.auth-goals-toggle:focus-visible,.auth-identifier-summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.auth-identifier-summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:767px){
  .auth-frame{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:start;gap:16px;padding-block:max(8px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-bottom));padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
  .auth-frame::before{inset:68% -12% -10% 0;animation-duration:32s}
@@ -535,14 +533,12 @@ body{
  .auth-goals{width:100%;max-width:440px;text-align:center;padding:8px 8px 4px}
  .auth-goals-kicker{margin-bottom:8px;font-size:11px}
  .auth-goal{font-size:clamp(1.65rem,6.5vw,2.4rem);line-height:1.06}
- .auth-goals-toggle{margin:8px auto 0}
 }
 @media(max-width:359px){.auth-panel{padding:18px}.auth-panel .auth-heading{font-size:1.75rem}}
 @media(prefers-reduced-motion:reduce){
  .auth-frame::before,.auth-step,.auth-goal{animation:none;transform:none}
  .auth-goal{display:none}
  .auth-goal:first-child{display:block;opacity:1}
- .auth-goals-toggle{display:none}
 }
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
  :is([data-slot="card"],.settings-section,.sidebar-level,.glass-surface,.auth-panel,.lectio-sidebar,.lectio-mobile-nav,.lectio-shell > div > header){background:var(--card);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}

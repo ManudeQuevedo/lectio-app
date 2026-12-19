@@ -4,7 +4,7 @@ import Script from "next/script";
 import dynamic from "next/dynamic";
 import {requiresMfa,normalizeUsername,validUsername} from "@/lib/account";
 import {usePreferences} from "@/components/preferences";
-import {ArrowLeft,ArrowRight,Moon,Sun,Pause,Play} from "lucide-react";
+import {ArrowLeft,ArrowRight,Moon,Sun} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {getSupabase} from "@/lib/supabase";
@@ -18,16 +18,14 @@ const Lectio=dynamic(()=>import("@/components/lectio"),{loading:WorkspacePending
 const MfaChallenge=dynamic(()=>import("@/components/account-settings").then(m=>m.MfaChallenge),{loading:MfaPending});
 function AuthGoals(){
  const {language}=usePreferences(),es=language==="es";
- const [paused,setPaused]=useState(false);
  const goals=es?["Construye hábitos que perduren.","Aprende algo nuevo cada día.","Vive según tus valores.","Vuelve a empezar con gratitud."]:["Build habits that last.","Learn something new every day.","Live by your values.","Begin again with gratitude."];
  return <aside className="auth-goals" aria-label={es?"Objetivos de Melior":"Melior goals"}>
   <div className="auth-goals-inner">
    <p className="auth-goals-kicker">{es?"Un día a la vez.":"One day at a time."}</p>
-   <div className="auth-goals-words" data-paused={paused} aria-hidden="true">
+   <div className="auth-goals-words" aria-hidden="true">
     {goals.map((goal,index)=><span key={index} className="auth-goal" style={{"--goal-delay":index*5+"s"}}>{goal}</span>)}
    </div>
    <span className="sr-only">{goals.join(" ")}</span>
-   <button className="auth-goals-toggle" type="button" onClick={()=>setPaused(p=>!p)} aria-label={paused?(es?"Reanudar animación de objetivos":"Resume goal animation"):(es?"Pausar animación de objetivos":"Pause goal animation")} title={paused?(es?"Reanudar":"Resume"):(es?"Pausar":"Pause")}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>
   </div>
  </aside>
 }
