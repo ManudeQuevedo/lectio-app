@@ -506,8 +506,6 @@ body{
 .auth-identifier-summary span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .auth-identifier-summary svg,.auth-edit-label{flex:none}
 .auth-edit-label{color:var(--primary);font-weight:650}
-.auth-step{animation:luminous-step 260ms cubic-bezier(.2,.75,.25,1) both}
-@keyframes luminous-step{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .auth-preferences{color:var(--foreground)}
 .auth-preferences button{text-shadow:none}
 .auth-preferences button svg{filter:none}
@@ -536,7 +534,7 @@ body{
 }
 @media(max-width:359px){.auth-panel{padding:18px}.auth-panel .auth-heading{font-size:1.75rem}}
 @media(prefers-reduced-motion:reduce){
- .auth-frame::before,.auth-step,.auth-goal{animation:none;transform:none}
+ .auth-frame::before,.auth-goal{animation:none;transform:none}
  .auth-goal{display:none}
  .auth-goal:first-child{display:block;opacity:1}
 }
@@ -568,3 +566,8 @@ body{
  :root[data-theme=dark] .melior-vector{--brand-start:#86e5ca;--brand-end:#8ec9e7;--brand-word:#f8f7f2}
  @media(forced-colors:active){.melior-vector{background:CanvasText;forced-color-adjust:none}}
 }
+
+/* The persistent viewport absorbs the actual height difference between auth steps. */
+.auth-step-viewport{display:flow-root;min-width:0}
+.auth-step-viewport[data-transitioning=true]{overflow:clip}
+.auth-step{display:flow-root;min-width:0}
