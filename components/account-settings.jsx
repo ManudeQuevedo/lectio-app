@@ -1,6 +1,6 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
-import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut} from "lucide-react";
+import {cloneElement,useEffect,useId,useRef,useState} from "react";
+import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input,Select} from "@/components/ui/input";
 import {usePreferences} from "@/components/preferences";
@@ -9,14 +9,28 @@ import {normalizeUsername,validUsername,validTotp} from "@/lib/account";
 function Label({children,label}){return <label className="grid gap-1.5 text-sm">{label}{children}</label>}
 function useText(){const {language}=usePreferences();return (en,es)=>language==="es"?es:en}
 const factorName=(f,txt)=>f.friendly_name||txt("Authenticator","Autenticador");
+const ACCOUNT_TABS=["profile","account","security"];
+/**
+ * Settings are split into tabs so no section needs a long scroll. All panels
+ * stay mounted (hidden when inactive) so in-progress forms such as an MFA
+ * enrollment keep their state while the user switches tabs. The single
+ * account element receives the active group via `section`.
+ */
 export function SettingsTabs({account,reading,data,onSignOut}){
- const txt=useText(),[tab,setTab]=useState(account?"account":"reading");
- const tabs=[...(account?[["account",txt("Account","Cuenta")]]:[]),["reading",txt("Reading","Lectura")],["data",txt("Data","Datos")]];
- return <div className="grid gap-5"><div className="flex flex-wrap gap-1 border-b border-border pb-3" aria-label={txt("Settings sections","Secciones de configuración")}>{tabs.map(([id,label])=><Button key={id} size="sm" variant={tab===id?"secondary":"ghost"} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</Button>)}</div>
- {tab==="account"?account:tab==="reading"?reading:data}
+ const txt=useText(),base=useId(),[tab,setTab]=useState(account?"profile":"reading"),[lastAccount,setLastAccount]=useState("profile"),refs=useRef({});
+ const tabs=[...(account?[["profile",txt("Profile","Perfil"),UserRound],["account",txt("Account","Cuenta"),Mail],["security",txt("Security","Seguridad"),ShieldCheck]]:[]),["reading",txt("Reading","Lectura"),BookOpen],["data",txt("Data","Datos"),Database]];
+ const panelId=id=>base+"-panel-"+(ACCOUNT_TABS.includes(id)?"account":id),tabId=id=>base+"-tab-"+id;
+ const select=id=>{setTab(id);if(ACCOUNT_TABS.includes(id))setLastAccount(id)};
+ function onKeyDown(e){const i=tabs.findIndex(([id])=>id===tab);const n=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?tabs.length-1:null;if(n===null)return;e.preventDefault();const next=tabs[(n+tabs.length)%tabs.length][0];select(next);refs.current[next]?.focus()}
+ const accountActive=ACCOUNT_TABS.includes(tab);
+ const panel=(id,active,children)=><div role="tabpanel" id={panelId(id)} aria-labelledby={tabId(active?tab:id==="account"?lastAccount:id)} hidden={!active} tabIndex={0} className="settings-panel grid gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{children}</div>;
+ return <div className="grid gap-5"><div role="tablist" aria-label={txt("Settings sections","Secciones de configuración")} onKeyDown={onKeyDown} className="settings-tabs -mx-5 -mt-5 flex gap-1 overflow-x-auto border-b border-border px-5 py-2.5 sm:-mx-6 sm:px-6">{tabs.map(([id,label,Icon])=><Button key={id} ref={el=>{refs.current[id]=el}} id={tabId(id)} role="tab" size="sm" variant={tab===id?"secondary":"ghost"} aria-selected={tab===id} aria-controls={panelId(id)} tabIndex={tab===id?0:-1} className="shrink-0" onClick={()=>select(id)}><Icon aria-hidden="true"/>{label}</Button>)}</div>
+ {account&&panel("account",accountActive,cloneElement(account,{section:accountActive?tab:lastAccount}))}
+ {panel("reading",tab==="reading",reading)}
+ {panel("data",tab==="data",data)}
  {onSignOut&&<div className="settings-mobile-signout border-t border-border pt-3 lg:hidden"><Button variant="ghost" className="w-full justify-start" onClick={onSignOut}><LogOut/>{txt("Sign out","Cerrar sesión")}</Button></div>}</div>
 }
-export function AccountSettings({client,user,features}){
+export function AccountSettings({client,user,features,section}){
  const txt=useText(),[username,setUsername]=useState(""),[profileReady,setProfileReady]=useState(false),[factors,setFactors]=useState([]),[factorsReady,setFactorsReady]=useState(false),[enrollment,setEnrollment]=useState(null),[nonceRequested,setNonceRequested]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[failed,setFailed]=useState(false);
  const lock=useRef(false);
  async function loadFactors(){const {data,error}=await client.auth.mfa.listFactors();if(error)throw error;setFactors(data.all||[]);setFactorsReady(true)}
@@ -30,8 +44,10 @@ export function AccountSettings({client,user,features}){
  }
  const submit=(action,success)=>e=>{e.preventDefault();const form=e.currentTarget,values=Object.fromEntries(new FormData(form));run(()=>action(values,form),success)};
  const verified=factors.filter(f=>f.status==="verified");
+ // Presentation only: groups map to settings tabs; every form stays mounted.
+ const hide=group=>Boolean(section)&&section!==group;
  return <div className="grid gap-4">
- <section className="settings-section"><h3 className="settings-heading"><UserRound size={18}/>{txt("Profile","Perfil")}</h3>
+ <section className="settings-section" hidden={hide("profile")}><h3 className="settings-heading"><UserRound size={18}/>{txt("Profile","Perfil")}</h3>
  <form className="grid gap-3" onSubmit={submit(async(v)=>{const name=String(v.fullName).trim();if(!name||name.length>100)throw Error();const {error}=await client.auth.updateUser({data:{full_name:name}});if(error)throw error},txt("Profile updated.","Perfil actualizado."))}>
   <Label label={txt("Full name","Nombre completo")}><Input name="fullName" autoComplete="name" maxLength={100} required defaultValue={user.user_metadata?.full_name||user.user_metadata?.name||""}/></Label><Button disabled={busy} type="submit" variant="outline">{txt("Save name","Guardar nombre")}</Button>
  </form>
@@ -40,12 +56,12 @@ export function AccountSettings({client,user,features}){
   <p className="text-xs text-muted-foreground">{!profileReady?txt("Username setup is awaiting the database migration.","El nombre de usuario espera la migración de base de datos."):features?.usernameLogin?txt("Use 3–30 letters, numbers, dots, underscores or hyphens. You can sign in with this name.","Usa de 3 a 30 letras, números, puntos, guiones bajos o guiones. Puedes iniciar sesión con este nombre."):txt("3–30 letters, numbers, dots, underscores or hyphens. Username sign-in awaits server configuration.","De 3 a 30 letras, números, puntos, guiones bajos o guiones. El acceso con usuario espera configuración del servidor.")}</p>
   <Button disabled={busy||!profileReady} variant="outline" type="submit">{txt("Save username","Guardar usuario")}</Button>
  </form></section>
- <section className="settings-section"><h3 className="settings-heading"><Mail size={18}/>{txt("Email address","Correo electrónico")}</h3>
+ <section className="settings-section" hidden={hide("account")}><h3 className="settings-heading"><Mail size={18}/>{txt("Email address","Correo electrónico")}</h3>
  <p className="break-all text-sm text-muted-foreground">{user.email||txt("No email set","Sin correo")}</p>
  <form className="mt-3 grid gap-3" onSubmit={submit(async(v,form)=>{const email=String(v.email).trim().toLowerCase();if(!email||email===user.email)throw Error();const {error}=await client.auth.updateUser({email},{emailRedirectTo:window.location.origin+"/"});if(error)throw error;form.reset()},txt("Check your inboxes to confirm the email change.","Revisa tus bandejas de entrada para confirmar el cambio de correo."))}>
   <Label label={txt("New email","Nuevo correo")}><Input name="email" type="email" autoComplete="email" required maxLength={254}/></Label><Button disabled={busy} variant="outline" type="submit">{txt("Request email change","Solicitar cambio de correo")}</Button>
  </form></section>
- <section className="settings-section"><h3 className="settings-heading"><KeyRound size={18}/>{txt("Password","Contraseña")}</h3>
+ <section className="settings-section" hidden={hide("security")}><h3 className="settings-heading"><KeyRound size={18}/>{txt("Password","Contraseña")}</h3>
  <form className="grid gap-3" onSubmit={submit(async(v,form)=>{if(v.password!==v.confirm||String(v.password).length<12)throw Error();const changes={password:String(v.password),...(v.current?{current_password:String(v.current)}:{}),...(v.nonce?{nonce:String(v.nonce).trim()}: {})};const {error}=await client.auth.updateUser(changes);if(error)throw error;form.reset();setNonceRequested(false)},txt("Password updated.","Contraseña actualizada."))}>
   <Label label={txt("Current password (if set)","Contraseña actual (si ya existe)")}><Input name="current" type="password" autoComplete="current-password"/></Label>
   <Label label={txt("New password","Nueva contraseña")}><Input name="password" type="password" minLength={12} maxLength={128} required autoComplete="new-password"/></Label>
@@ -54,7 +70,7 @@ export function AccountSettings({client,user,features}){
   <Button disabled={busy} variant="outline" type="button" onClick={()=>run(async()=>{const {error}=await client.auth.reauthenticate();if(error)throw error;setNonceRequested(true)},txt("Verification code requested.","Código de verificación solicitado."))}>{txt("Request verification code","Solicitar código de verificación")}</Button>
   <Button disabled={busy} type="submit">{txt("Change password","Cambiar contraseña")}</Button>
  </form></section>
- <section className="settings-section"><h3 className="settings-heading">{verified.length?<ShieldCheck size={18}/>:<Shield size={18}/>} {txt("Two-factor authentication","Autenticación en dos pasos")}</h3>
+ <section className="settings-section" hidden={hide("security")}><h3 className="settings-heading">{verified.length?<ShieldCheck size={18}/>:<Shield size={18}/>} {txt("Two-factor authentication","Autenticación en dos pasos")}</h3>
  <p className="mb-3 text-sm text-muted-foreground">{verified.length?txt("A second factor is configured.","Hay un segundo factor configurado."):txt("Protect your account with an authenticator app.","Protege tu cuenta con una aplicación de autenticación.")}</p>
  {!profileReady&&<p className="mb-3 text-xs text-muted-foreground">{txt("Activation requires the account security migration so that MFA is enforced on your data.","Para activarlo, aplica la migración de seguridad que protege tus datos con MFA.")}</p>}
  {factors.map(f=><div key={f.id} className="mb-2 flex flex-wrap items-center gap-2 border border-border p-3"><span className="min-w-0 flex-1 break-words text-sm">{factorName(f,txt)} <span className="block text-xs text-muted-foreground">{f.status==="verified"?txt("Verified","Verificado"):txt("Not verified","Sin verificar")}</span></span><Button variant="outline" size="sm" disabled={busy||Boolean(enrollment)} onClick={()=>{if(confirm(txt("Remove this authenticator?","¿Eliminar este autenticador?")))run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:f.id});if(error)throw error;await client.auth.refreshSession();await loadFactors()},txt("Authenticator removed.","Autenticador eliminado."))}}>{txt("Remove","Eliminar")}</Button></div>)}

@@ -8,15 +8,16 @@
  --color-border: var(--border); --color-input: var(--border); --color-ring: var(--primary);
  --color-destructive: #b34232;
  --radius-lg: .65rem; --radius-md: .45rem; --radius-sm: .3rem;
- --font-sans: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+ --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
- --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+ --font-serif: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 :root{--background:#f0f2f3;--foreground:#222f3a;--card:#fafbfc;--primary:#344858;--primary-fg:#f4f6f7;--secondary:#e0e6eb;--secondary-fg:#293b4a;--muted:#e8edf0;--muted-fg:#536575;--border:#cdd6dd;--sidebar:#e6ebee;--feature:#263744;--feature-text:#f3f5f7;--feature-muted:#c7d3dc;color-scheme:light}
-:root[data-theme=dark]{--background:#19232c;--foreground:#edf1f4;--card:#25333f;--primary:#c3d1dc;--primary-fg:#1b2934;--secondary:#344451;--secondary-fg:#e5edf3;--muted:#2c3b48;--muted-fg:#b7c5cf;--border:#465866;--sidebar:#202d37;--feature:#263744;--feature-text:#f3f5f7;--feature-muted:#c7d3dc;color-scheme:dark}
-*{box-sizing:border-box}body{font-family:var(--font-serif);margin:0;background:var(--background);color:var(--foreground)}button{cursor:pointer}button:disabled{cursor:not-allowed}::selection{background:#b4c5d2;color:#222f3a}
+:root[data-theme=dark]{--background:#19232c;--foreground:#edf1f4;--card:#25333f;--primary:#c3d1dc;--primary-fg:#1b2934;--secondary:#344451;--secondary-fg:#e5edf3;--muted:#2c3b48;--muted-fg:#c0cdd7;--border:#465866;--sidebar:#202d37;--feature:#263744;--feature-text:#f3f5f7;--feature-muted:#d0dbe3;color-scheme:dark}
+*{box-sizing:border-box}body{font-family:var(--font-sans);margin:0;background:var(--background);color:var(--foreground)}button{cursor:pointer}button:disabled{cursor:not-allowed}::selection{background:#b4c5d2;color:#222f3a}
 dialog::backdrop{background:#17242f99}dialog{max-height:90dvh;overflow-y:auto}.cover{aspect-ratio:2/3;object-fit:cover}
-.editorial-title{font-family:var(--font-serif);font-weight:500;letter-spacing:-.04em;line-height:1.08}
+.editorial-title{font-family:var(--font-serif);font-weight:400;letter-spacing:-.03em;line-height:1.08}
+.font-tabular{font-variant-numeric:tabular-nums}
 .lectio-shell{--sidebar-width:248px;transition:grid-template-columns .32s cubic-bezier(.2,.8,.2,1)}
 .lectio-shell[data-collapsed=true]{--sidebar-width:76px}
 .sidebar-label{white-space:nowrap;overflow:hidden;min-width:0;max-width:180px;opacity:1;transition:max-width .25s ease,opacity .15s ease}
@@ -31,9 +32,10 @@ dialog::backdrop{background:#17242f99}dialog{max-height:90dvh;overflow-y:auto}.c
 @media(prefers-reduced-motion:reduce){.lectio-shell,.sidebar-label{transition:none!important}}
 
 /* A two-tone print-inspired editorial system. */
-button,input,select,textarea,label,nav,header,.font-mono,.text-xs{font-family:var(--font-mono)}
-h1,h2,h3,.editorial-title{font-family:var(--font-serif)}
-button{letter-spacing:-.025em}
+button,input,select,textarea,label,nav,header,[data-slot="badge"],.settings-section,.lectio-sidebar,.text-xs{font-family:var(--font-sans)}
+h1,h2,.editorial-title{font-family:var(--font-serif);letter-spacing:-.025em}
+.font-mono{font-family:var(--font-mono)}
+button{letter-spacing:-.01em}
 .feature-action{background:#f0f2f3;color:#263744}
 .feature-action:hover{background:#d8e2e9}
 .book-placeholder{position:relative;isolation:isolate;container-type:inline-size;display:grid;align-items:center;justify-items:center;overflow:hidden;background:#304454;color:#eff3f6;box-shadow:inset 3px 0 #738694,inset 6px 0 #223542,0 2px 6px #17242f33}
@@ -55,15 +57,15 @@ button{letter-spacing:-.025em}
 @media(max-width:767px){.auth-frame{align-items:start;padding:18vh 16px 32px}.auth-frame::before{background-position:72% center,center,center,center}.auth-frame::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--background) 70%,transparent) 22%,var(--background) 72%)}.auth-panel{margin:0 auto;padding:24px;max-width:450px}.auth-brand-mark{width:42px;height:42px}}
 @media(max-width:359px){.auth-frame{padding:10vh 12px 24px}.auth-panel{padding:18px}}
 
-/* Frosted editorial surfaces. Solid base for browsers without backdrop-filter. */
-:root{--glass:color-mix(in srgb,var(--card) 83%,transparent);--glass-edge:#ffffffb0;--glass-shadow:0 8px 24px #3448580c;--glass-glow:#b6c8d477;--glass-glow-alt:#d6e0e788}
-:root[data-theme=dark]{--glass:color-mix(in srgb,var(--card) 82%,transparent);--glass-edge:#b1c8d125;--glass-shadow:0 8px 24px #00000028;--glass-glow:#45607155;--glass-glow-alt:#354b5d55}
-body{background-color:var(--background);background-image:radial-gradient(ellipse at 82% 14%,var(--glass-glow),transparent 52%),radial-gradient(ellipse at 16% 92%,var(--glass-glow-alt),transparent 56%);background-attachment:fixed}
-[data-slot="card"],.auth-panel,.glass-surface{background-color:var(--card);border-color:var(--border)}
+/* Matte paper surfaces: clean 1px hairlines without frosted-glass glow. */
+:root{--glass:var(--card);--glass-edge:transparent;--glass-shadow:none;--glass-glow:transparent;--glass-glow-alt:transparent}
+:root[data-theme=dark]{--glass:var(--card);--glass-edge:transparent;--glass-shadow:none;--glass-glow:transparent;--glass-glow-alt:transparent}
+body{background-color:var(--background);background-image:none}
+[data-slot="card"],.auth-panel,.glass-surface{background-color:var(--card);border-color:var(--border);box-shadow:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
- [data-slot="card"],.auth-panel,.glass-surface{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(115%);backdrop-filter:blur(16px) saturate(115%);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow)}
- [data-slot="card"].feature-card{background:color-mix(in srgb,var(--feature) 91%,transparent);border:1px solid #c7d3dc36}
- .auth-panel{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--glass-edge);box-shadow:0 18px 60px #17242f20,inset 0 1px 0 var(--glass-edge)}
+ [data-slot="card"],.glass-surface{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+ [data-slot="card"].feature-card{background:var(--feature);border:1px solid color-mix(in srgb,var(--feature-muted) 22%,transparent)}
+ .auth-panel{background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border);box-shadow:0 18px 50px #17242f18}
 }
 [data-slot="card"].feature-card{color:var(--feature-text)}
 .auth-frame::after{background:linear-gradient(90deg,color-mix(in srgb,var(--background) 56%,transparent),color-mix(in srgb,var(--background) 40%,transparent) 33%,transparent 66%)}
@@ -93,7 +95,7 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
  display:block;width:100%;min-width:0;min-height:46px;
  border:1px solid var(--control-edge);border-radius:9px;padding:11px 14px;
  background:var(--control-surface);color:var(--foreground);
- font-family:var(--font-mono);font-size:16px;line-height:1.4;
+ font-family:var(--font-sans);font-size:16px;line-height:1.4;
  box-shadow:inset 0 1px 0 var(--control-highlight),var(--control-shadow);
  transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
 }
@@ -137,7 +139,7 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
 
 /* Unobtrusive display preferences, separate from the auth card. */
 .auth-preferences{position:absolute;z-index:2;top:max(20px,calc(env(safe-area-inset-top) + 12px));right:max(24px,calc(env(safe-area-inset-right) + 12px));display:flex;align-items:center;gap:4px;color:#fff}
-.auth-preferences button{appearance:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;border-radius:7px;background:transparent;color:inherit;font-family:var(--font-mono);font-size:13px;line-height:1;font-weight:600;letter-spacing:.025em;text-shadow:0 1px 2px #0b141d,0 0 4px #0b141d,0 0 8px #0b141d;transition:opacity .2s ease}
+.auth-preferences button{appearance:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;border-radius:7px;background:transparent;color:inherit;font-family:var(--font-sans);font-size:13px;line-height:1;font-weight:600;letter-spacing:.025em;text-shadow:0 1px 2px #0b141d,0 0 4px #0b141d,0 0 8px #0b141d;transition:opacity .2s ease}
 .auth-preferences button svg{filter:drop-shadow(0 1px 2px #0b141d) drop-shadow(0 0 3px #0b141d)}
 .auth-preferences button:hover{opacity:.82}
 .auth-preferences button:focus-visible{outline:1px solid currentColor;outline-offset:1px}
@@ -209,3 +211,32 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
 .sidebar-logo:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
 @media(max-height:450px) and (min-width:1024px){.settings-mobile-signout{display:block}}
+
+/* Modal shell: fixed header/footer, the body is the only scroll container. */
+.lectio-modal{overflow:hidden;max-height:min(90dvh,880px)}
+.lectio-modal[open]{display:flex;flex-direction:column}
+.lectio-modal-body{scrollbar-gutter:stable}
+.settings-tabs{position:sticky;top:-1.25rem;z-index:10;background:var(--card);scrollbar-width:none}
+.settings-tabs::-webkit-scrollbar{display:none}
+.settings-section[hidden],.settings-panel[hidden]{display:none!important}
+
+/* Book cards: one 2:3 cover slot for every image, framed identically in both themes. */
+.cover-frame{--cover-edge:color-mix(in srgb,var(--foreground) 10%,transparent)}
+.cover-frame::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--cover-edge),inset 0 2px 6px #00000014}
+:root[data-theme=dark] .cover-frame{--cover-edge:#ffffff14}
+:root[data-theme=dark] .cover-frame::after{box-shadow:inset 0 0 0 1px var(--cover-edge),inset 0 2px 6px #00000040}
+.cover-frame .cover,.cover-frame .book-placeholder{aspect-ratio:auto;width:100%;height:100%}
+
+/* Danger zone, legible in light and dark. */
+:root{--danger:#b34232;--danger-soft:#b342320d;--danger-edge:#b3423259}
+:root[data-theme=dark]{--danger:#f2a296;--danger-soft:#f2a2960f;--danger-edge:#f2a29659}
+.danger-zone{border-color:var(--danger-edge);background:var(--danger-soft)}
+.danger-text,:root[data-theme=dark] .text-destructive{color:var(--danger)}
+
+/* Visible keyboard focus everywhere, including elements without component styles. */
+:where(button,[href],input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.header-context,.library-context{font-family:var(--font-sans)}
+.logo-dark{display:none}
+:root[data-theme=dark] .logo-light{display:none}
+:root[data-theme=dark] .logo-dark{display:block}
+:root[data-theme=dark] .text-muted-foreground{font-weight:450}
