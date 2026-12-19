@@ -252,3 +252,19 @@ Settings opens from the bottom of the sidebar or Ctrl/Cmd + comma. In the modal,
 6. Enable TOTP in Settings / Account by scanning the QR and verifying a six-digit code. On subsequent sessions the app requires the second factor before opening the library, and RLS rejects single-factor data requests if a verified factor exists. Test enrollment, sign-out, sign-in, wrong code, data isolation, password change and email confirmation in a test account before enabling on your primary account. If you lose the authenticator, contact your project's administrator; this implementation does not generate recovery codes.
 
 The reading-space name (maximum 40 characters) is stored in the existing synced reading snapshot. The dashboard greets users by the profile's first name and current local time. Favicon variants are derived from the provided logo and selected by browser color scheme.
+
+
+## Public landing and first-time onboarding
+
+The public root displays Melior's product overview; existing authenticated users go directly to their private workspace. Use `/?auth=signin` or `/?auth=signup` for account access. Newly initialized accounts complete a five-step onboarding after authentication, with a deterministic first-week plan based on goals and challenges rather than gender. Rose Bloom is the default appearance when a user chooses woman; any user can switch palettes. Existing account data stays intact.
+
+The product walkthrough is generated in Canvas from `lib/product-film.js` with an original procedural 120 BPM soundtrack. It starts paused; users can enable sound, seek, or export a 3840×2160 video with audio on browsers supporting Canvas capture and MediaRecorder. The export is real-time (30 seconds) and outputs the format supported by the browser. All displayed activity is illustrative.
+
+### Enable the Melior confirmation email in Supabase
+
+1. In the correct Melior project, open Authentication → Providers → Email and verify that confirmation is enabled.
+2. In Authentication → URL Configuration, confirm the deployed canonical site URL and allowed redirect URLs match your production and preview domains.
+3. In Authentication → Email Templates → Confirm signup, set the subject to `Welcome to Melior · Confirm your email` and paste the contents of [confirmation.html](supabase/templates/confirmation.html). Keep the `{{ .ConfirmationURL }}` variable unchanged.
+4. Register a test account, check the delivered email and confirm. Verify onboarding, reload, and sign-in on a second device. Existing signed-in users do not need to repeat onboarding; they can personalize their plan in Settings.
+
+The onboarding record is included within the existing account state JSON; no new database table or service-role key is required.

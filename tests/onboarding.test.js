@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createOnboarding,defaultPalette,validOnboarding,recommend} from "../lib/onboarding.js";
+test("gender affects default appearance only",()=>{const answers={goals:["learning"],condition:"steady",struggles:[]};const a=createOnboarding({...answers,gender:"woman"}),b=createOnboarding({...answers,gender:"man"});assert.equal(a.palette,"rose");assert.equal(b.palette,"luminous");assert.equal(a.plan,b.plan);assert.equal(defaultPalette("other"),"luminous");assert.equal(createOnboarding({...answers,gender:"woman",palette:"luminous"}).palette,"luminous")});
+test("plans are small and answers determine the recommendation",()=>{assert.deepEqual(recommend(["resilience"],["setbacks"],"overwhelmed"),{plan:"resilience",minutes:2});assert.equal(recommend(["learning"],["starting","finishing"],"ready").plan,"consistency")});
+test("legacy and pending remain compatible; invalid data is rejected",()=>{assert.equal(validOnboarding(undefined),true);assert.equal(validOnboarding({version:1,status:"pending"}),true);const p=createOnboarding({gender:"prefer-not",goals:["gratitude"],condition:"ready",struggles:[]});assert.equal(validOnboarding(p),true);assert.equal(validOnboarding({...p,plan:"learning"}),false);assert.equal(validOnboarding({...p,goals:["gratitude","gratitude"]}),false)});

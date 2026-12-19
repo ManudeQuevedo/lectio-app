@@ -1,6 +1,8 @@
 import LectioGate from "@/components/lectio-gate";
 export const dynamic = "force-dynamic";
-export default function Page(){
+export default async function Page({searchParams}){
+  const {auth}=await searchParams;
+  const entry=auth==="signup"?"signup":auth==="signin"?"signin":"landing";
   // Read server-side aliases as well as standard browser-prefixed config.
   // Only an HTTPS Supabase project URL and a publishable key may leave the server.
   const url=process.env.NEXT_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL||"";
@@ -11,5 +13,6 @@ export default function Page(){
   const valid=validUrl&&key.startsWith("sb_publishable_");
   const vapid=process.env.LECTIO_VAPID_PUBLIC_KEY||"",captcha=process.env.LECTIO_TURNSTILE_SITE_KEY||"";
   const features={vapidPublicKey:/^[A-Za-z0-9_-]{87}$/.test(vapid)?vapid:"",turnstileSiteKey:/^0x[A-Za-z0-9_-]{10,100}$/.test(captcha)?captcha:"",usernameLogin:Boolean(process.env.LECTIO_SUPABASE_SECRET_KEY?.startsWith("sb_secret_")&&/^0x[A-Za-z0-9_-]{10,100}$/.test(captcha))};
-  return <LectioGate features={features} config={valid?{url,key}:null} configurationError={configured&&!valid}/>;
+  return <LectioGate entry={entry} features={features} config={valid?{url,key}:null} configurationError={configured&&!valid}/>;
 }
+

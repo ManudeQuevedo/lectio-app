@@ -3,6 +3,8 @@ import {createContext,useContext,useEffect,useRef,useState} from "react";
 import {translate} from "@/lib/i18n";
 const Preferences=createContext({language:"en",theme:"light",t:v=>translate("en",v),setLanguage:()=>{},setTheme:()=>{}});
 export function PreferencesProvider({children}){
+ const [palette,setPalette]=useState("luminous");
+ useEffect(()=>{document.documentElement.dataset.palette=palette},[palette]);
  const [language,setLanguage]=useState("en"),[theme,setThemeState]=useState("light"),[loaded,setLoaded]=useState(false);
  const explicitTheme=useRef(false);
  useEffect(()=>{
@@ -28,6 +30,7 @@ export function PreferencesProvider({children}){
   document.documentElement.lang=language;document.documentElement.dataset.theme=theme;
   try{localStorage.setItem("lectio-language",language)}catch{}
  },[language,theme,loaded]);
- return <Preferences.Provider value={{language,theme,setLanguage,setTheme,t:value=>translate(language,value)}}>{children}</Preferences.Provider>
+ return <Preferences.Provider value={{language,theme,palette,setPalette,setLanguage,setTheme,t:value=>translate(language,value)}}>{children}</Preferences.Provider>
 }
 export const usePreferences=()=>useContext(Preferences);
+
