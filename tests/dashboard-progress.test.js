@@ -31,10 +31,10 @@ test("dashboard keeps interactive editors in modals and fixed Melior identity",a
  const life=read("components/life.jsx"),today=life.slice(life.indexOf("export function TodayLife"),life.indexOf("function HabitEditor"));
  assert.ok(today.includes("<DashboardProgress"));
  assert.ok(today.includes("md:grid-cols-2"));
- assert.ok(today.includes("edit&&<Modal"));
- assert.ok(life.includes("open===k&&<Modal"));
- assert.ok(life.includes("reset&&<Modal"));
- assert.ok(read("components/personal.jsx").includes("kind&&<Modal"));
+ assert.ok(today.includes("<Modal open={edit}"));
+ assert.ok(life.includes("<Modal open={open===k}"));
+ assert.ok(life.includes("<Modal open={reset}"));
+ assert.ok(read("components/personal.jsx").includes("<Modal open={Boolean(kind)}"));
  const app=read("components/lectio.jsx");
  assert.ok(app.includes("Melior /"));
  assert.ok(!app.includes("workspaceName"));

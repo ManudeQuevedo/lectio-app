@@ -1,11 +1,12 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {BookOpen,Brain,Check,Clock,Link2,NotebookPen,Play,Pause,Sparkles,Target} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Input,Textarea,Select,Checkbox} from "@/components/ui/input";
 import {Badge} from "@/components/ui/badge";
 import {usePreferences} from "@/components/preferences";
+import {useEntranceMotion} from "@/components/ui/motion";
 import {actionsOf,connectionsOf,dueReviews,reviewSchedule,knowledgeEntries,createAction,completeAction,connectIdeas,saveReview,localDay,activityCalendar,quickPage,sessionMinutes} from "@/lib/growth";
 
 const fieldClass="grid gap-1.5 text-sm text-muted-foreground";
@@ -64,7 +65,9 @@ export function GrowthHome({state,onChange,onEdit,onJournal,initialTab="vault",i
  function startAction(e){setTab("actions");setActionEntry(e.id);setActionText(e.action||e.apply||"");setActionDue(day);setError("")}
  function startReview(e){setReview(e.id);setAnswer("");setConfidence("2");setRevealed(false);setError("")}
  const reviewEntry=lookup(review);
- return <div className="grid gap-5">
+ const tabContent=useRef(null);
+ useEntranceMotion(tabContent,tab,{kind:"panel",skipInitial:true});
+ return <div ref={tabContent} className="grid gap-5">
   <div className="flex flex-wrap gap-2" role="group" aria-label={t("Área de aprendizaje")}>{[["vault","Conocimiento",BookOpen],["actions","Acciones",Target],["review","Repaso activo",Brain]].map(([key,label,Icon])=><Button key={key} variant={tab===key?"secondary":"outline"} aria-pressed={tab===key} onClick={()=>show(key)}><Icon/> {t(label)}{key==="review"&&due.length>0?" · "+due.length:""}</Button>)}</div>
   {error&&<p role="alert" className="border border-border bg-muted p-3 text-sm text-destructive">{error}</p>}
   {tab==="vault"&&<>
