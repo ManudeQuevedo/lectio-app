@@ -1,5 +1,5 @@
 "use client";
-import {Moon,Sun,ArrowUpRight} from "lucide-react";
+import {Moon,Sun,ArrowUpRight,ArrowUp} from "lucide-react";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
 export function LaunchNav({local=false,home=false}){
@@ -28,8 +28,35 @@ export function LaunchNav({local=false,home=false}){
  <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>setOpen(false)} href={(home?"":"/")+"#"+id}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}</div></nav>
  </header>
 }
-export function LaunchFooter(){const {language}=usePreferences(),es=language==="es";return <footer className="launch-footer landing-footer">
- <div><span className="melior-vector melior-vector-full footer-melior" aria-hidden="true"/><p>{es?"El arte de convertirte.":"The art of becoming."}</p></div>
- <nav aria-label={es?"Información legal":"Legal information"}><a href="/terms">{es?"Términos y condiciones":"Terms & Conditions"}</a><a href="/privacy">{es?"Aviso de privacidad":"Privacy Notice"}</a></nav>
- <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>Developed by Noctra Studio</span><img src="/noctra-navbar-dark.svg" alt="Noctra Studio" width="135" height="36"/></a>
- </footer>}
+export function LaunchFooter({home=false,local=false}){
+ const {language}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en;
+ const sections=[["what",s("What is Melior?","¿Qué es Melior?")],["why",s("Why we built it","Por qué la creamos")],["how",s("How it works","Cómo funciona")]];
+ return <footer className="launch-footer landing-footer editorial-footer">
+  <div className="editorial-footer-main">
+   <div className="editorial-footer-brand">
+    <a href={home?"#top":"/"} aria-label={s("Melior home","Inicio de Melior")} className="editorial-footer-logo"><span className="melior-vector melior-vector-full footer-melior" aria-hidden="true"/></a>
+    <p className="editorial-footer-motto">{s("The art of becoming.","El arte de convertirte.")}</p>
+    <a href="mailto:support@melior.live" className="editorial-footer-contact">{s("Get in touch","Contáctanos")} <ArrowUpRight size={15} aria-hidden="true"/></a>
+   </div>
+   <nav className="editorial-footer-group" aria-label={s("Discover Melior","Conoce Melior")}>
+    <h2>{s("Explore","Explora")}</h2>
+    {sections.map(([id,label])=><a key={id} href={(home?"":"/")+"#"+id}>{label}</a>)}
+   </nav>
+   <nav className="editorial-footer-group" aria-label={s("Account","Cuenta")}>
+    <h2>{s("Account","Cuenta")}</h2>
+    <a href="/?auth=signin">{local?s("Open app","Abrir app"):s("Sign in","Iniciar sesión")}</a>
+    <a href="/?auth=signup">{s("Create an account","Crear una cuenta")}</a>
+   </nav>
+   <nav className="editorial-footer-group" aria-label={s("Legal information","Información legal")}>
+    <h2>{s("Legal","Legal")}</h2>
+    <a href="/terms">{s("Terms & Conditions","Términos y condiciones")}</a>
+    <a href="/privacy">{s("Privacy Notice","Aviso de privacidad")}</a>
+   </nav>
+  </div>
+  <div className="editorial-footer-colophon">
+   <p className="editorial-footer-copyright">© Melior</p>
+   <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>Developed by Noctra Studio</span><img src="/noctra-navbar-dark.svg" alt="" width="118" height="31"/></a>
+   <a className="editorial-footer-top" href="#top"><span>{s("Back to top","Volver arriba")}</span><span className="editorial-footer-arrow"><ArrowUp size={17} aria-hidden="true"/></span></a>
+  </div>
+ </footer>
+}
