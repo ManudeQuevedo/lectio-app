@@ -57,24 +57,55 @@ button{letter-spacing:-.01em}
 @media(max-width:767px){.auth-frame{align-items:start;padding:18vh 16px 32px}.auth-frame::before{background-position:72% center,center,center,center}.auth-frame::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--background) 70%,transparent) 22%,var(--background) 72%)}.auth-panel{margin:0 auto;padding:24px;max-width:450px}.auth-brand-mark{width:42px;height:42px}}
 @media(max-width:359px){.auth-frame{padding:10vh 12px 24px}.auth-panel{padding:18px}}
 
-/* Matte paper surfaces: clean 1px hairlines without frosted-glass glow. */
-:root{--glass:var(--card);--glass-edge:transparent;--glass-shadow:none;--glass-glow:transparent;--glass-glow-alt:transparent}
-:root[data-theme=dark]{--glass:var(--card);--glass-edge:transparent;--glass-shadow:none;--glass-glow:transparent;--glass-glow-alt:transparent}
-body{background-color:var(--background);background-image:none}
-[data-slot="card"],.auth-panel,.glass-surface{background-color:var(--card);border-color:var(--border);box-shadow:none}
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
- [data-slot="card"],.glass-surface{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
- [data-slot="card"].feature-card{background:var(--feature);border:1px solid color-mix(in srgb,var(--feature-muted) 22%,transparent)}
- .auth-panel{background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border);box-shadow:0 18px 50px #17242f18}
+/* Frosted editorial surfaces. The muted backdrop gives glass a visible depth
+   without decorative noise or sacrificing contrast in either theme. */
+:root{
+ --glass:var(--card);--glass-edge:var(--border);--glass-shadow:none;
+ --glass-glow:transparent;--glass-glow-alt:transparent;
+ --glass-card-opacity:78%;--glass-sidebar-opacity:72%;--glass-auth-opacity:80%;
 }
-[data-slot="card"].feature-card{color:var(--feature-text)}
+:root[data-theme=dark]{--glass-card-opacity:82%;--glass-sidebar-opacity:80%;--glass-auth-opacity:84%}
+body{
+ background-color:var(--background);
+ background-image:radial-gradient(ellipse at 10% 8%,#9eb8c43b,transparent 50%),radial-gradient(ellipse at 93% 35%,#b6c9d550,transparent 56%);
+ background-repeat:no-repeat;
+ background-attachment:fixed;
+}
+:root[data-theme=dark] body{
+ background-image:radial-gradient(ellipse at 10% 8%,#40586b52,transparent 52%),radial-gradient(ellipse at 93% 35%,#344b5f55,transparent 58%);
+}
+[data-slot="card"],.auth-panel,.glass-surface,.settings-section,.sidebar-level{
+ background-color:var(--card);border-color:var(--border);box-shadow:none
+}
+.lectio-sidebar,.lectio-mobile-nav{background-color:var(--sidebar)}
+[data-slot="card"].feature-card{background:var(--feature);color:var(--feature-text);border:1px solid color-mix(in srgb,var(--feature-muted) 25%,transparent)}
 .auth-frame::after{background:linear-gradient(90deg,color-mix(in srgb,var(--background) 56%,transparent),color-mix(in srgb,var(--background) 40%,transparent) 33%,transparent 66%)}
 @media(max-width:767px){.auth-frame::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--background) 45%,transparent) 20%,color-mix(in srgb,var(--background) 70%,transparent) 100%)}}
-@media(prefers-reduced-transparency:reduce){[data-slot="card"],.auth-panel,.glass-surface{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}[data-slot="card"].feature-card{background:var(--feature)}}
-[data-slot="card"].feature-card{background-color:var(--feature)}
-@supports (backdrop-filter:blur(1px)){[data-slot="card"].feature-card{background-color:color-mix(in srgb,var(--feature) 91%,transparent)}}
-@media(prefers-reduced-transparency:reduce){[data-slot="card"].feature-card{background-color:var(--feature)}}
-
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ :root{--glass:color-mix(in srgb,var(--card) var(--glass-card-opacity),transparent);--glass-edge:color-mix(in srgb,var(--border) 82%,transparent);--glass-shadow:0 6px 24px #17242f0b,inset 0 1px 0 #ffffff35}
+ :root[data-theme=dark]{--glass-shadow:0 8px 24px #00000018,inset 0 1px 0 #ffffff0b}
+ [data-slot="card"],.glass-surface,.settings-section,.sidebar-level{
+  background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%)
+ }
+ [data-slot="card"].feature-card{background:color-mix(in srgb,var(--feature) 90%,transparent);border-color:color-mix(in srgb,var(--feature-muted) 25%,transparent)}
+ .lectio-sidebar,.lectio-mobile-nav{
+  background:color-mix(in srgb,var(--sidebar) var(--glass-sidebar-opacity),transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);border-color:var(--glass-edge)
+ }
+ .auth-panel{
+  background:color-mix(in srgb,var(--card) var(--glass-auth-opacity),transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(115%);backdrop-filter:blur(20px) saturate(115%);
+  border:1px solid var(--glass-edge);box-shadow:0 18px 50px #17242f20,inset 0 1px 0 #ffffff22
+ }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ :root,:root[data-theme=dark]{--glass:var(--card);--glass-edge:var(--border);--glass-shadow:none}
+ body,:root[data-theme=dark] body{background-image:none}
+ [data-slot="card"],.auth-panel,.glass-surface,.settings-section,.sidebar-level,.lectio-sidebar,.lectio-mobile-nav{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+ [data-slot="card"].feature-card{background:var(--feature)}
+ .lectio-sidebar,.lectio-mobile-nav{background:var(--sidebar)}
+}
 
 /* Editorial form system. The field chrome is custom; native OS pickers retain
    their keyboard, touch, date validation and assistive technology behavior. */
@@ -148,13 +179,15 @@ body{background-color:var(--background);background-image:none}
 @media(max-height:640px) and (min-width:768px){.auth-frame{padding-block:76px 24px}}
 @media(prefers-reduced-motion:reduce){.auth-preferences button{transition:none}}
 
-/* Hardcover-inspired surfaces, consistent across both themes and screen sizes. */
-:root{--card-radius:2px}
-[data-slot="card"],.auth-panel,.glass-surface,.cover{border-radius:var(--card-radius)}
-
-/* One hardcover radius for surfaces AND interactive elements. */
-:root{--radius-xs:2px;--radius-sm:2px;--radius-md:2px;--radius-lg:2px;--radius-xl:2px;--radius-2xl:2px;--radius-3xl:2px}
-:root :is(button,input,select,textarea,[data-slot],[class*="rounded"],.auth-panel,.glass-surface,.sidebar-item,.lectio-control,.lectio-checkbox,.auth-brand-mark,.book-placeholder,.cover){border-radius:var(--card-radius)}
+/* Soft, consistent radius hierarchy: flexible cards, compact controls, recognizable books. */
+:root{--card-radius:14px;--control-radius:9px;--radius-xs:4px;--radius-sm:6px;--radius-md:9px;--radius-lg:12px;--radius-xl:14px;--radius-2xl:18px;--radius-3xl:22px}
+:root :is([data-slot],[class*="rounded"],.glass-surface,.settings-section,.sidebar-level){border-radius:var(--card-radius)}
+:root :is(button,input,select,textarea,.sidebar-item,.lectio-control,.auth-brand-mark){border-radius:var(--control-radius)}
+:root :is([data-slot="card"],.settings-section,.sidebar-level){border-radius:var(--card-radius)}
+:root .auth-panel{border-radius:20px}
+:root :is(.cover,.book-placeholder){border-radius:5px}
+:root .lectio-checkbox{border-radius:5px}
+:root :is([data-slot="progress"],[data-slot="progress-indicator"]){border-radius:999px}
 /* The provided transparent square artwork has a generous clear margin.
    Clip that margin while preserving the original logo colors and proportions. */
 .auth-logo-mark{position:relative;display:grid;place-items:center;flex:none;width:76px;height:80px;overflow:hidden}

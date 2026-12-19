@@ -6,7 +6,7 @@
 - Celebrate restarting and process, not perfection. Intentional rest is not a failure. Points do not measure a person's worth.
 - Separate what can be controlled from external events. Invite reflection, gratitude (one to three), and one weekly adjustment.
 - Knowledge includes books and other learning, with active recall, critical reasoning and application.
-- Use English by default with complete Spanish equivalents; preserve the editorial light/dark theme, sharp corners, accessible controls and mobile-first responsive layouts.
+- Use English by default with complete Spanish equivalents; preserve the editorial light/dark theme, soft, consistent corners and restrained translucent surfaces, accessible controls and mobile-first responsive layouts.
 - Keep personal journal content private. Use existing authenticated account state and RLS; never expose private notes to other users.
 - Use small, reversible changes and run the project's tests before updating the existing PR.
 - The app is a personal organization aid, not a clinical ADHD treatment or assessment.
