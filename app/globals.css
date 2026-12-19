@@ -54,17 +54,17 @@ button{letter-spacing:-.01em}
 .auth-frame input{min-height:48px;font-size:16px}
 .auth-frame form button[type="submit"]{min-height:48px}
 .auth-brand-mark{display:grid;width:50px;height:50px;place-items:center;background:var(--primary);color:var(--primary-fg);border-radius:5px 12px 12px 5px;box-shadow:inset 4px 0 #718493}
-@media(max-width:767px){.auth-frame{align-items:start;padding:18vh 16px 32px}.auth-frame::before{background-position:72% center,center,center,center}.auth-frame::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--background) 70%,transparent) 22%,var(--background) 72%)}.auth-panel{margin:0 auto;padding:24px;max-width:450px}.auth-brand-mark{width:42px;height:42px}}
-@media(max-width:359px){.auth-frame{padding:10vh 12px 24px}.auth-panel{padding:18px}}
+@media(max-width:767px){.auth-frame{align-items:start;padding:16px 16px 24px}.auth-frame::before{background-position:72% center,center,center,center}.auth-frame::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--background) 70%,transparent) 22%,var(--background) 72%)}.auth-panel{margin:0 auto;padding:24px;max-width:450px}.auth-brand-mark{width:42px;height:42px}}
+@media(max-width:359px){.auth-frame{padding-inline:12px}.auth-panel{padding:18px}}
 
 /* Frosted editorial surfaces. The muted backdrop gives glass a visible depth
    without decorative noise or sacrificing contrast in either theme. */
 :root{
  --glass:var(--card);--glass-edge:var(--border);--glass-shadow:none;
  --glass-glow:transparent;--glass-glow-alt:transparent;
- --glass-card-opacity:78%;--glass-sidebar-opacity:72%;--glass-auth-opacity:80%;
+ --glass-card-opacity:78%;--glass-sidebar-opacity:72%;--glass-auth-opacity:72%;
 }
-:root[data-theme=dark]{--glass-card-opacity:82%;--glass-sidebar-opacity:80%;--glass-auth-opacity:84%}
+:root[data-theme=dark]{--glass-card-opacity:82%;--glass-sidebar-opacity:80%;--glass-auth-opacity:76%}
 body{
  background-color:var(--background);
  background-image:radial-gradient(ellipse at 10% 8%,#9eb8c43b,transparent 50%),radial-gradient(ellipse at 93% 35%,#b6c9d550,transparent 56%);
@@ -95,7 +95,7 @@ body{
  }
  .auth-panel{
   background:color-mix(in srgb,var(--card) var(--glass-auth-opacity),transparent);
-  -webkit-backdrop-filter:blur(20px) saturate(115%);backdrop-filter:blur(20px) saturate(115%);
+  -webkit-backdrop-filter:blur(14px) saturate(115%);backdrop-filter:blur(14px) saturate(115%);
   border:1px solid var(--glass-edge);box-shadow:0 18px 50px #17242f20,inset 0 1px 0 #ffffff22
  }
 }
@@ -209,8 +209,7 @@ body{
 .auth-preferences button svg{filter:drop-shadow(0 1px 2px #0b141d) drop-shadow(0 0 3px #0b141d)}
 .auth-preferences button:hover{opacity:.82}
 .auth-preferences button:focus-visible{outline:1px solid currentColor;outline-offset:1px}
-@media(max-width:767px){.auth-preferences{top:max(10px,calc(env(safe-area-inset-top) + 6px));right:max(12px,calc(env(safe-area-inset-right) + 6px))}.auth-frame{padding-top:max(76px,18vh)}}
-@media(max-width:359px){.auth-frame{padding-top:max(76px,10vh)}}
+
 @media(max-height:640px) and (min-width:768px){.auth-frame{padding-block:76px 24px}}
 @media(prefers-reduced-motion:reduce){.auth-preferences button{transition:none}}
 
@@ -381,3 +380,25 @@ body{
 @media(prefers-reduced-motion:reduce){
  .lectio-modal[open],.lectio-modal[open]::backdrop,.melior-focus-content{animation:none}
 }
+
+/* Auth: the brand follows the root theme even before React hydrates. */
+.melior-auth-logo .logo-dark{display:none}
+:root[data-theme=dark] .melior-auth-logo .logo-light{display:none}
+:root[data-theme=dark] .melior-auth-logo .logo-dark{display:block}
+@media(max-width:767px){
+ .auth-frame{min-height:100vh;min-height:100dvh;grid-template-rows:auto 1fr;align-items:start;gap:12px;padding-block:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-bottom));padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .auth-frame::after{background:linear-gradient(180deg,color-mix(in srgb,var(--background) 15%,transparent),color-mix(in srgb,var(--background) 26%,transparent) 40%,color-mix(in srgb,var(--background) 52%,transparent))}
+ .auth-preferences{position:relative;inset:auto;justify-self:end;align-self:start;z-index:2;gap:4px}
+ .auth-panel{align-self:center;max-width:420px;padding:clamp(18px,5vw,26px);margin:0 auto}
+ .auth-identity{margin-bottom:16px}
+ .melior-auth-logo{width:min(100%,220px);height:72px}
+ .auth-identity p{margin-top:4px}
+ .auth-panel .auth-heading{font-size:1.9rem}
+ .auth-caption{font-size:1rem;line-height:1.4}
+ .auth-form{margin-top:20px;gap:12px}
+ .auth-form label{gap:6px}
+ .auth-divider{margin-block:12px}
+ .auth-google,.auth-switch-account{min-height:44px;white-space:normal;text-align:center}
+ .auth-switch-account{margin-top:8px}
+}
+@media(max-width:359px){.auth-panel{padding:16px}.melior-auth-logo{width:min(100%,190px);height:62px}.auth-panel .auth-heading{font-size:1.75rem}}
