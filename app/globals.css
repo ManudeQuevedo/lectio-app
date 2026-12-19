@@ -265,5 +265,9 @@ body{background-color:var(--background);background-image:none}
 [data-collapsed=true] .melior-sidebar-full{opacity:0}
 [data-collapsed=true] .melior-sidebar-icon{opacity:1}
 .melior-mobile-icon{width:32px;height:32px;max-width:none}
-:root[data-theme=dark] .melior-brand-image{filter:brightness(0) invert(.94)}
+/* Real dark assets have a wider canvas; keep their visible strokes inside the header. */
+:root[data-theme=dark] .melior-sidebar-full{width:min(204px,100%)}
+:root[data-theme=dark] .melior-auth-logo .melior-brand-image{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+/* During preference hydration, never flash the wrong-color asset. */
+:root[data-theme=dark] .melior-brand-image[data-brand-theme="light"],:root[data-theme=light] .melior-brand-image[data-brand-theme="dark"]{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.melior-sidebar-full,.melior-sidebar-icon{transition:none}}

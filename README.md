@@ -10,7 +10,12 @@
 
 # Melior
 
-<p align="center"><img src="public/melior-brand.jpeg" alt="Melior — The Art of Becoming" width="420" /></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/melior-brand-dark.jpeg" />
+    <img src="public/melior-brand.jpeg" alt="Melior — The Art of Becoming" width="420" />
+  </picture>
+</p>
 
 **Vive con intención. Aprende con profundidad. Vuelve a empezar.**
 
