@@ -10,6 +10,6 @@ export default function Page(){
   try{const parsed=new URL(url);validUrl=parsed.protocol==="https:"&&!parsed.username&&!parsed.password&&parsed.pathname==="/"&&parsed.hostname.endsWith(".supabase.co")}catch{}
   const valid=validUrl&&key.startsWith("sb_publishable_");
   const vapid=process.env.LECTIO_VAPID_PUBLIC_KEY||"",captcha=process.env.LECTIO_TURNSTILE_SITE_KEY||"";
-  const features={vapidPublicKey:/^[A-Za-z0-9_-]{87}$/.test(vapid)?vapid:"",turnstileSiteKey:/^0x[A-Za-z0-9_-]{10,100}$/.test(captcha)?captcha:""};
+  const features={vapidPublicKey:/^[A-Za-z0-9_-]{87}$/.test(vapid)?vapid:"",turnstileSiteKey:/^0x[A-Za-z0-9_-]{10,100}$/.test(captcha)?captcha:"",usernameLogin:Boolean(process.env.LECTIO_SUPABASE_SECRET_KEY?.startsWith("sb_secret_")&&/^0x[A-Za-z0-9_-]{10,100}$/.test(captcha))};
   return <LectioGate features={features} config={valid?{url,key}:null} configurationError={configured&&!valid}/>;
 }

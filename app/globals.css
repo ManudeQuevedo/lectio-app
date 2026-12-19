@@ -179,3 +179,33 @@ body{background-color:var(--background);background-image:radial-gradient(ellipse
 @media(max-height:570px) and (min-width:1024px){.sidebar-level{display:none}.sidebar-nav .sidebar-item{min-height:33px;padding-block:5px}}
 @media(max-height:450px) and (min-width:1024px){.lectio-shell{display:block}.lectio-sidebar{display:none}.lectio-mobile-nav{display:grid}.library-mobile-links{display:flex}}
 @media(max-width:359px){.auth-logo-mark{width:60px;height:64px}.auth-logo{width:164px;height:164px}}
+
+/* Auth identity is intentionally stacked and centered. */
+.auth-identity{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px}
+.auth-identity .auth-logo-mark{width:92px;height:96px;margin-bottom:10px}
+.auth-identity .auth-logo{width:240px;height:240px;max-width:none}
+.auth-identity .auth-brand{font-size:clamp(2.9rem,5vw,3.8rem)}
+.auth-panel .auth-heading{font-size:clamp(1.7rem,2.4vw,2.4rem)}
+.auth-panel{margin-block:24px}
+@media(max-width:767px){.auth-panel{margin-block:0}.auth-identity .auth-logo-mark{width:76px;height:80px}.auth-identity .auth-logo{width:200px;height:200px}.auth-identity{margin-bottom:20px}}
+/* Sync no longer occupies a top-level bar. The rail occupies the viewport. */
+.lectio-shell[data-cloud=true] .lectio-sidebar{height:100dvh}
+.sidebar-bottom{min-width:0}
+.sidebar-account .sidebar-item{width:100%;min-height:42px}
+[data-collapsed=true] .sidebar-account .sidebar-item{justify-content:center;gap:0;padding-inline:0}
+@media(max-height:760px) and (min-width:1024px){.sidebar-bottom{gap:8px}.sidebar-account{padding-top:5px}.sidebar-account .sidebar-item{min-height:36px;padding-block:6px}}
+@media(max-height:570px) and (min-width:1024px){.sidebar-account .sidebar-item{min-height:33px;padding-block:5px}}
+.lectio-modal[data-wide=true]{max-width:680px}
+.settings-section{display:grid;gap:8px;padding:16px;border:1px solid var(--border);background:var(--glass)}
+.settings-heading{display:flex;align-items:center;gap:8px;font-size:1.12rem;font-weight:600;margin-bottom:4px}
+@media(max-width:767px){.lectio-modal[data-wide=true]{max-width:none}.settings-section{padding:13px}}
+
+.sidebar-logo,.mobile-brand-mark{position:relative;display:grid;place-items:center;flex:none;overflow:hidden;background:transparent;color:var(--foreground)}
+.sidebar-logo{width:40px;height:44px}
+.sidebar-logo-image{position:absolute;inset:auto;max-width:none;object-fit:contain;width:100px;height:100px}
+.mobile-brand-mark{width:26px;height:30px}
+.mobile-brand-mark .sidebar-logo-image{width:64px;height:64px}
+@media(min-width:1024px){.mobile-brand-mark{display:none}}
+.sidebar-logo:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+@media(max-height:450px) and (min-width:1024px){.settings-mobile-signout{display:block}}

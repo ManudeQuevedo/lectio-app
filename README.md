@@ -201,3 +201,19 @@ The desktop sidebar provides All books, Want to read, Reading, Read, and Categor
 Category folders have stable IDs; renaming a folder changes its display name, not the books, history, or self-help reflection requirements. New empty folders and renamed labels are stored in the existing account snapshot, including export and cloud sync. Older snapshots without folders continue to work. No database migration is required for these fields.
 
 The auth screen uses the provided transparent Lectio artwork. Session restoration uses a neutral loading view rather than showing the login card for a signed-in user. Email and password login use the native form submit action (Enter or button); configured CAPTCHA must still be completed.
+
+
+## Account settings and security
+
+Settings opens from the bottom of the sidebar or Ctrl/Cmd + comma. In the modal, Account contains profile, username, email, password and TOTP authenticator controls; Reading contains the reading space name, goals and reminders; Data contains backups and install instructions. Sign out is in the sidebar (in the Settings modal on mobile). Background synchronization still runs automatically; failures/conflicts remain visible with retry and download recovery actions.
+
+### Enable username and MFA
+
+1. In project `ohkpasromsqeuhvzzqze`, apply the reading-state and reminder table migrations first if not already applied. The reminder **cron/worker setup is not required** for this schema step.
+2. Apply [`supabase/migrations/20261219001022_account_security.sql`](supabase/migrations/20261219001022_account_security.sql) in SQL Editor. It adds a private per-account username and restrictive MFA policies to all private Lectio tables. Existing reading data is not deleted.
+3. In Supabase Auth, enable authenticator (TOTP) enrollment and verification, secure email change and secure password change. Keep email confirmation and CAPTCHA enabled; optionally require the current password for password changes, subject to provider support.
+4. For username sign-in, add a **server-only** Supabase secret key (starts with `sb_secret_`) in Vercel as `LECTIO_SUPABASE_SECRET_KEY` and set `LECTIO_TURNSTILE_SITE_KEY` as documented earlier. Turnstile CAPTCHA must be enabled in Supabase. Do not use the NEXT_PUBLIC prefix or place the secret in Git. Redeploy.
+5. Sign in with email, open Settings / Account, choose your unique username (3–30 letters, digits, underscores, hyphens or dots). Then use either the username or email on sign-in. The server never returns the username-to-email mapping; the username route has durable attempt limits and generic errors, and Supabase validates the password and CAPTCHA. Email login remains available if the server secret is missing.
+6. Enable TOTP in Settings / Account by scanning the QR and verifying a six-digit code. On subsequent sessions the app requires the second factor before opening the library, and RLS rejects single-factor data requests if a verified factor exists. Test enrollment, sign-out, sign-in, wrong code, data isolation, password change and email confirmation in a test account before enabling on your primary account. If you lose the authenticator, contact your project's administrator; this implementation does not generate recovery codes.
+
+The reading-space name (maximum 40 characters) is stored in the existing synced reading snapshot. The dashboard greets users by the profile's first name and current local time. Favicon variants are derived from the provided logo and selected by browser color scheme.
