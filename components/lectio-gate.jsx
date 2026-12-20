@@ -3,6 +3,7 @@ import AmbientToggle from "@/components/ambient-audio";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Script from "next/script";
 import dynamic from "next/dynamic";
+import {registrationIdentity} from "@/lib/welcome";
 import {requiresMfa,normalizeUsername,validUsername} from "@/lib/account";
 import {usePreferences} from "@/components/preferences";
 import {ArrowLeft,ArrowRight,Moon,Sun,Mail} from "lucide-react";
@@ -54,6 +55,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
  const {t,language,theme}=usePreferences();
  const en=language==="en", say=(a,b)=>en?a:b;
  const [step,setStep]=useState("identifier"),[identifier,setIdentifier]=useState(""),[signup,setSignup]=useState(initialSignup),[confirmed,setConfirmed]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
+ const [signupIdentity,setSignupIdentity]=useState({fullName:"",username:""});
  const lock=useRef(false),last=useRef(0),captcha=useRef(null),widget=useRef(null),mounted=useRef(false),field=useRef(null),focusNext=useRef(false),viewport=useRef(null),stepContent=useRef(null),stepMotion=useRef(null);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;stepMotion.current?.cancel();stepMotion.current=null}},[]);
  useLayoutEffect(()=>{stepMotion.current?.enter(stepContent.current)},[step,signup]);
@@ -75,6 +77,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    if(!signup&&!value.includes("@")&&(!features?.usernameLogin||!validUsername(value))){
     setMessage(say("Enter your email address or a configured username.","Introduce tu correo electrónico o un nombre de usuario configurado."));return;
    }
+   if(signup){try{setSignupIdentity(registrationIdentity(e.currentTarget.elements.namedItem("fullName").value,e.currentTarget.elements.namedItem("username").value))}catch{setMessage(say("Review your name and username.","Revisa tu nombre y usuario."));return}}
    changeView(()=>{setIdentifier(value);setMessage("");focusNext.current=true;setStep("password")});return;
   }
   if(Date.now()-last.current<(step==="magic"?60000:signup?15000:2000)){setMessage(say("Please wait before trying again.","Espera antes de volver a intentarlo."));return}
@@ -94,7 +97,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
     return;
    }
    markEntryIntent();
-   const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin,language});
+   const {data,error}=await authenticatePassword({client,signup,email,password,siteKey,token,origin:window.location.origin,language,identity:signup?signupIdentity:undefined});
    if(error)throw error;
    if(data.session){onAuthenticated(data.session);return;}clearEntryIntent();if(signup&&!data.session)setConfirmed(true);
   }catch(err){clearEntryIntent();setMessage(step==="magic"?say("Unable to request a sign-in link. Try again later.","No se pudo solicitar el enlace. Intenta más tarde."):err.status===429?say("Too many requests. Please try again later.","Demasiados intentos. Intenta más tarde."):signup?say("Unable to complete registration. Check the details or try again later.","No se pudo completar el registro. Revisa tus datos o intenta más tarde."):say("Unable to sign in. Check your credentials or try again later.","No se pudo iniciar sesión. Revisa tus credenciales o intenta más tarde."))}
@@ -107,7 +110,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
  }
  function magic(){const email=step==="identifier"?(field.current?.value||identifier):identifier;changeView(()=>{setIdentifier(email.includes("@")?email:"");setMessage("");setToken("");focusNext.current=true;setStep("magic")})}
  function back(){changeView(()=>{focusNext.current=true;setMessage("");setToken("");setStep("identifier")},"back")}
- function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("")},signup?"back":"forward")}
+ function toggleSignup(){changeView(()=>{setSignup(v=>!v);setStep("identifier");setMessage("");setToken("");setIdentifier("");setSignupIdentity({fullName:"",username:""})},signup?"back":"forward")}
  if(confirmed)return <Frame><h2 className="auth-heading text-center">{say("Check your inbox","Revisa tu correo")}</h2><p className="auth-caption mt-3">{confirmed==="magic"?say("If an account exists, a one-time sign-in link will arrive shortly. Check your inbox and spam folder.","Si existe una cuenta, recibirás un enlace de acceso de un solo uso. Revisa tu bandeja y correo no deseado."):say("If eligible, you will receive a confirmation link. When you are ready, open it and we will find a starting point together.","Si corresponde, recibirás un enlace de confirmación. Cuando estés listo, ábrelo y encontraremos un punto de partida juntos.")}</p><a className="launch-primary mt-5" href="/?auth=signin">{say("Back to sign in","Volver a iniciar sesión")}</a></Frame>;
  return <Frame>
   <div className="auth-step-viewport" ref={viewport}>
@@ -115,6 +118,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
    <h2 className="auth-heading text-center">{step==="magic"?say("Enter without a password","Entra sin contraseña"):step==="password"?signup?say("Create your password","Crea tu contraseña"):say("Enter your password","Introduce tu contraseña"):signup?t("Crea tu cuenta"):t("Bienvenido de vuelta")}</h2>
    {step==="magic"?<p className="auth-caption mt-2 text-center text-muted-foreground">{say("We’ll send a private, single-use link to your email.","Te enviaremos un enlace privado de un solo uso.")}</p>:step==="identifier"?<p className="auth-caption mt-2 text-center text-muted-foreground">{signup?say("A little better, every day.","Un poco mejor, cada día."):say("Your space to grow.","Tu espacio para crecer.")}</p>:<button type="button" className="auth-identifier-summary" disabled={busy} onClick={back}><ArrowLeft size={15} aria-hidden="true"/><span>{identifier}</span><span className="auth-edit-label">{say("Edit","Editar")}</span></button>}
    <form onSubmit={submit} aria-busy={busy} className="auth-form grid gap-4">
+    {signup&&step==="identifier"&&<><label className="grid gap-2 text-sm">{say("Your name","Tu nombre")}<Input name="fullName" autoComplete="name" required maxLength={100} defaultValue={signupIdentity.fullName}/></label><label className="grid gap-2 text-sm">{say("Username","Nombre de usuario")}<Input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={30} pattern="[a-zA-Z0-9][a-zA-Z0-9_.\\x2d]{2,29}" defaultValue={signupIdentity.username}/><span className="text-xs text-muted-foreground">{say("You will confirm your unique username after verifying your email.","Confirmarás tu usuario único después de verificar tu correo.")}</span></label></>}
     {step!=="password"?<label className="grid gap-2 text-sm">{step==="magic"||signup||!features?.usernameLogin?t("Correo electrónico"):say("Email or username","Correo o usuario")}
      <Input ref={field} name="email" type={step==="magic"||signup||!features?.usernameLogin?"email":"text"} defaultValue={identifier} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required/>
     </label>:<>
