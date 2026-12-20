@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { getSupabase } from "@/lib/supabase";
+import BetaAdminPanel from "@/components/beta-admin-panel";
 
 export default function AdminConsole({ config }) {
   const [token, setToken] = useState("");
@@ -110,15 +111,15 @@ export default function AdminConsole({ config }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Shield className="text-primary" size={24} />
-          <h1 className="editorial-title text-3xl">Lectio Admin</h1>
+          <h1 className="editorial-title text-3xl">Melior Admin</h1>
         </div>
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={16} /> Volver a Lectio
+          <ArrowLeft size={16} /> Volver a Melior
         </Link>
       </div>
 
       <p className="rounded-[2px] border border-border bg-secondary p-4 text-sm text-secondary-foreground">
-        Privacidad estricta: esta consola no tiene acceso a libros, reflexiones, calendarios ni bóvedas de cifrado. Solo permite buscar cuentas por correo exacto para restablecer contraseña, eliminar cuentas y dar seguimiento a comentarios.
+        Privacidad estricta: esta consola no tiene acceso a libros, reflexiones, calendarios ni bóvedas de cifrado. Solo permite buscar cuentas por correo exacto para restablecer contraseña, eliminar cuentas dar seguimiento a comentarios y gestionar solicitudes de beta.
       </p>
 
       {error && <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
@@ -126,6 +127,7 @@ export default function AdminConsole({ config }) {
 
       {data && (
         <>
+          {data.adminEmail?.trim().toLowerCase()==="support@melior.live" && <BetaAdminPanel config={config} />}
           <Card className="p-5 grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-serif text-xl font-semibold">Gestión de cuentas</h2>
