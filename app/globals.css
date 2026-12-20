@@ -969,6 +969,10 @@ body{
 .onboarding-page>main{width:100%;min-width:0;flex:1;display:flex;align-items:center;justify-content:center;padding-block:clamp(24px,5vw,64px)}
 .onboarding-page:has(.landing-fixed-nav){--landing-nav-height:82px;padding-top:var(--landing-nav-height)}
 .onboarding-page:has(.landing-fixed-nav) .onboarding-card{margin:0 auto}
+.captcha-slot{display:flex;align-items:center;justify-content:center;min-height:68px;width:100%;max-width:100%;overflow:hidden;border-radius:12px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);padding:4px}
+.captcha-slot:empty::before{content:"";width:100%;height:58px;border-radius:8px;background:color-mix(in srgb,var(--muted) 65%,transparent);animation:captcha-pulse 1.6s ease-in-out infinite}
+@keyframes captcha-pulse{0%,100%{opacity:.45}50%{opacity:.8}}
+@media(prefers-reduced-motion:reduce){.captcha-slot:empty::before{animation:none}}
 .landing-language{min-width:0;width:100%}
 .growth-data{margin-top:18px;font-size:.77rem;color:var(--foreground)}
 .growth-data summary{cursor:pointer;min-height:24px;line-height:1.5;font-weight:600}
