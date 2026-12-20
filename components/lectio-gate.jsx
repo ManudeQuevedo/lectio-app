@@ -14,6 +14,7 @@ import WorkspaceLoading from "@/components/workspace-loading";
 import {afterNextPaint,readLoginFields,authenticatePassword,authenticateMagicLink} from "@/lib/login-submit";
 import {animateAuthStep} from "@/lib/auth-step-motion";
 import {markEntryIntent,clearEntryIntent,consumeEntryIntent} from "@/lib/entry-motion";
+import {stripAuthQuery} from "@/lib/workspace-routes";
 function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>}
 function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Conectando con Melior…")}</p>}
 // Keep authenticated code out of the anonymous login's initial module graph.
@@ -165,7 +166,7 @@ export default function LectioGate({config,features,configurationError=false,ent
  const {t}=usePreferences();const cloudConfigured=Boolean(config);
  const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState(""),[entryUser,setEntryUser]=useState(null);
  const magicArrival=useRef(false);
- function acceptSession(s){const explicit=s&&consumeEntryIntent();if(s&&(explicit||magicArrival.current)){magicArrival.current=false;setEntryUser(s.user.id)}else if(!s){magicArrival.current=false;setEntryUser(null)};setSession(s)}
+ function acceptSession(s){const explicit=s&&consumeEntryIntent();if(s&&(explicit||magicArrival.current)){magicArrival.current=false;setEntryUser(s.user.id)}else if(!s){magicArrival.current=false;setEntryUser(null)};if(s&&typeof window!=="undefined"){const next=stripAuthQuery(window.location.href);if(next!==window.location.pathname+window.location.search+window.location.hash)window.history.replaceState({},"",next)}setSession(s)}
 
  useEffect(()=>{
   if(!cloudConfigured)return;let subscription,live=true,eventSeen=false;

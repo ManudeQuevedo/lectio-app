@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {seed,validState,libraryFolders,folderName,saveFolder,classifySubjects,filterLibrary,isSelfHelp,recordReflection} from "../lib/reading.js";
+import {validState,libraryFolders,folderName,saveFolder,classifySubjects,filterLibrary,isSelfHelp,recordReflection} from "../lib/reading.js";
+import {sampleLibrary as seed} from "./library-fixture.js";
 test("legacy snapshots remain valid and derive folder IDs",()=>{
  const state=seed();assert.equal(validState(state),true);
  assert.ok(libraryFolders(state).some(f=>f.id==="Desarrollo personal"));

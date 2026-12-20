@@ -1,6 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {seed,recordReading,recordReflection,xp,streak,bestStreak,pagesToday,validState,isBookWork,coverSource,searchBooks} from "../lib/reading.js";
+import {recordReading,recordReflection,xp,streak,bestStreak,pagesToday,validState,isBookWork,coverSource,searchBooks,clearLegacyStarterRatings} from "../lib/reading.js";
+import {sampleLibrary} from "./library-fixture.js";
+const seed=sampleLibrary;
 const values={chapter:"Capítulo 1",liked:"Me gustó la idea de mejorar poco a poco.",why:"Permite generar cambios sostenibles.",critique:"No todas las situaciones son iguales.",apply:"Voy a revisar mi rutina diaria.",action:"Mañana escribiré una lista a las 7."};
 test("registro de lectura calcula XP y protege reflexión pendiente",()=>{const s=recordReading(seed(),"atomic",15,20,true,"2026-12-18");assert.equal(xp(s),60);assert.equal(pagesToday(s,new Date(2026,11,18)),15);assert.throws(()=>recordReading(s,"atomic",16,3,false));assert.equal(validState(s),true);});
 test("reflexión exige aplicación y evita duplicados",()=>{const s=recordReading(seed(),"atomic",15,20,true,"2026-12-18");assert.throws(()=>recordReflection(s,"atomic",{...values,action:""}));const next=recordReflection(s,"atomic",values,null,"2026-12-18");assert.equal(xp(next),85);assert.equal(next.books[0].pendingReflection,false);assert.throws(()=>recordReflection(next,"atomic",values));});
@@ -34,5 +36,10 @@ test("catalogue prioritizes relevant works, skips summaries and deduplicates wor
   const results=await searchBooks("Deep Work");
   assert.deepEqual(results.map(b=>b.title),["Deep Work"]);
   assert.equal(results[0].cover,"https://covers.openlibrary.org/b/id/123-L.jpg?default=false");
+});
+test("legacy starter ratings of five without progress are cleared",()=>{
+ const state={...sampleLibrary(),books:sampleLibrary().books.map(b=>b.id==="atomic"?{...b,rating:5}:b)};
+ assert.equal(clearLegacyStarterRatings(state).books[0].rating,0);
+ assert.equal(clearLegacyStarterRatings({...state,books:state.books.map(b=>b.id==="atomic"?{...b,page:12,rating:5}:b)}).books[0].rating,5);
 });
 

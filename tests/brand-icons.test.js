@@ -4,13 +4,13 @@ import {readFileSync} from "node:fs";
 import manifest from "../app/manifest.js";
 
 const assets = {
-  "favicon.png": [64, 2],
+  "favicon.png": [64, 6],
   "favicon-light.png": [64, 6],
   "favicon-dark.png": [64, 6],
-  "apple-touch-icon.png": [180, 2],
-  "icon-192.png": [192, 2],
-  "icon-512.png": [512, 2],
-  "icon-maskable-512.png": [512, 2],
+  "apple-touch-icon.png": [180, 6],
+  "icon-192.png": [192, 6],
+  "icon-512.png": [512, 6],
+  "icon-maskable-512.png": [512, 6],
 };
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
 
@@ -31,9 +31,9 @@ test("PWA offers native-sized icons and a dedicated Android maskable icon", () =
   assert.equal(m.start_url, "/");
   assert.equal(m.display, "standalone");
   assert.deepEqual(m.icons, [
-    {src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
-    {src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
-    {src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"},
+    {src:"/icon-192.png?v=9",sizes:"192x192",type:"image/png",purpose:"any"},
+    {src:"/icon-512.png?v=9",sizes:"512x512",type:"image/png",purpose:"any"},
+    {src:"/icon-maskable-512.png?v=9",sizes:"512x512",type:"image/png",purpose:"maskable"},
   ]);
 });
 
@@ -42,13 +42,15 @@ test("browser metadata includes fallback, system theme icons and iOS touch icon"
   assert.ok(layout.includes('url:"/favicon.png"'));
   assert.ok(layout.includes('url:"/favicon-light.png",type:"image/png",sizes:"64x64",media:"(prefers-color-scheme: light)"'));
   assert.ok(layout.includes('url:"/favicon-dark.png",type:"image/png",sizes:"64x64",media:"(prefers-color-scheme: dark)"'));
-  assert.ok(layout.includes('apple:[{url:"/apple-touch-icon.png",type:"image/png",sizes:"180x180"}]'));
+  assert.ok(layout.includes('apple:[{url:"/apple-touch-icon.png?v=9",type:"image/png",sizes:"180x180"}]'));
 });
 
 test("service worker caches new assets and uses Melior notification icons", () => {
   const worker = read("public/sw.js").toString();
   const install = worker.split('self.addEventListener("activate"')[0];
-  for (const name of Object.keys(assets)) assert.ok(install.includes('"/'+name+'"'), name);
+  for (const name of Object.keys(assets)) {
+    assert.ok(install.includes("/" + name), name);
+  }
   assert.ok(worker.includes('u.pathname==="/apple-touch-icon.png"'));
-  assert.ok(worker.includes('icon:"/icon-192.png",badge:"/favicon-dark.png"'));
+  assert.ok(worker.includes('icon:"/icon-192.png?v=9",badge:"/favicon-dark.png"'));
 });

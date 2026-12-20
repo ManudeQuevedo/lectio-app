@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {seed,xp,validState,recordReading,recordReflection,rankBookWorks} from "../lib/reading.js";
+import {xp,validState,recordReading,recordReflection,rankBookWorks} from "../lib/reading.js";
+import {sampleLibrary as seed} from "./library-fixture.js";
 import {actionsOf,createAction,completeAction,connectIdeas,removeGrowthForEntries,reviewSchedule,dueReviews,saveReview,activityCalendar,knowledgeEntries,goalDays,quickPage,sessionMinutes} from "../lib/growth.js";
 const values={chapter:"Chapter 1",liked:"The tiny habits idea provides leverage.",why:"Because consistent progress is sustainable.",critique:"Small changes are not always enough.",apply:"I will practice reading daily.",action:"Read after breakfast every morning."};
 function withEntries(){let s=recordReflection(seed(),"atomic",values,null,"2026-12-18");return recordReflection(s,"discipline",{...values,chapter:"Chapter 2"},null,"2026-12-19")}

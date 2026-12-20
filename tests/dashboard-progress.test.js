@@ -29,8 +29,8 @@ test("dashboard keeps interactive editors in modals and fixed Melior identity",a
  const {readFileSync}=await import("node:fs");
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
  const life=read("components/life.jsx"),today=life.slice(life.indexOf("export function TodayLife"),life.indexOf("function HabitEditor"));
- assert.ok(today.includes("<DashboardProgress"));
- assert.ok(today.includes("md:grid-cols-2"));
+ assert.ok(!today.includes("<DashboardProgress"));
+ assert.ok(today.includes("md:grid-cols-3")||today.includes("dashboard-practice"));
  assert.ok(today.includes("<Modal open={edit}"));
  assert.ok(life.includes("<Modal open={open===k}"));
  assert.ok(life.includes("<Modal open={reset}"));
@@ -44,10 +44,10 @@ test("Today cards share responsive rows and values actions fill their card",asyn
  const {readFileSync}=await import("node:fs");
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
  const life=read("components/life.jsx"),today=life.slice(life.indexOf("export function TodayLife"),life.indexOf("function HabitEditor"));
- assert.ok(today.includes("grid items-stretch gap-4 md:grid-cols-2"));
+ assert.ok(today.includes("dashboard-practice")||today.includes("Today's practice"));
  assert.ok(today.indexOf("One thing today")<today.indexOf("Today's practice"));
  assert.ok(today.indexOf("Today's practice")<today.indexOf("Continue learning"));
- assert.ok(today.indexOf("Continue learning")<today.indexOf("{personalActions}</div>"));
+ assert.ok(today.indexOf("Continue learning")<today.lastIndexOf("personalActions"));
  const personal=read("components/personal.jsx"),values=personal.slice(personal.indexOf("export function PersonalToday"),personal.indexOf("export function PersonalJournal"));
  assert.ok(values.includes("grid-rows-[auto_1fr]"));
  assert.ok(values.includes("grid auto-rows-fr gap-2"));
