@@ -262,7 +262,7 @@ The reading-space name (maximum 40 characters) is stored in the existing synced 
 
 The public root displays Melior's product overview; existing authenticated users go directly to their private workspace. Use `/?auth=signin` for existing accounts or `/beta` to request an invitation. Newly initialized accounts complete a five-step onboarding after authentication, with a deterministic first-week plan based on goals and challenges rather than gender. Rose Bloom is the default appearance when a user chooses woman; any user can switch palettes. Existing account data stays intact.
 
-The product walkthrough is generated in Canvas from `lib/product-film.js` with an original procedural 120 BPM soundtrack. It starts paused; users can enable sound, seek, or export a 3840×2160 video with audio on browsers supporting Canvas capture and MediaRecorder. The export is real-time (30 seconds) and outputs the format supported by the browser. All displayed activity is illustrative.
+The product walkthrough is generated in Canvas from `lib/product-film.js` with an original procedural 120 BPM soundtrack. It starts paused; users can enable sound, seek, or export a 3840×2160 video with audio on browsers supporting Canvas capture and MediaRecorder. The export is real-time (40 seconds) and outputs the format supported by the browser. All displayed activity is illustrative.
 
 ### Enable the Melior confirmation email in Supabase
 
@@ -275,7 +275,7 @@ The onboarding record is included within the existing account state JSON; no new
 
 ### Public beta landing and branded confirmation email
 
-The public landing includes an illustrative growth chart (not real user analytics), feature film, purpose, practice guide and beta CTA. The Terms and Privacy Notice are available at `/terms` and `/privacy`. Before public release, review the legal text, confirm the complete legal service/contact address and applicable consent and retention requirements.
+The public landing includes an illustrative growth chart (not real user analytics), feature film, movement and wellbeing, a personal reset and color-coded life areas showcase, purpose, practice guide and beta CTA. The Terms and Privacy Notice are available at `/terms` and `/privacy`. Before public release, review the legal text, confirm the complete legal service/contact address and applicable consent and retention requirements.
 
 The signup email uses the selected language stored as non-authoritative signup metadata. The template file is [supabase/templates/confirmation.html](supabase/templates/confirmation.html). Updating the file in Git **does not** update Supabase Auth.
 
@@ -283,7 +283,7 @@ The signup email uses the selected language stored as non-authoritative signup m
 2. Open Authentication → Email Templates → Confirm sign up. Paste the full HTML from the file, keeping the confirmation URL variable, and set the subject to `Melior · One day at a time / Un día a la vez`. Save changes. Free projects created on or after June 3, 2026 require a custom sending method (SMTP/Send Email hook) or eligible paid plan to edit templates.
 3. Confirm that users must verify email, and check the production redirect URL allowlist. Register a fresh test account and verify message branding, sender and confirmation flow in both languages.
 
-The film's procedural score now runs in a Web Worker and transfers stereo PCM to the playback/export context. Browsers without worker support use small asynchronous synthesis chunks rather than a blocking 30-second render. Use Vercel Toolbar to remeasure cold sound activation on desktop and mobile.
+The film's procedural score now runs in a Web Worker and transfers stereo PCM to the playback/export context. Browsers without worker support use small asynchronous synthesis chunks rather than a blocking 40-second render. Use Vercel Toolbar to remeasure cold sound activation on desktop and mobile.
 
 
 ### Privacidad entre cuentas (requerido antes de abrir la beta)
