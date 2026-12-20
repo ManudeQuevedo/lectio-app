@@ -46,7 +46,7 @@ export default function BetaAdminPanel({config}){
   <div role="group" aria-label="Estado de las solicitudes" className="flex flex-wrap gap-2">{filters.map(([value,label])=><Button key={value} type="button" size="sm" variant={filter===value?"default":"outline"} aria-pressed={filter===value} disabled={busy} onClick={()=>{setFilter(value);setPage(0);setSelected("");setActionError("");setMessage("")}}>{label}</Button>)}</div>
   {message&&<p role="status" className="text-sm break-all">{message}</p>}
   {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-  {actionError&&<p role="alert" className="text-sm text-destructive">{actionError}</p>
+  {actionError&&<p role="alert" className="text-sm text-destructive">{actionError}</p>}
   {filter==="inviting"&&<p className="text-sm text-muted-foreground">Estas solicitudes pueden tener un envío en curso o incierto. Comprueba el historial de Supabase y Resend; no se reenvían automáticamente.</p>}
   <div aria-busy={loading||busy} className="grid gap-2">
    {loading?<p role="status" className="text-sm text-muted-foreground">Cargando solicitudes…</p>:data&&data.rows.length===0?<p className="text-sm text-muted-foreground">No hay solicitudes en este estado.</p>:data?.rows.map(row=><div key={row.email} className="rounded-xl border border-border p-3 grid gap-2">
