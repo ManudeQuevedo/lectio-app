@@ -12,15 +12,16 @@ test("navigation renders each destination once, including Progress",()=>{
  assert.equal(DESKTOP_NAV.some(x=>x.id==="ajustes"),false);
 });
 test("exactly one route is active for every view",()=>{
- for(const view of ["inicio","biblioteca","por-leer","leyendo","leidos","categorias","diario","conocimiento","progreso","compromisos","editor"]){
+ for(const view of ["inicio","biblioteca","por-leer","leyendo","leidos","categorias","diario","conocimiento","progreso","compromisos","actividad","reset","editor"]){
   assert.equal(DESKTOP_NAV.filter(x=>x.id===activeRoute(view,DESKTOP_NAV)).length,1,view);
   assert.equal(MOBILE_NAV.filter(x=>x.id===activeRoute(view,MOBILE_NAV)).length,1,view);
  }
  assert.equal(activeRoute("leyendo",MOBILE_NAV),"conocimiento");
  assert.equal(activeRoute("conocimiento",MOBILE_NAV),"conocimiento");
 });
+const exampleBooks=[{id:"a",title:"Atomic Habits",author:"James Clear",status:"reading",pages:320,page:0},{id:"b",title:"Meditations",author:"Marcus Aurelius",status:"want",pages:200,page:0}];
 test("sidebar shelves and header totals come from the same helper",()=>{
- const books=[...seed().books,{...seed().books[0],id:"x",status:"done"}];
+ const books=[...exampleBooks,{...exampleBooks[0],id:"x",status:"done"}];
  const all=getLibraryCounts(books);
  assert.deepEqual([all.total,all.want,all.reading,all.done],[3,1,1,1]);
  assert.equal(all.want+all.reading+all.done,all.total);
@@ -30,10 +31,10 @@ test("sidebar shelves and header totals come from the same helper",()=>{
  assert.equal(reading.visible,1);
 });
 test("explicit loading, empty and no-match phases",()=>{
- assert.equal(getLibraryCounts(seed().books,{ready:false}).phase,"loading");
+ assert.equal(getLibraryCounts(exampleBooks,{ready:false}).phase,"loading");
  assert.equal(getLibraryCounts([]).phase,"empty");
- assert.equal(getLibraryCounts(seed().books,{scope:"done",visible:[]}).phase,"empty-scope");
- assert.equal(getLibraryCounts(seed().books,{visible:[]}).phase,"no-match");
+ assert.equal(getLibraryCounts(exampleBooks,{scope:"done",visible:[]}).phase,"empty-scope");
+ assert.equal(getLibraryCounts(exampleBooks,{visible:[]}).phase,"no-match");
  assert.equal(getLibraryCounts(undefined).total,0);
 });
 test("context label lists active refinements",()=>{
