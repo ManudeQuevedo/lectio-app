@@ -6,7 +6,7 @@ test("every scene has bilingual benefit copy and renders at UHD",()=>{
   get(obj,key){return key in obj?obj[key]:()=>{}},set(obj,key,value){obj[key]=value;return true}
  });
  for(const language of ["en","es"])for(let i=0;i<SCENES.length;i++)drawFilm(ctx,i*5+2,language);
- assert.equal(SCENES.length,6);assert.deepEqual(calls[0],[2,2]);assert.equal(FILM_SECONDS,30);assert.equal(FILM_BPM,120);assert.ok(calls.includes("Growth"));assert.ok(calls.includes("Crecimiento"));
+ assert.equal(SCENES.length,8);assert.deepEqual(calls[0],[2,2]);assert.equal(FILM_SECONDS,SCENES.length*5);assert.equal(FILM_BPM,120);assert.ok(calls.includes("Growth"));assert.ok(calls.includes("Crecimiento"));assert.ok(calls.includes("Movement"));assert.ok(calls.includes("Movimiento"));assert.ok(calls.includes("Personal reset"));assert.ok(calls.includes("Reinicio personal"));
 });
 test("procedural score is stereo, bounded and fades to silence",()=>{
  const sampleRate=1000;
