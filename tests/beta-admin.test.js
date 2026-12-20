@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {approveBetaRequest,BETA_LIST_FIELDS,canManageBeta} from "../lib/beta-admin.js";
+import {approveBetaRequest,rejectBetaRequest,BETA_LIST_FIELDS,canManageBeta} from "../lib/beta-admin.js";
 
 function mockAdmin({status="verified",failSend=false,failMark=false}={}){
  let current=status;const sent=[];
@@ -22,7 +22,7 @@ test("only one concurrent approval sends the invitation and language is preserve
  assert.deepEqual(admin.sent[0],{email,opts:{data:{language:"es"},redirectTo:url}});
 });
 test("pending, inviting and invited requests cannot be approved",async()=>{
- for(const status of ["pending","inviting","invited"]){
+ for(const status of ["pending","inviting","invited","rejected"]){
   const admin=mockAdmin({status});assert.equal((await approveBetaRequest(admin,"test@example.com","https://melior.live")).status,409);assert.equal(admin.sent.length,0);
  }
 });
@@ -51,4 +51,18 @@ test("beta management requires the verified support email, not another admin",()
  assert.equal(canManageBeta({email:"other@melior.live",email_confirmed_at:"2026-12-19"}),false);
  assert.equal(canManageBeta({email:"support@melior.live"}),false);
  assert.equal(canManageBeta(null),false);
+});
+
+test("rejection is atomic, does not invite, and blocks later approval",async()=>{
+ const admin=mockAdmin(),email="test@example.com";
+ assert.deepEqual(await rejectBetaRequest(admin,email),{status:200,code:"rejected"});
+ assert.equal(admin.status,"rejected");
+ assert.equal((await rejectBetaRequest(admin,email)).status,409);
+ assert.equal((await approveBetaRequest(admin,email,"https://melior.live")).status,409);
+ assert.equal(admin.sent.length,0);
+});
+test("simultaneous rejection and approval cannot both succeed",async()=>{
+ const admin=mockAdmin(),email="test@example.com";
+ const results=await Promise.all([rejectBetaRequest(admin,email),approveBetaRequest(admin,email,"https://melior.live")]);
+ assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);assert.equal(admin.sent.length,0);
 });

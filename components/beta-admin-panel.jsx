@@ -6,12 +6,12 @@ import {Button} from "@/components/ui/button";
 import {Badge} from "@/components/ui/badge";
 import {getSupabase} from "@/lib/supabase";
 
-const filters=[["verified","Por aprobar"],["pending","Sin verificar"],["inviting","Requiere revisión"],["invited","Invitadas"]];
+const filters=[["verified","Por aprobar"],["pending","Sin verificar"],["inviting","Requiere revisión"],["invited","Invitadas"],["rejected","Rechazadas"]];
 const fmt=value=>value?new Date(value).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"}):"—";
 const errors={forbidden:"Tu sesión de administrador no está autorizada. Inicia sesión de nuevo.",unavailable:"No se pudo consultar la beta. Intenta actualizar.",not_verified:"La solicitud ya no está disponible para aprobar.",review_required:"No se pudo confirmar el envío. Revisa Supabase y Resend antes de intentar nuevamente. La solicitud quedó protegida contra duplicados.",invalid_request:"Solicitud inválida."};
 
 export default function BetaAdminPanel({config}){
- const [filter,setFilter]=useState("verified"),[page,setPage]=useState(0),[version,refresh]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[selected,setSelected]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[actionError,setActionError]=useState(""),[message,setMessage]=useState("");
+ const [filter,setFilter]=useState("verified"),[page,setPage]=useState(0),[version,refresh]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[selected,setSelected]=useState(""),[decision,setDecision]=useState("approve"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[actionError,setActionError]=useState(""),[message,setMessage]=useState("");
  const inFlight=useRef(false);
  async function request(options={}){
   const {data:sessionData}=await getSupabase(config).auth.getSession();
@@ -28,12 +28,12 @@ export default function BetaAdminPanel({config}){
   request({signal:controller.signal}).then(body=>{if(live)setData(body)}).catch(e=>{if(live)setError(errors[e.message]||errors.unavailable)}).finally(()=>{if(live)setLoading(false)});
   return()=>{live=false;controller.abort()};
  },[filter,page,version,config]);
- async function approve(){
+ async function decide(){
   if(!selected||inFlight.current)return;
   inFlight.current=true;setBusy(true);setActionError("");setMessage("");
   try{
-   await request({method:"POST",body:JSON.stringify({action:"approve",email:selected})});
-   setMessage("Invitación enviada a "+selected+".");setSelected("");setPage(0);refresh(v=>v+1);
+   await request({method:"POST",body:JSON.stringify({action:decision,email:selected})});
+   setMessage(decision==="reject"?"Solicitud rechazada: "+selected+".":"Invitación enviada a "+selected+".");setSelected("");setPage(0);refresh(v=>v+1);
   }catch(e){
    setSelected("");setActionError(errors[e.message]||errors.unavailable);
    if(e.message==="review_required"){setFilter("inviting");setPage(0)}
@@ -51,7 +51,7 @@ export default function BetaAdminPanel({config}){
   <div aria-busy={loading||busy} className="grid gap-2">
    {loading?<p role="status" className="text-sm text-muted-foreground">Cargando solicitudes…</p>:data&&data.rows.length===0?<p className="text-sm text-muted-foreground">No hay solicitudes en este estado.</p>:data?.rows.map(row=><div key={row.email} className="rounded-xl border border-border p-3 grid gap-2">
     <div className="flex flex-wrap justify-between items-start gap-2"><div className="min-w-0"><p className="font-medium break-all">{row.email}</p><p className="text-xs text-muted-foreground">Solicitud: {fmt(row.created_at)} · Idioma: {row.language.toUpperCase()}</p>{row.verified_at&&<p className="text-xs text-muted-foreground">Verificada: {fmt(row.verified_at)}</p>}{row.invited_at&&<p className="text-xs text-muted-foreground">Invitada: {fmt(row.invited_at)}</p>}</div><Badge>{filters.find(([value])=>value===row.status)?.[1]}</Badge></div>
-    {row.status==="verified"&&(selected===row.email?<div className="grid gap-2"><p className="text-sm">¿Confirmas el envío de una invitación a esta dirección?</p><div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy} onClick={approve}>{busy?"Enviando…":"Confirmar y enviar"}</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>setSelected("")}>Cancelar</Button></div></div>:<div><Button size="sm" disabled={busy||Boolean(selected)} onClick={()=>setSelected(row.email)}>Aprobar e invitar</Button></div>)}
+    {row.status==="verified"&&(selected===row.email?<div className="grid gap-2"><p className="text-sm">{decision==="reject"?"¿Confirmas el rechazo de esta solicitud? No se enviará una invitación.":"¿Confirmas el envío de una invitación a esta dirección?"}</p><div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy} variant={decision==="reject"?"destructive":"default"} onClick={decide}>{busy?"Procesando…":decision==="reject"?"Confirmar rechazo":"Confirmar y enviar"}</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>setSelected("")}>Cancelar</Button></div></div>:<div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy||Boolean(selected)} onClick={()=>{setDecision("approve");setSelected(row.email)}}>Aprobar e invitar</Button><Button size="sm" variant="outline" disabled={busy||Boolean(selected)} onClick={()=>{setDecision("reject");setSelected(row.email)}}>Rechazar</Button></div>)}
    </div>)}
   </div>
   {data&&<div className="flex flex-wrap justify-between items-center gap-2 text-sm"><span>{data.total} solicitudes · Página {page+1} de {Math.max(1,Math.ceil(data.total/data.pageSize))}</span><div className="flex gap-2"><Button size="sm" variant="outline" aria-label="Página anterior" disabled={busy||loading||page===0} onClick={()=>{setSelected("");setPage(v=>v-1)}}><ChevronLeft size={16} aria-hidden="true"/></Button><Button size="sm" variant="outline" aria-label="Página siguiente" disabled={busy||loading||(page+1)*data.pageSize>=data.total} onClick={()=>{setSelected("");setPage(v=>v+1)}}><ChevronRight size={16} aria-hidden="true"/></Button></div></div>}

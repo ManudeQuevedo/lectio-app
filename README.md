@@ -341,3 +341,7 @@ The chart and UI-inspired cards are illustrative, not personal user data.
 - Public metadata, Open Graph images and structured data are localized. No fabricated reviews or private workspace records are published.
 - Keyboard skip links, semantic landmarks, chart data and product-film transcript are available in both languages. All Supabase email templates include a main landmark; reapply the updated HTML in the hosted Auth email editor after merge.
 - Run `npm test` for regression checks. Before promoting the deployment, run a browser accessibility audit on both languages and themes at desktop and mobile widths, and verify keyboard navigation, the social cards, canonical URLs, robots and sitemap.
+
+### Avisos de nuevas solicitudes verificadas
+Al confirmar su correo, una persona activa un aviso interno a `support@melior.live` mediante la misma `RESEND_API_KEY` del flujo de beta. El enlace apunta a `/admin#beta-admin-title` y no contiene credenciales ni datos personales. La verificación atómica y la clave de idempotencia evitan avisos repetidos; se reintentan errores transitorios una vez. Si Resend falla, la solicitud permanece en Por aprobar y el error se registra en los logs de Vercel sin datos personales. No hay cola automática de reenvío ni avisos retroactivos.
+Antes de desplegar el botón Rechazar, ejecuta `supabase/manual/beta-rejection.sql` en el SQL Editor del proyecto Melior. Conserva las solicitudes rechazadas y evita nuevas solicitudes de la misma dirección. No cambia RLS ni los permisos de la tabla. El rechazo no envía correo al solicitante.
