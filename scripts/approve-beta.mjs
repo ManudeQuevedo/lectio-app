@@ -1,6 +1,6 @@
 // Run on a trusted administrator workstation only. Never put the secret in a browser.
 import {createClient} from "@supabase/supabase-js";
-const [action,emailArg]=process.argv.slice(2),url=process.env.NEXT_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.LECTIO_SUPABASE_SECRET_KEY;
+const [action,emailArg]=process.argv.slice(2),url=process.env.NEXT_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
 if(!url||!key?.startsWith("sb_secret_"))throw Error("Set server credentials");
 const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 if(action==="list"){const {data,error}=await client.from("melior_beta_requests").select("email,language,verified_at").eq("status","verified").order("verified_at");if(error)throw error;console.table(data)}

@@ -60,7 +60,7 @@ export async function POST(req) {
 
     // 1. CSRF (validated when configured on the server)
     const csrf = str(form.get("csrf_token"));
-    if (process.env.LECTIO_CSRF_SECRET || process.env.CSRF_SECRET || process.env.LECTIO_SUPABASE_SECRET_KEY) {
+    if (process.env.LECTIO_CSRF_SECRET || process.env.CSRF_SECRET || process.env.SUPABASE_SECRET_KEY) {
       if (!csrf || !validateCsrfToken(csrf)) return fail("invalid_csrf", 403);
     }
 
