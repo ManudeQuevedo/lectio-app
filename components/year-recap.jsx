@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { usePreferences } from "@/components/preferences";
 import { computeYearRecap, saveYearNote } from "@/lib/life-growth";
+import { monthAbbreviation } from "@/lib/dates";
 
 export default function YearRecap({ state, onChange, year = new Date().getFullYear(), onNotify }) {
   const { language } = usePreferences();
@@ -36,7 +37,7 @@ export default function YearRecap({ state, onChange, year = new Date().getFullYe
 
   function labelNeedsWork(item) {
     if (item.key === "momentum_down") return say(`Pace softened by ${item.value}% in the second half`, `Tu ritmo bajó ${item.value}% en la segunda mitad`);
-    if (item.key === "consistency") return say(`Active ${item.value} days — gentle room to grow consistency`, `${item.value} días activos — oportunidad para ganar constancia sin presión`);
+    if (item.key === "consistency") return item.value===0?say("Your year is just beginning. Record a day when you are ready.","Tu año apenas comienza. Registra un día cuando estés listo."):say(`Active ${item.value} days — gentle room to grow consistency`, `${item.value} días activos — oportunidad para ganar constancia sin presión`);
     if (item.key === "reflection_gap") return say(`You read ${item.value} pages without reflections yet`, `Leíste ${item.value} páginas aún sin reflexiones`);
     if (item.key === "triage_pending") return say(`${item.value} daily items remained undecided`, `${item.value} pendientes diarios quedaron sin decidir`);
     if (item.key === "commitments_care") return say(`${item.value} relationship/personal check-ins asked for extra care`, `${item.value} seguimientos pidieron cuidado extra`);
@@ -86,7 +87,7 @@ export default function YearRecap({ state, onChange, year = new Date().getFullYe
                 style={{ height: `${Math.max(4, Math.round((m.pages / maxMonthPages) * 100))}%` }}
                 title={`${monthName(m.month)}: ${m.pages}`}
               />
-              <span className="text-[10px] text-muted-foreground">{monthName(m.month).slice(0, 1)}</span>
+              <span className="text-[10px] text-muted-foreground">{monthAbbreviation(m.month, language)}</span>
             </div>
           ))}
         </div>

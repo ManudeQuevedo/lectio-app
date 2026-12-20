@@ -41,9 +41,8 @@ button{letter-spacing:-.01em}
 .book-placeholder{position:relative;isolation:isolate;container-type:inline-size;display:grid;align-items:center;justify-items:center;overflow:hidden;background:#304454;color:#eff3f6;box-shadow:inset 3px 0 #738694,inset 6px 0 #223542,0 2px 6px #17242f33}
 .book-placeholder::before{content:"";position:absolute;inset:8% 10% 8% 13%;border:1px solid #d2dce57d;pointer-events:none}
 .book-placeholder-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;max-width:78%;padding:5%;text-align:center;overflow:hidden}
-.book-placeholder-title{display:none;font-family:var(--font-serif);font-weight:600;overflow-wrap:anywhere}
-.book-placeholder-brand{display:none;font-family:var(--font-mono);font-size:7px;letter-spacing:.12em;text-transform:uppercase}
-@container (min-width:64px){.book-placeholder-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(8px,12cqw,17px);line-height:1.12}.book-placeholder-brand{display:block}}
+.book-placeholder-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--font-serif);font-weight:600;overflow-wrap:anywhere;font-size:clamp(9px,11cqw,16px);line-height:1.15;color:#f4efe4}
+.book-placeholder-brand{display:block;font-family:var(--font-mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#d7e4dc}
 .auth-frame{min-height:100dvh;display:grid;align-items:center;position:relative;isolation:isolate;overflow:hidden;background:var(--background)}
 .auth-frame::before{content:"";position:absolute;inset:0;z-index:-2;background-color:#d5dfe6;background-image:radial-gradient(circle at 70% 44%,#e8eef1 0 10%,transparent 36%),radial-gradient(circle,#627584 1px,transparent 1.5px),linear-gradient(145deg,#edf1f4 0%,#8a9da9 55%,#283b49 100%);background-size:cover,cover,5px 5px,cover;background-position:right center,center,center,center;background-repeat:no-repeat,no-repeat,repeat,no-repeat}
 .auth-frame::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--background) 0%,color-mix(in srgb,var(--background) 96%,transparent) 33%,color-mix(in srgb,var(--background) 78%,transparent) 45%,transparent 67%)}

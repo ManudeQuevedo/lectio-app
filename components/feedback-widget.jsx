@@ -324,6 +324,8 @@ export default function FeedbackWidget({ accessToken = "" }) {
                     accept={ALLOWED_UPLOADS.join(",")}
                     className="sr-only"
                     tabIndex={-1}
+                    lang={language === "es" ? "es-MX" : "en-US"}
+                    aria-label={say("Upload an image", "Subir una imagen")}
                     onChange={e => { handleUpload(e.target.files?.[0]); e.target.value = ""; }}
                   />
                   {shotError && (
