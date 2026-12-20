@@ -4,7 +4,8 @@ import { CalendarDays, Check, Forward, CalendarClock, RefreshCw, Plus, Plug, Unp
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { lifeAreasOf,areaLabel,LIFE_COLORS } from "@/lib/personal-reset";
+import { Input,Select } from "@/components/ui/input";
 import { usePreferences } from "@/components/preferences";
 import { formatEventTime } from "@/lib/calendar";
 import {
@@ -34,6 +35,8 @@ export default function TodayPanel({ state, onChange, day, client, userId, onNot
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [manualTitle, setManualTitle] = useState("");
+  const [manualArea,setManualArea]=useState("");
+  const areas=lifeAreasOf(state);
   const [editing, setEditing] = useState(null); // { id, mode: 'delegate' | 'reschedule', value, time }
 
   useEffect(() => {
@@ -159,8 +162,8 @@ export default function TodayPanel({ state, onChange, day, client, userId, onNot
   function handleAddManual(e) {
     e.preventDefault();
     try {
-      onChange(addManualDayItem(state, day, { title: manualTitle }));
-      setManualTitle("");
+      onChange(addManualDayItem(state, day, { title: manualTitle,lifeAreaId:areas.some(a=>a.id===manualArea&&!a.archived)?manualArea:"" }));
+      setManualTitle("");setManualArea("");
     } catch {}
   }
 
@@ -290,11 +293,12 @@ export default function TodayPanel({ state, onChange, day, client, userId, onNot
           const meta = DECISION_META[decision] || DECISION_META.pending;
           const timeLabel = formatEventTime(item, locale);
           const isEditingThis = editing?.id === item.id;
+          const area=areas.find(a=>a.id===item.lifeAreaId);
           return (
             <div key={item.id} className="rounded-[2px] border border-border p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="break-words font-medium leading-snug">{item.title}</p>
+                  <p className="break-words font-medium leading-snug">{item.title}</p>{area&&<p className="flex items-center gap-2 text-xs mt-1"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{backgroundColor:LIFE_COLORS[area.color]}}/>{areaLabel(area,language)}</p>}
                   <p className="mt-0.5 text-xs text-muted-foreground font-tabular">
                     {timeLabel ? timeLabel : say("All day / flexible", "Todo el día / flexible")}
                     {item.provider && item.provider !== "manual" ? ` · ${item.provider}` : ""}
@@ -305,6 +309,7 @@ export default function TodayPanel({ state, onChange, day, client, userId, onNot
                 <Badge className={meta.tone}>{language === "es" ? meta.es : meta.en}</Badge>
               </div>
 
+              <div className="mt-2 max-w-xs"><Select aria-label={say("Life area for "+item.title,"Área de vida para "+item.title)} value={item.lifeAreaId||""} onChange={e=>onChange(updateDayItem(state,day,item.id,{lifeAreaId:e.target.value}))}><option value="">{say("No life area","Sin área de vida")}</option>{areas.filter(a=>!a.archived||a.id===item.lifeAreaId).map(a=><option key={a.id} value={a.id}>{areaLabel(a,language)}</option>)}</Select></div>
               {!isEditingThis ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant={decision === "commit" ? "default" : "outline"} onClick={() => commitItem(item)}>
@@ -360,14 +365,14 @@ export default function TodayPanel({ state, onChange, day, client, userId, onNot
         })}
       </div>
 
-      <form onSubmit={handleAddManual} className="mt-4 flex gap-2">
+      <form onSubmit={handleAddManual} className="mt-4 grid gap-2 sm:grid-cols-[1fr_180px_auto]">
         <Input
           value={manualTitle}
           onChange={e => setManualTitle(e.target.value)}
           placeholder={say("Add a meeting or task for today…", "Añade una junta o pendiente de hoy…")}
           aria-label={say("Add task", "Añadir pendiente")}
         />
-        <Button type="submit" variant="outline" size="icon" aria-label={say("Add", "Añadir")}>
+        <Select aria-label={say("Life area","Área de vida")} value={manualArea} onChange={e=>setManualArea(e.target.value)}><option value="">{say("No life area","Sin área de vida")}</option>{areas.filter(a=>!a.archived).map(a=><option key={a.id} value={a.id}>{areaLabel(a,language)}</option>)}</Select><Button type="submit" variant="outline" size="icon" aria-label={say("Add", "Añadir")}>
           <Plus size={18} />
         </Button>
       </form>
