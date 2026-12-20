@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import {approveBetaRequest,rejectBetaRequest,BETA_LIST_FIELDS,canManageBeta} from "../lib/beta-admin.js";
 
 function mockAdmin({status="verified",failSend=false,failMark=false}={}){
- let current=status;const sent=[];
- return {sent,get status(){return current},from(table){
+ let current=status,details=null;const sent=[];
+ return {sent,get status(){return current},get details(){return details},from(table){
   assert.equal(table,"melior_beta_requests");
   let patch,expected,email;
   const query={update(value){patch=value;return this},eq(field,value){if(field==="status")expected=value;if(field==="email")email=value;return this},select(){return this},async maybeSingle(){
    if(current!==expected)return {data:null,error:null};
    if(patch.status==="invited"&&failMark)return {data:null,error:{}};
-   current=patch.status;return {data:{email,language:"es"},error:null};
+   current=patch.status;details=patch;return {data:{email,language:"es"},error:null};
   }};return query;
  },auth:{admin:{async inviteUserByEmail(email,opts){sent.push({email,opts});return {error:failSend?{}:null}}}}};
 }
@@ -55,14 +55,40 @@ test("beta management requires the verified support email, not another admin",()
 
 test("rejection is atomic, does not invite, and blocks later approval",async()=>{
  const admin=mockAdmin(),email="test@example.com";
- assert.deepEqual(await rejectBetaRequest(admin,email),{status:200,code:"rejected"});
+ assert.deepEqual(await rejectBetaRequest(admin,email,"capacity"),{status:200,code:"rejected"});
  assert.equal(admin.status,"rejected");
- assert.equal((await rejectBetaRequest(admin,email)).status,409);
+ assert.equal(admin.details.rejection_reason,"capacity");assert.equal(admin.details.rejection_note,null);assert.ok(Date.parse(admin.details.rejected_at));
+ assert.equal((await rejectBetaRequest(admin,email,"capacity")).status,409);
  assert.equal((await approveBetaRequest(admin,email,"https://melior.live")).status,409);
  assert.equal(admin.sent.length,0);
 });
 test("simultaneous rejection and approval cannot both succeed",async()=>{
  const admin=mockAdmin(),email="test@example.com";
- const results=await Promise.all([rejectBetaRequest(admin,email),approveBetaRequest(admin,email,"https://melior.live")]);
+ const results=await Promise.all([rejectBetaRequest(admin,email,"capacity"),approveBetaRequest(admin,email,"https://melior.live")]);
  assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);assert.equal(admin.sent.length,0);
+});
+
+test("missing or invalid reasons never change the request",async()=>{
+ const admin=mockAdmin(),email="test@example.com";
+ for(const [reason,note] of [[undefined,undefined],["",""],["arbitrary",undefined],["other","  "],["other","x".repeat(301)],["capacity","unexpected"],["other",{}]]){
+  assert.equal((await rejectBetaRequest(admin,email,reason,note)).status,400);
+  assert.equal(admin.status,"verified");assert.equal(admin.details,null);
+ }
+});
+test("custom rejection stores trimmed internal details with state",async()=>{
+ const admin=mockAdmin();
+ assert.equal((await rejectBetaRequest(admin,"test@example.com","other","  Motivo interno  ")).status,200);
+ assert.equal(admin.details.rejection_reason,"other");assert.equal(admin.details.rejection_note,"Motivo interno");
+});
+test("all predefined reasons are valid without notes except other",async()=>{
+ const {BETA_REJECTION_REASONS,validateBetaRejection}=await import("../lib/beta-rejection.js");
+ for(const item of BETA_REJECTION_REASONS) {
+  if(item.value==="other")assert.equal(validateBetaRejection(item.value,undefined),null);
+  else assert.deepEqual(validateBetaRejection(item.value,undefined),{reason:item.value,note:null});
+ }
+});
+test("private admin API forwards rejection details to validated atomic update",()=>{
+ const route=readFileSync(new URL("../app/api/admin/beta/route.js",import.meta.url),"utf8");
+ assert.match(route,/rejectBetaRequest\(admin,email,body.reason,body.note\)/);
+ assert.match(BETA_LIST_FIELDS,/rejection_reason,rejection_note,rejected_at/);
 });

@@ -32,7 +32,7 @@ export async function POST(req){
     const email=typeof body?.email==="string"?body.email.trim().toLowerCase():"";
     if(!["approve","reject"].includes(body?.action)||!validEmail(email))return reply({error:"invalid_request"},400);
     // Resolve the trusted, configured redirect before claiming the request.
-    const result=body.action==="reject"?await rejectBetaRequest(admin,email):await approveBetaRequest(admin,email,origin()+"/?auth=signin");
+    const result=body.action==="reject"?await rejectBetaRequest(admin,email,body.reason,body.note):await approveBetaRequest(admin,email,origin()+"/?auth=signin");
     if(["invited","review_required","rejected"].includes(result.code)){
       try{await admin.from("lectio_admin_audit").insert({admin_email:actor.email,action:result.code==="rejected"?"beta_rejected":result.code==="invited"?"beta_invited":"beta_invite_review",target:email})}catch{}
     }
