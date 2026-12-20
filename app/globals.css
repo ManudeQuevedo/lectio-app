@@ -966,7 +966,9 @@ body{
 .landing-page :is(a,button,summary,input)[tabindex],.landing-page :is(a,button,summary,input){scroll-margin-top:calc(var(--landing-nav-height,82px) + 16px);scroll-margin-bottom:100px}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}}
 
-.onboarding-page>main{width:100%;min-width:0}
+.onboarding-page>main{width:100%;min-width:0;flex:1;display:flex;align-items:center;justify-content:center;padding-block:clamp(24px,5vw,64px)}
+.onboarding-page:has(.landing-fixed-nav){--landing-nav-height:82px;padding-top:var(--landing-nav-height)}
+.onboarding-page:has(.landing-fixed-nav) .onboarding-card{margin:0 auto}
 .landing-language{min-width:0;width:100%}
 .growth-data{margin-top:18px;font-size:.77rem;color:var(--foreground)}
 .growth-data summary{cursor:pointer;min-height:24px;line-height:1.5;font-weight:600}

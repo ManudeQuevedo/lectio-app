@@ -88,6 +88,11 @@ export function AccountSettings({client,user,features,section}){
  <Button disabled={busy} variant="ghost" onClick={()=>run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:enrollment.id});if(error)throw error;setEnrollment(null);await loadFactors()})}>{txt("Cancel setup","Cancelar configuración")}</Button>
  </form>}
  </section>
+ <section className="danger-zone grid gap-3 rounded-[2px] border p-4" hidden={hide("account")}>
+  <h3 className="danger-text text-sm font-semibold">{txt("Delete account","Eliminar mi cuenta")}</h3>
+  <p className="text-xs leading-relaxed text-muted-foreground">{txt("Permanently delete your account, encrypted data, reflections and reminders. This cannot be undone.","Elimina permanentemente tu cuenta, datos cifrados, reflexiones y recordatorios. Esta acción no se puede deshacer.")}</p>
+  <Button type="button" variant="destructive" size="sm" className="w-fit" disabled={busy} onClick={()=>{const typed=prompt(txt(`Type "${user.email}" to confirm permanent deletion:`,`Escribe "${user.email}" para confirmar la eliminación permanente:`));if(typed?.trim().toLowerCase()!==String(user.email||"").toLowerCase())return;run(async()=>{const {data}=await client.auth.getSession();const token=data?.session?.access_token;if(!token)throw Error();const res=await fetch("/api/account",{method:"DELETE",headers:{Authorization:"Bearer "+token}});if(!res.ok)throw Error();await client.auth.signOut({scope:"local"});location.reload()},txt("Account deleted.","Cuenta eliminada."))}}>{txt("Delete my account","Eliminar mi cuenta")}</Button>
+ </section>
  {message&&<p role={failed?"alert":"status"} className="sticky bottom-0 border border-border bg-card p-3 text-sm">{message}</p>}
  </div>
 }
