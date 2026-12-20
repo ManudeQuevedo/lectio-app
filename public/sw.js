@@ -7,9 +7,15 @@ self.addEventListener("push",event=>{
  let data={};try{data=event.data?.json()||{}}catch{}
  const title=typeof data.title==="string"?data.title.slice(0,100):"Melior";
  const body=typeof data.body==="string"?data.body.slice(0,160):"";
- event.waitUntil(self.registration.showNotification(title,{body,icon:"/icon-192.png?v=9",badge:"/favicon-dark.png",tag:typeof data.tag==="string"?data.tag.slice(0,100):"lectio-reminder"}));
+ const actions=[{action:"snooze",title:"En 1 h"},{action:"skip",title:"Hoy no"}];
+ event.waitUntil(self.registration.showNotification(title,{body,icon:"/icon-192.png?v=9",badge:"/favicon-dark.png",tag:typeof data.tag==="string"?data.tag.slice(0,100):"lectio-reminder",data:{actionUrls:data.actionUrls||null},actions}));
 });
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
+ const urls=event.notification.data?.actionUrls;
+ if((event.action==="snooze"||event.action==="skip")&&urls&&urls[event.action]){
+  event.waitUntil(fetch(urls[event.action],{method:"POST"}).catch(()=>{}));
+  return;
+ }
  event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const client of windows){if(new URL(client.url).origin===self.location.origin)return client.focus()}return self.clients.openWindow("/")})());
 });

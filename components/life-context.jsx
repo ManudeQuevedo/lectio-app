@@ -19,14 +19,15 @@ const roleQuestions={
  other:["How do you feel about your situation right now?","¿Cómo te sientes con tu situación actual?"]
 };
 const moodChoices=[["fulfilled","Generally content","En general, bien"],["mixed","Some good and difficult days","Días buenos y difíciles"],["strained","Under pressure or exhausted","Con presión o agotamiento"],["low","Frequently sad or disconnected","Con tristeza o desconexión frecuente"],["private","Prefer not to answer","Prefiero no responder"]];
-export const blankContext=()=>({parent:"private",roles:[],mode:"normal",consent:false,moods:{},signals:"private"});
-export function contextDraft(saved){return saved?{...blankContext(),parent:saved.parent,roles:[...saved.roles],mode:saved.mode,consent:true}:blankContext()}
+export const blankContext=()=>({parent:"private",maritalStatus:"private",roles:[],mode:"normal",consent:false,moods:{},signals:"private"});
+export function contextDraft(saved){return saved?{...blankContext(),parent:saved.parent,maritalStatus:saved.maritalStatus||"private",roles:[...saved.roles],mode:saved.mode,consent:true}:blankContext()}
 export function LifeContextFields({value,onChange}){
  const {language}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a,v=value,set=(k,x)=>onChange({...v,[k]:x});
  const chooseRole=r=>{const roles=v.roles.includes(r)?v.roles.filter(x=>x!==r):[...v.roles,r];const moods={...v.moods};if(!roles.includes(r))delete moods[r];onChange({...v,roles,moods})};
  const questionKeys=[...(v.parent==="yes"?["parent"]:[]),...v.roles],moods=Object.fromEntries(questionKeys.map(k=>[k,v.moods[k]]));
  const support=checkInGuidance(moods,v.signals);
  return <div className="life-context-fields">
+ <fieldset><legend>{s("What is your marital status?","¿Cuál es tu estado social?")}</legend><div className="context-choice-row">{[["single","Single","Soltero/a"],["married","Married","Casado/a"],["union","Domestic partnership","Unión libre"],["widowed","Widowed","Viudo/a"],["private","Prefer not to say","Prefiero no responder"]].map(([k,a,b])=><button key={k} type="button" aria-pressed={(v.maritalStatus||"private")===k} onClick={()=>set("maritalStatus",k)}>{s(a,b)}</button>)}</div></fieldset>
  <fieldset><legend>{s("Do you have children?","¿Tienes hijos?")}</legend><div className="context-choice-row">{[["yes","Yes","Sí"],["no","No","No"],["private","Prefer not to answer","Prefiero no responder"]].map(([k,a,b])=><button key={k} type="button" aria-pressed={v.parent===k} onClick={()=>{const moods={...v.moods};if(k!=="yes")delete moods.parent;onChange({...v,parent:k,moods})}}>{s(a,b)}</button>)}</div></fieldset>
  <fieldset><legend>{s("What describes your daily life?","¿Qué describe tu vida cotidiana?")}</legend><p className="text-xs text-muted-foreground">{s("Choose any that apply or skip.","Elige las que correspondan o continúa sin responder.")}</p><div className="context-choice-row">{ROLES.map(r=><button key={r} type="button" aria-pressed={v.roles.includes(r)} onClick={()=>chooseRole(r)}>{roleNames[r][es?1:0]}{v.roles.includes(r)&&<Check size={14}/>}</button>)}</div></fieldset>
  {questionKeys.map(k=><fieldset key={k}><legend>{roleQuestions[k][es?1:0]}</legend><div className="context-choice-row">{moodChoices.map(([id,a,b])=><button key={id} type="button" aria-pressed={(v.moods[k]||"private")===id} onClick={()=>{const next={...v.moods,[k]:id};onChange({...v,moods:next,mode:id==="low"||id==="strained"?"gentle":v.mode})}}>{s(a,b)}</button>)}</div></fieldset>)}

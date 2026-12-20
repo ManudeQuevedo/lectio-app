@@ -51,7 +51,7 @@ function Frame({children}){
  </main>
 }
 function Login({client,features,onAuthenticated,initialSignup=false}) {
- const {t,language}=usePreferences();
+ const {t,language,theme}=usePreferences();
  const en=language==="en", say=(a,b)=>en?a:b;
  const [step,setStep]=useState("identifier"),[identifier,setIdentifier]=useState(""),[signup,setSignup]=useState(initialSignup),[confirmed,setConfirmed]=useState(false),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[token,setToken]=useState("");
  const lock=useRef(false),last=useRef(0),captcha=useRef(null),widget=useRef(null),mounted=useRef(false),field=useRef(null),focusNext=useRef(false),viewport=useRef(null),stepContent=useRef(null),stepMotion=useRef(null);
@@ -61,9 +61,9 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
  useEffect(()=>{if(focusNext.current){focusNext.current=false;field.current?.focus({preventScroll:true})}},[step]);
  useEffect(()=>{
   if(!["password","magic"].includes(step)||!siteKey||!loaded||!captcha.current||!window.turnstile)return;
-  widget.current=window.turnstile.render(captcha.current,{sitekey:siteKey,language,callback:setToken,"expired-callback":()=>setToken(""),"error-callback":()=>setToken("")});
+  widget.current=window.turnstile.render(captcha.current,{sitekey:siteKey,language,theme:theme==="dark"?"dark":"light",size:"flexible",callback:setToken,"expired-callback":()=>setToken(""),"error-callback":()=>setToken("")});
   return()=>{if(widget.current!==null)window.turnstile?.remove(widget.current);widget.current=null;setToken("")};
- },[step,siteKey,loaded,language,signup]);
+ },[step,siteKey,loaded,language,theme,signup]);
  function changeView(update,direction="forward"){
   if(lock.current||stepMotion.current)return;
   stepMotion.current=animateAuthStep(viewport.current,stepContent.current,direction,update,()=>{stepMotion.current=null});
@@ -121,7 +121,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
      <input type="hidden" name="email" autoComplete="username" value={identifier}/>
      <label className="grid gap-2 text-sm">{t("Contraseña")}<Input ref={field} name="password" type="password" minLength={signup?12:1} maxLength={signup?128:undefined} autoComplete={signup?"new-password":"current-password"} required/>{signup&&<span className="text-xs text-muted-foreground">{say("At least 12 characters.","Al menos 12 caracteres.")}</span>}</label>
     </>}
-     {step!=="identifier"&&siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="max-w-full overflow-x-auto"/></>}
+     {step!=="identifier"&&siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setMessage(say("Security verification could not load. Reload the page.","No se pudo cargar la verificación. Recarga la página."))}/><div ref={captcha} className="captcha-slot" aria-label={say("Security verification","Verificación de seguridad")}/></>}
     <Button type="submit" disabled={busy}>{busy?t("Conectando…"):step==="magic"?say("Send sign-in link","Enviar enlace de acceso"):step==="identifier"?<>{say("Continue","Continuar")}<ArrowRight aria-hidden="true"/></>:signup?t("Crear cuenta"):t("Iniciar sesión")}</Button>
    </form>
    {message&&<p role="status" className="mt-3 text-sm leading-relaxed">{message}</p>}
@@ -138,7 +138,7 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
  </Frame>
 }
 function SecureSession({client,session,features,welcomeOnEntry}){
- const {t,language}=usePreferences();
+ const {t,language,theme}=usePreferences();
  const [status,setStatus]=useState("checking"),[factors,setFactors]=useState([]),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;(async()=>{try{
   const {data,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();

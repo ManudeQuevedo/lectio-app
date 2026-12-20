@@ -8,6 +8,7 @@ import {Input,Select} from "@/components/ui/input";
 import {createWellbeingReminders,scheduleFor} from "@/lib/wellbeing";
 import {emptyReminder,validReminder,reminderPayload} from "@/lib/reminders";
 const supported=()=>typeof window!=="undefined"&&window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const DEFAULT_PREFS={max_per_day:2,quiet_start:"22:00",quiet_end:"08:00",respect_calendar:true,skip_when_done:true,adaptive:true,paused_until:null};
 async function subscription(){if(!supported())return null;const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}
 export async function disconnectDevice(client,userId){
  const sub=await subscription();if(!sub)return;
@@ -18,14 +19,30 @@ export async function disconnectDevice(client,userId){
 function decode(key){return Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-key.length%4)%4)),c=>c.charCodeAt(0))}
 export default function ReminderSettings({client,user,vapidKey,wellbeing}){
  const {language}=usePreferences(),en=language==="en",say=(a,b)=>en?a:b;
- const [rows,setRows]=useState([]),[form,setForm]=useState(null),[device,setDevice]=useState("loading"),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[loaded,setLoaded]=useState(false);
+ const [rows,setRows]=useState([]),[form,setForm]=useState(null),[device,setDevice]=useState("loading"),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[loaded,setLoaded]=useState(false),[prefs,setPrefs]=useState(DEFAULT_PREFS),[prefsReady,setPrefsReady]=useState(false);
  const lock=useRef(false);
+ async function loadPrefs(){
+  try{
+   const {data,error}=await client.from("lectio_notification_prefs").select("max_per_day,quiet_start,quiet_end,respect_calendar,skip_when_done,adaptive,paused_until").eq("user_id",user.id).maybeSingle();
+   if(!error){if(data)setPrefs({...DEFAULT_PREFS,...data,quiet_start:data.quiet_start?data.quiet_start.slice(0,5):"",quiet_end:data.quiet_end?data.quiet_end.slice(0,5):""});setPrefsReady(true)}
+  }catch{}
+ }
+ async function savePrefs(patch){
+  const next={...prefs,...patch};setPrefs(next);
+  await run(async()=>{
+   const qs=next.quiet_start&&next.quiet_end?next.quiet_start:null;
+   const qe=next.quiet_start&&next.quiet_end?next.quiet_end:null;
+   const {error}=await client.from("lectio_notification_prefs").upsert({user_id:user.id,max_per_day:Number(next.max_per_day)||2,quiet_start:qs,quiet_end:qe,respect_calendar:Boolean(next.respect_calendar),skip_when_done:Boolean(next.skip_when_done),adaptive:Boolean(next.adaptive),paused_until:next.paused_until||null},{onConflict:"user_id"});
+   if(error)throw error;
+   setMessage(say("Calm notification preferences saved.","Preferencias de notificaciones guardadas."));
+  });
+ }
  async function load(){
   const {data,error}=await client.from("lectio_reminders").select("*").eq("user_id",user.id).order("at_time");
   if(error){setMessage(say("Reminders are not available yet. Try again later.","Los recordatorios aún no están disponibles. Intenta más tarde."));return}
   setRows(data||[]);setLoaded(true);
  }
- useEffect(()=>{let live=true;load();(async()=>{try{
+ useEffect(()=>{let live=true;load();loadPrefs();(async()=>{try{
   if(!supported()){if(live)setDevice("unsupported");return}
   const sub=await subscription();if(!live)return;
   if(!sub){setDevice(Notification.permission==="denied"?"denied":"off");return}
@@ -64,6 +81,25 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
  <label className="grid gap-1 text-sm">{say("Time zone","Zona horaria")}<Input value={form.timezone} required maxLength={100} onChange={e=>field("timezone",e.target.value)}/></label><div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy}>{say("Save reminder","Guardar recordatorio")}</Button><Button type="button" variant="ghost" disabled={busy} onClick={()=>setForm(null)}>{say("Cancel","Cancelar")}</Button></div></form>}
  {wellbeing?.enabled&&<div className="mt-3 grid gap-2"><p className="text-xs text-muted-foreground">{say("Apply missing times from your wellbeing plan. Review, pause or delete existing reminders below.","Aplica horarios faltantes de tu plan de bienestar. Revisa, pausa o elimina los avisos existentes abajo.")}</p><Button variant="outline" size="sm" disabled={busy||!loaded||!scheduleFor(wellbeing,language).length} onClick={()=>run(async()=>{const n=await createWellbeingReminders(client,user.id,wellbeing,language);await load();setMessage(n+" "+say("new reminders created.","nuevos avisos creados."))})}>{say("Apply wellbeing schedule","Aplicar horario de bienestar")}</Button></div>}
  <div className="mt-3 grid gap-2">{rows.map(row=><div key={row.id} className="flex flex-wrap items-center gap-2 rounded-[2px] border border-border p-3"><div className="min-w-0 flex-1"><p className="break-words font-medium">{row.title}</p><p className="text-xs text-muted-foreground">{row.at_time.slice(0,5)} · {row.frequency==="once"?say("Once","Una vez"):row.frequency==="daily"?say("Daily","Diario"):row.weekdays.map(i=>weekdays[i]).join(", ")} · {row.timezone}</p><p className="text-xs text-muted-foreground">{row.starts_on}{row.ends_on?" – "+row.ends_on:""}</p></div><Button variant="outline" size="sm" disabled={busy} onClick={()=>update(row)}>{row.active?say("Pause","Pausar"):say("Resume","Reanudar")}</Button><Button variant="ghost" size="icon" disabled={busy} aria-label={say("Edit","Editar")} onClick={()=>setForm({...row,at_time:row.at_time.slice(0,5),ends_on:row.ends_on||""})}><Pencil/></Button><Button variant="ghost" size="icon" disabled={busy} aria-label={say("Delete","Eliminar")} onClick={()=>{if(confirm(say("Delete this reminder?","¿Eliminar este recordatorio?")))update(row,true)}}><Trash2/></Button></div>)}</div>
- {loaded&&!rows.length&&!form&&<p className="mt-3 text-sm text-muted-foreground">{say("No reminders yet.","Aún no hay recordatorios.")}</p>}{message&&<p className="mt-3 text-sm" role="status">{message}</p>}</Card>
+ {loaded&&!rows.length&&!form&&<p className="mt-3 text-sm text-muted-foreground">{say("No reminders yet.","Aún no hay recordatorios.")}</p>}
+ {prefsReady&&<div className="mt-6 grid gap-3 border-t border-border pt-5">
+  <h3 className="font-medium">{say("Calm notifications (low friction)","Notificaciones sin fricción")}</h3>
+  <p className="text-xs text-muted-foreground">{say("Automatically pauses when you already practiced today, during quiet hours, during calendar meetings, or if you need a break.","Se pausan automáticamente si ya avanzaste hoy, en horario de silencio, durante juntas del calendario o si necesitas un descanso.")}</p>
+  <div className="flex flex-wrap gap-2">
+   <Button size="sm" variant="outline" disabled={busy} onClick={()=>savePrefs({paused_until:new Date(Date.now()+24*3600000).toISOString()})}>{say("Pause 24 h","Pausar 24 h")}</Button>
+   <Button size="sm" variant="outline" disabled={busy} onClick={()=>savePrefs({paused_until:new Date(Date.now()+3*24*3600000).toISOString()})}>{say("Pause 3 days","Pausar 3 días")}</Button>
+   {prefs.paused_until&&new Date(prefs.paused_until)>new Date()&&<Button size="sm" variant="secondary" disabled={busy} onClick={()=>savePrefs({paused_until:null})}>{say("Resume now","Reanudar ahora")}</Button>}
+  </div>
+  <div className="grid gap-3 sm:grid-cols-3">
+   <label className="grid gap-1 text-xs text-muted-foreground">{say("Max per day","Máximo por día")}<Input type="number" min="1" max="10" value={prefs.max_per_day} onChange={e=>setPrefs(p=>({...p,max_per_day:e.target.value}))}/></label>
+   <label className="grid gap-1 text-xs text-muted-foreground">{say("Quiet start","Silencio desde")}<Input type="time" value={prefs.quiet_start} onChange={e=>setPrefs(p=>({...p,quiet_start:e.target.value}))}/></label>
+   <label className="grid gap-1 text-xs text-muted-foreground">{say("Quiet end","Silencio hasta")}<Input type="time" value={prefs.quiet_end} onChange={e=>setPrefs(p=>({...p,quiet_end:e.target.value}))}/></label>
+  </div>
+  <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lectio-checkbox" checked={prefs.skip_when_done} onChange={e=>setPrefs(p=>({...p,skip_when_done:e.target.checked}))}/>{say("Skip reminders if I already read today","Omitir si ya leí hoy")}</label>
+  <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lectio-checkbox" checked={prefs.respect_calendar} onChange={e=>setPrefs(p=>({...p,respect_calendar:e.target.checked}))}/>{say("Defer reminders during calendar meetings","Posponer durante juntas del calendario")}</label>
+  <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lectio-checkbox" checked={prefs.adaptive} onChange={e=>setPrefs(p=>({...p,adaptive:e.target.checked}))}/>{say("Slow down automatically after ignored days","Reducir frecuencia automáticamente si hay imprevistos")}</label>
+  <Button size="sm" variant="outline" className="w-fit" disabled={busy} onClick={()=>savePrefs({})}>{say("Save calm rules","Guardar reglas")}</Button>
+ </div>}
+ {message&&<p className="mt-3 text-sm" role="status">{message}</p>}</Card>
 }
 
