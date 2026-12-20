@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./intentional.css";
+import "./welcome.css";
 import {headers} from "next/headers";
 import {siteOrigin,isPreview} from "@/lib/seo";
 import {Newsreader,Inter} from "next/font/google";
