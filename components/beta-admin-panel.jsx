@@ -1,0 +1,59 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {Mail,RefreshCw,ChevronLeft,ChevronRight} from "lucide-react";
+import {Card} from "@/components/ui/card";
+import {Button} from "@/components/ui/button";
+import {Badge} from "@/components/ui/badge";
+import {getSupabase} from "@/lib/supabase";
+
+const filters=[["verified","Por aprobar"],["pending","Sin verificar"],["inviting","Requiere revisión"],["invited","Invitadas"]];
+const fmt=value=>value?new Date(value).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"}):"—";
+const errors={forbidden:"Tu sesión de administrador no está autorizada. Inicia sesión de nuevo.",unavailable:"No se pudo consultar la beta. Intenta actualizar.",not_verified:"La solicitud ya no está disponible para aprobar.",review_required:"No se pudo confirmar el envío. Revisa Supabase y Resend antes de intentar nuevamente. La solicitud quedó protegida contra duplicados.",invalid_request:"Solicitud inválida."};
+
+export default function BetaAdminPanel({config}){
+ const [filter,setFilter]=useState("verified"),[page,setPage]=useState(0),[version,refresh]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[selected,setSelected]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[actionError,setActionError]=useState(""),[message,setMessage]=useState("");
+ const inFlight=useRef(false);
+ async function request(options={}){
+  const {data:sessionData}=await getSupabase(config).auth.getSession();
+  const token=sessionData?.session?.access_token;
+  if(!token)throw Error("forbidden");
+  const res=await fetch("/api/admin/beta"+(options.method?"":"?status="+filter+"&page="+page),{...options,cache:"no-store",headers:{Authorization:"Bearer "+token,...(options.method?{"Content-Type":"application/json"}:{})}});
+  const body=await res.json().catch(()=>({}));
+  if(!res.ok)throw Error(body.error||"unavailable");
+  return body;
+ }
+ useEffect(()=>{
+  const controller=new AbortController();let live=true;
+  setLoading(true);setData(null);setError("");
+  request({signal:controller.signal}).then(body=>{if(live)setData(body)}).catch(e=>{if(live)setError(errors[e.message]||errors.unavailable)}).finally(()=>{if(live)setLoading(false)});
+  return()=>{live=false;controller.abort()};
+ },[filter,page,version,config]);
+ async function approve(){
+  if(!selected||inFlight.current)return;
+  inFlight.current=true;setBusy(true);setActionError("");setMessage("");
+  try{
+   await request({method:"POST",body:JSON.stringify({action:"approve",email:selected})});
+   setMessage("Invitación enviada a "+selected+".");setSelected("");setPage(0);refresh(v=>v+1);
+  }catch(e){
+   setSelected("");setActionError(errors[e.message]||errors.unavailable);
+   if(e.message==="review_required"){setFilter("inviting");setPage(0)}
+   else if(e.message==="not_verified"){setPage(0);refresh(v=>v+1)}
+  }finally{setBusy(false);inFlight.current=false}
+ }
+ return <Card className="p-5 grid gap-4" aria-labelledby="beta-admin-title">
+  <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><Mail size={20} className="text-primary" aria-hidden="true"/><h2 id="beta-admin-title" className="font-serif text-xl font-semibold">Solicitudes de acceso a beta</h2></div><Button variant="outline" size="sm" disabled={busy||loading} onClick={()=>refresh(v=>v+1)}><RefreshCw size={15} aria-hidden="true"/> Actualizar</Button></div>
+  <p className="text-sm text-muted-foreground">Solo se pueden invitar personas que confirmaron su correo. Las invitaciones utilizan la plantilla de Supabase de Melior.</p>
+  <div role="group" aria-label="Estado de las solicitudes" className="flex flex-wrap gap-2">{filters.map(([value,label])=><Button key={value} type="button" size="sm" variant={filter===value?"default":"outline"} aria-pressed={filter===value} disabled={busy} onClick={()=>{setFilter(value);setPage(0);setSelected("");setActionError("");setMessage("")}}>{label}</Button>)}</div>
+  {message&&<p role="status" className="text-sm break-all">{message}</p>}
+  {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+  {actionError&&<p role="alert" className="text-sm text-destructive">{actionError}</p>}
+  {filter==="inviting"&&<p className="text-sm text-muted-foreground">Estas solicitudes pueden tener un envío en curso o incierto. Comprueba el historial de Supabase y Resend; no se reenvían automáticamente.</p>}
+  <div aria-busy={loading||busy} className="grid gap-2">
+   {loading?<p role="status" className="text-sm text-muted-foreground">Cargando solicitudes…</p>:data&&data.rows.length===0?<p className="text-sm text-muted-foreground">No hay solicitudes en este estado.</p>:data?.rows.map(row=><div key={row.email} className="rounded-xl border border-border p-3 grid gap-2">
+    <div className="flex flex-wrap justify-between items-start gap-2"><div className="min-w-0"><p className="font-medium break-all">{row.email}</p><p className="text-xs text-muted-foreground">Solicitud: {fmt(row.created_at)} · Idioma: {row.language.toUpperCase()}</p>{row.verified_at&&<p className="text-xs text-muted-foreground">Verificada: {fmt(row.verified_at)}</p>}{row.invited_at&&<p className="text-xs text-muted-foreground">Invitada: {fmt(row.invited_at)}</p>}</div><Badge>{filters.find(([value])=>value===row.status)?.[1]}</Badge></div>
+    {row.status==="verified"&&(selected===row.email?<div className="grid gap-2"><p className="text-sm">¿Confirmas el envío de una invitación a esta dirección?</p><div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy} onClick={approve}>{busy?"Enviando…":"Confirmar y enviar"}</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>setSelected("")}>Cancelar</Button></div></div>:<div><Button size="sm" disabled={busy||Boolean(selected)} onClick={()=>setSelected(row.email)}>Aprobar e invitar</Button></div>)}
+   </div>)}
+  </div>
+  {data&&<div className="flex flex-wrap justify-between items-center gap-2 text-sm"><span>{data.total} solicitudes · Página {page+1} de {Math.max(1,Math.ceil(data.total/data.pageSize))}</span><div className="flex gap-2"><Button size="sm" variant="outline" aria-label="Página anterior" disabled={busy||loading||page===0} onClick={()=>{setSelected("");setPage(v=>v-1)}}><ChevronLeft size={16} aria-hidden="true"/></Button><Button size="sm" variant="outline" aria-label="Página siguiente" disabled={busy||loading||(page+1)*data.pageSize>=data.total} onClick={()=>{setSelected("");setPage(v=>v+1)}}><ChevronRight size={16} aria-hidden="true"/></Button></div></div>}
+ </Card>
+}

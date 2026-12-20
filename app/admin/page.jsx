@@ -1,6 +1,7 @@
 import AdminConsole from "@/components/admin-console";
 
 export const dynamic = "force-dynamic";
+export const metadata = {title:"Admin | Melior", robots:{index:false,follow:false}};
 
 export default function AdminPage() {
   const url = process.env.NEXT_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
