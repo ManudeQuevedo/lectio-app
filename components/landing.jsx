@@ -63,8 +63,8 @@ export default function Landing({local=false,localized=false}){
  <main id="main-content" tabIndex={-1}>
  <section className="launch-hero landing-hero"><div className="launch-heading">
  <p className="font-mono text-sm">{s("The art of becoming.","El arte de convertirte.")}</p>
- <h1>{s("You cannot choose every circumstance.","No eliges todas tus circunstancias.")} <em>{s("You can work on how you respond.","Puedes trabajar en cómo respondes.")}</em></h1>
- <p>{s("A personal space to understand yourself, practice what matters and return to your values when life changes. No perfect routines. No shortcuts.","Un espacio personal para comprenderte, practicar lo que importa y volver a tus valores cuando la vida cambia. Sin rutinas perfectas. Sin atajos.")}</p>
+ <h1>{s("Live with","Vive con")} <em>{s("intention.","intención.")}</em></h1>
+ <p>{s("A space to understand yourself, build better habits, and grow without demanding perfection.","Un espacio para conocerte, construir mejores hábitos y crecer sin exigirte perfección.")}</p>
  <div className="hero-actions"><a className="launch-primary" href="/beta">{s("Request beta access","Solicitar acceso a beta")}<ArrowRight size={19} aria-hidden="true"/></a><a href="#what" className="landing-text-link">{s("Discover Melior","Conoce Melior")}<ArrowRight size={16} aria-hidden="true"/></a></div>
  <p className="hero-beta">{s("Free public beta · By invitation.","Beta pública gratuita · Por invitación.")}</p>
  </div><GrowthIllustration/></section>
