@@ -16,3 +16,13 @@ test("native platform announcements distinguish present beta from work in develo
  assert.match(ui,/"Native iOS app","App nativa para iOS","In development","En desarrollo"/);
  assert.match(ui,/"Native Android app","App nativa para Android","Planned","Planeada"/);
 });
+
+test("native roadmap explicitly prioritizes iOS and uses recognizable accessible platform glyphs",()=>{
+ const ui=source("components/landing.jsx");
+ assert.match(ui,/\[ApplePlatformIcon,"Native iOS app"/);
+ assert.match(ui,/\[AndroidPlatformIcon,"Native Android app"/);
+ assert.match(ui,/Android llegará después de iOS/);
+ assert.match(ui,/Android is planned to follow iOS/);
+ assert.match(ui,/href="#platforms"[^>]*><span[^>]*><ApplePlatformIcon/);
+ assert.match(ui,/Ninguna de las apps nativas está disponible todavía/);
+});
