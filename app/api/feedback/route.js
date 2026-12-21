@@ -26,7 +26,7 @@ const str = v => (typeof v === "string" ? v : "");
 async function notifyByEmail({ id, kind, message, email, pageUrl, locale }) {
   const apiKey = process.env.RESEND_API_KEY || "";
   const to = process.env.FEEDBACK_NOTIFY_EMAIL || "";
-  const from = process.env.FEEDBACK_FROM_EMAIL || "Lectio <onboarding@resend.dev>";
+  const from = process.env.FEEDBACK_FROM_EMAIL || "Melior <support@melior.live>";
   if (!apiKey || !to) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -37,7 +37,7 @@ async function notifyByEmail({ id, kind, message, email, pageUrl, locale }) {
         from,
         to: [to],
         reply_to: email || undefined,
-        subject: `[Lectio Feedback · ${kind}] ${message.slice(0, 60)}`,
+        subject: `[Melior Feedback · ${kind}] ${message.slice(0, 60)}`,
         text: [
           `ID: ${id}`,
           `Tipo: ${kind}`,
