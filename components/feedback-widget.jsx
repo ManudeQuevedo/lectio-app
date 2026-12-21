@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Script from "next/script";
 import { Camera, Check, Loader2, MessageSquarePlus, X } from "lucide-react";
 import { usePreferences } from "@/components/preferences";
 import { FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX, FEEDBACK_SCREENSHOT_MAX_BYTES } from "@/lib/feedback";
@@ -51,6 +52,16 @@ export default function FeedbackWidget({ accessToken = "" }) {
   const [error, setError] = useState("");
   const [shotError, setShotError] = useState(false);
 
+  const [siteKey,setSiteKey]=useState("");
+  const [captchaReady,setCaptchaReady]=useState(false);
+  const [captchaToken,setCaptchaToken]=useState("");
+  const captchaNode=useRef(null),captchaWidget=useRef(null);
+  useEffect(()=>{
+    if(!open||status==="done"||!siteKey||!captchaReady||!captchaNode.current||!window.turnstile)return;
+    const widget=window.turnstile.render(captchaNode.current,{sitekey:siteKey,action:"feedback",size:"flexible",language,callback:setCaptchaToken,"expired-callback":()=>setCaptchaToken(""),"error-callback":()=>setCaptchaToken("")});
+    captchaWidget.current=widget;
+    return()=>{window.turnstile?.remove(widget);captchaWidget.current=null;setCaptchaToken("")};
+  },[open,status==="done",siteKey,captchaReady,language]);
   const csrf = useRef("");
   const openedAt = useRef(0);
   const previewRef = useRef(null);
@@ -72,7 +83,7 @@ export default function FeedbackWidget({ accessToken = "" }) {
     openedAt.current = Date.now();
     fetch("/api/csrf")
       .then(r => r.json())
-      .then(d => { csrf.current = d.token || ""; })
+      .then(d => { csrf.current = d.token || ""; setSiteKey(d.siteKey || ""); })
       .catch(() => {});
   }, []);
 
@@ -139,11 +150,13 @@ export default function FeedbackWidget({ accessToken = "" }) {
       return setError(say("Please enter a valid email address.", "Ingresa un correo válido."));
     }
 
+    if(!csrf.current||!captchaToken||Date.now()-openedAt.current<2000)return setError(say("Complete the security verification and try again.","Completa la verificación de seguridad e inténtalo de nuevo."));
     setError("");
     setStatus("sending");
 
     const body = new FormData();
     body.set("csrf_token", csrf.current);
+    body.set("captcha_token",captchaToken);
     body.set("website", honeypot);
     body.set("opened_at", String(openedAt.current));
     body.set("kind", kind);
@@ -169,12 +182,12 @@ export default function FeedbackWidget({ accessToken = "" }) {
           : say("Something went wrong. Please try again.", "Algo salió mal. Inténtalo de nuevo.")
       );
       if (data.error === "invalid_csrf") {
-        fetch("/api/csrf").then(r => r.json()).then(d => { csrf.current = d.token || ""; }).catch(() => {});
+        fetch("/api/csrf").then(r => r.json()).then(d => { csrf.current = d.token || ""; setSiteKey(d.siteKey || ""); }).catch(() => {});
       }
     } catch {
       setStatus("idle");
       setError(say("Something went wrong. Please try again.", "Algo salió mal. Inténtalo de nuevo."));
-    }
+    } finally {setCaptchaToken("");if(captchaWidget.current!==null)window.turnstile?.reset(captchaWidget.current);}
   }
 
   const kindLabel = k =>
@@ -360,11 +373,12 @@ export default function FeedbackWidget({ accessToken = "" }) {
                   className="absolute -left-[9999px] h-0 w-0 opacity-0"
                 />
 
+                {siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setCaptchaReady(true)}/><div ref={captchaNode} className="captcha-slot" aria-label={say("Security verification","Verificación de seguridad")}/></>}
                 {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
                 <button
                   type="submit"
-                  disabled={status === "sending" || !message.trim()}
+                  disabled={status === "sending" || !message.trim() || !captchaToken}
                   className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}

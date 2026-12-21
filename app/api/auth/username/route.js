@@ -1,5 +1,7 @@
 import {createClient} from "@supabase/supabase-js";
 import {createHmac} from "node:crypto";
+import {ipKey,reserveLimit} from "@/lib/server-auth";
+import {readBoundedBody} from "@/lib/api-security";
 import {normalizeUsername,validUsername} from "@/lib/account";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -16,13 +18,19 @@ export async function POST(req){
   if(parsed.protocol!=="https:"||!parsed.hostname.endsWith(".supabase.co")||parsed.pathname!=="/"||parsed.username||parsed.password)return fail(503);
   if(req.headers.get("origin")!==new URL(req.url).origin||!req.headers.get("content-type")?.startsWith("application/json"))return fail(403);
   if(Number(req.headers.get("content-length")||0)>4096)return fail(400);
-  const body=await req.text();if(body.length>4096)return fail(400);
+  const body=(await readBoundedBody(req,4096)).toString("utf8");
   const {identifier,password,captchaToken}=JSON.parse(body),username=normalizeUsername(identifier);
   if(!validUsername(username)||typeof password!=="string"||!password||password.length>1024||typeof captchaToken!=="string"||!captchaToken||captchaToken.length>2048)return fail(400);
   const opts={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
   const admin=createClient(url,secret,opts),hash=createHmac("sha256",secret).update(username).digest("hex");
-  const {data:allowed,error:rateError}=await admin.rpc("lectio_username_attempt",{p_key:hash});
-  if(rateError)return fail(503);if(!allowed)return fail(429);
+  // Never consume a shared global sign-in quota before CAPTCHA has been validated
+  // by Supabase. Bound unverified requests by trusted edge IP and IP/name pair.
+  const ip=ipKey(req);if(!ip)return fail(503);
+  const admitted=await reserveLimit(admin,"username_ip",ip);
+  if(admitted===null)return fail(503);if(!admitted)return fail(429);
+  const pair=createHmac("sha256",secret).update(ip+":"+username).digest("hex");
+  const allowed=await reserveLimit(admin,"username_pair",pair);
+  if(allowed===null)return fail(503);if(!allowed)return fail(429);
   const {data:profile,error:profileError}=await admin.from("lectio_profiles").select("user_id").eq("username",username).maybeSingle();
   if(profileError)return fail(503);
   // Never expose the username-to-email mapping. Unknown names still follow

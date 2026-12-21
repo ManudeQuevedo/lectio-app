@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { createAdminClient, hashIp, validateCsrfToken, getAuthenticatedUser } from "@/lib/server-auth";
+import { createAdminClient, hashIp, ipKey, requestCsrfValid, getAuthenticatedUser, sameOrigin, reserveLimit, verifyFeedbackCaptcha } from "@/lib/server-auth";
+import {readBoundedBody} from "@/lib/api-security";
 import {
   FEEDBACK_BUCKET,
   FEEDBACK_IMAGE_TYPES,
@@ -16,8 +17,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const HEADERS = { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" };
-const RATE_LIMIT = 5;
-const WINDOW_MINUTES = 60;
+const MAX_BODY_BYTES=FEEDBACK_SCREENSHOT_MAX_BYTES+64*1024;
 const MIN_OPEN_MS = 2000;
 
 const fail = (error, status) => Response.json({ error }, { status, headers: HEADERS });
@@ -32,6 +32,7 @@ async function notifyByEmail({ id, kind, message, email, pageUrl, locale }) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      signal:AbortSignal.timeout(6000),
       body: JSON.stringify({
         from,
         to: [to],
@@ -56,13 +57,20 @@ async function notifyByEmail({ id, kind, message, email, pageUrl, locale }) {
 
 export async function POST(req) {
   try {
-    const form = await req.formData();
-
-    // 1. CSRF (validated when configured on the server)
-    const csrf = str(form.get("csrf_token"));
-    if (process.env.LECTIO_CSRF_SECRET || process.env.CSRF_SECRET || process.env.SUPABASE_SECRET_KEY) {
-      if (!csrf || !validateCsrfToken(csrf)) return fail("invalid_csrf", 403);
-    }
+    if(!sameOrigin(req)) return fail("forbidden",403);
+    const contentType=req.headers.get("content-type")||"";
+    if(!contentType.startsWith("multipart/form-data;"))return fail("invalid_request",400);
+    const admin=createAdminClient(),ipHash=ipKey(req);
+    if(!admin||!ipHash)return fail("not_configured",503);
+    // Bound all incoming attempts before allocating/parsing uploads.
+    const admitted=await reserveLimit(admin,"feedback_ip",ipHash);
+    if(admitted===null)return fail("not_configured",503);
+    if(!admitted)return fail("rate_limited",429);
+    let bytes;
+    try{bytes=await readBoundedBody(req,MAX_BODY_BYTES)}catch{return fail("image_too_large",413)}
+    const form=await new Response(bytes,{headers:{"Content-Type":contentType}}).formData();
+    // Bind the unpredictable signed request token to this browser's HttpOnly cookie.
+    if(!requestCsrfValid(req,str(form.get("csrf_token"))))return fail("invalid_csrf",403);
 
     // 2. Honeypot + timing (pretend success so bots learn nothing)
     if (str(form.get("website")).trim() !== "") {
@@ -70,7 +78,7 @@ export async function POST(req) {
     }
     const openedAt = Number(str(form.get("opened_at")));
     if (!openedAt || Date.now() - openedAt < MIN_OPEN_MS) {
-      return Response.json({ success: true }, { headers: HEADERS });
+      return fail("invalid_request",400);
     }
 
     // 3. Validate fields
@@ -92,6 +100,9 @@ export async function POST(req) {
 
     const locale = str(form.get("locale")) === "en" ? "en" : "es";
 
+    // Mandatory server-verified, single-use Turnstile response before durable writes.
+    if(!await verifyFeedbackCaptcha(req,str(form.get("captcha_token"))))return fail("invalid_captcha",403);
+
     // 4. Screenshot (magic-bytes check)
     let screenshot = null;
     const file = form.get("screenshot");
@@ -103,22 +114,12 @@ export async function POST(req) {
       screenshot = { bytes, mime };
     }
 
-    const admin = createAdminClient();
-    if (!admin) return fail("not_configured", 503);
-
-    // 5. Rate limit by hashed IP
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-      req.headers.get("x-real-ip") ||
-      "unknown";
-    const ipHash = hashIp(ip);
-    const since = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
-    const { count } = await admin
-      .from("lectio_feedback")
-      .select("id", { count: "exact", head: true })
-      .eq("ip_hash", ipHash)
-      .gte("created_at", since);
-    if ((count ?? 0) >= RATE_LIMIT) return fail("rate_limited", 429);
+    // Reserve the quota atomically, fail closed, and enforce a service-wide send cap.
+    for(const [scope,key] of [["feedback_send_ip",ipHash],["feedback_send_global",hashIp("feedback-global")]]){
+      const allowed=await reserveLimit(admin,scope,key);
+      if(allowed===null)return fail("not_configured",503);
+      if(!allowed)return fail("rate_limited",429);
+    }
 
     // Optional signed-in user reference (still private from other users)
     const user = await getAuthenticatedUser(req).catch(() => null);
