@@ -1,5 +1,6 @@
 "use client";
 import AmbientToggle from "@/components/ambient-audio";
+import {purgeLegacyCalendarConnections} from "@/lib/calendar-client";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Script from "next/script";
 import dynamic from "next/dynamic";
@@ -163,6 +164,7 @@ function SecureSession({client,session,features,welcomeOnEntry}){
 
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
 export default function LectioGate({config,features,configurationError=false,entry="landing"}){
+ useEffect(()=>{purgeLegacyCalendarConnections()},[]);
  const {t}=usePreferences();const cloudConfigured=Boolean(config);
  const [client,setClient]=useState(null),[session,setSession]=useState(undefined),[error,setError]=useState(""),[entryUser,setEntryUser]=useState(null);
  const magicArrival=useRef(false);

@@ -8,7 +8,7 @@ import {Input,Select} from "@/components/ui/input";
 import {createWellbeingReminders,scheduleFor} from "@/lib/wellbeing";
 import {emptyReminder,validReminder,reminderPayload} from "@/lib/reminders";
 const supported=()=>typeof window!=="undefined"&&window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
-const DEFAULT_PREFS={max_per_day:2,quiet_start:"22:00",quiet_end:"08:00",respect_calendar:true,skip_when_done:true,adaptive:true,paused_until:null};
+const DEFAULT_PREFS={max_per_day:2,quiet_start:"22:00",quiet_end:"08:00",skip_when_done:true,adaptive:true,paused_until:null};
 async function subscription(){if(!supported())return null;const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}
 export async function disconnectDevice(client,userId){
  const sub=await subscription();if(!sub)return;
@@ -23,7 +23,7 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
  const lock=useRef(false);
  async function loadPrefs(){
   try{
-   const {data,error}=await client.from("lectio_notification_prefs").select("max_per_day,quiet_start,quiet_end,respect_calendar,skip_when_done,adaptive,paused_until").eq("user_id",user.id).maybeSingle();
+   const {data,error}=await client.from("lectio_notification_prefs").select("max_per_day,quiet_start,quiet_end,skip_when_done,adaptive,paused_until").eq("user_id",user.id).maybeSingle();
    if(!error){if(data)setPrefs({...DEFAULT_PREFS,...data,quiet_start:data.quiet_start?data.quiet_start.slice(0,5):"",quiet_end:data.quiet_end?data.quiet_end.slice(0,5):""});setPrefsReady(true)}
   }catch{}
  }
@@ -32,7 +32,7 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
   await run(async()=>{
    const qs=next.quiet_start&&next.quiet_end?next.quiet_start:null;
    const qe=next.quiet_start&&next.quiet_end?next.quiet_end:null;
-   const {error}=await client.from("lectio_notification_prefs").upsert({user_id:user.id,max_per_day:Number(next.max_per_day)||2,quiet_start:qs,quiet_end:qe,respect_calendar:Boolean(next.respect_calendar),skip_when_done:Boolean(next.skip_when_done),adaptive:Boolean(next.adaptive),paused_until:next.paused_until||null},{onConflict:"user_id"});
+   const {error}=await client.from("lectio_notification_prefs").upsert({user_id:user.id,max_per_day:Number(next.max_per_day)||2,quiet_start:qs,quiet_end:qe,skip_when_done:Boolean(next.skip_when_done),adaptive:Boolean(next.adaptive),paused_until:next.paused_until||null},{onConflict:"user_id"});
    if(error)throw error;
    setMessage(say("Calm notification preferences saved.","Preferencias de notificaciones guardadas."));
   });
@@ -84,7 +84,7 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
  {loaded&&!rows.length&&!form&&<p className="mt-3 text-sm text-muted-foreground">{say("No reminders yet.","Aún no hay recordatorios.")}</p>}
  {prefsReady&&<div className="mt-6 grid gap-3 border-t border-border pt-5">
   <h3 className="font-medium">{say("Calm notifications (low friction)","Notificaciones sin fricción")}</h3>
-  <p className="text-xs text-muted-foreground">{say("Automatically pauses when you already practiced today, during quiet hours, during calendar meetings, or if you need a break.","Se pausan automáticamente si ya avanzaste hoy, en horario de silencio, durante juntas del calendario o si necesitas un descanso.")}</p>
+  <p className="text-xs text-muted-foreground">{say("Automatically pauses when you already practiced today, during quiet hours, or if you need a break.","Se pausan automáticamente si ya avanzaste hoy, en horario de silencio o si necesitas un descanso.")}</p>
   <div className="flex flex-wrap gap-2">
    <Button size="sm" variant="outline" disabled={busy} onClick={()=>savePrefs({paused_until:new Date(Date.now()+24*3600000).toISOString()})}>{say("Pause 24 h","Pausar 24 h")}</Button>
    <Button size="sm" variant="outline" disabled={busy} onClick={()=>savePrefs({paused_until:new Date(Date.now()+3*24*3600000).toISOString()})}>{say("Pause 3 days","Pausar 3 días")}</Button>
@@ -96,7 +96,6 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
    <label className="grid gap-1 text-xs text-muted-foreground">{say("Quiet end","Silencio hasta")}<Input type="time" value={prefs.quiet_end} onChange={e=>setPrefs(p=>({...p,quiet_end:e.target.value}))}/></label>
   </div>
   <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lectio-checkbox" checked={prefs.skip_when_done} onChange={e=>setPrefs(p=>({...p,skip_when_done:e.target.checked}))}/>{say("Skip reminders if I already read today","Omitir si ya leí hoy")}</label>
-  <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lectio-checkbox" checked={prefs.respect_calendar} onChange={e=>setPrefs(p=>({...p,respect_calendar:e.target.checked}))}/>{say("Defer reminders during calendar meetings","Posponer durante juntas del calendario")}</label>
   <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="lectio-checkbox" checked={prefs.adaptive} onChange={e=>setPrefs(p=>({...p,adaptive:e.target.checked}))}/>{say("Slow down automatically after ignored days","Reducir frecuencia automáticamente si hay imprevistos")}</label>
   <Button size="sm" variant="outline" className="w-fit" disabled={busy} onClick={()=>savePrefs({})}>{say("Save calm rules","Guardar reglas")}</Button>
  </div>}
