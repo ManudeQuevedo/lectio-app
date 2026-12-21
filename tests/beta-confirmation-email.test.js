@@ -26,3 +26,12 @@ test("every app-sent email shares the Melior shell",()=>{
   assert.match(html,/<title>[^<]+<\/title>/);
  }
 });
+import {readFileSync,readdirSync} from "node:fs";
+test("latest melior_beta_reserve allows a refresh after 10 minutes, never the old 24 hours",()=>{
+ const dir=new URL("../supabase/migrations/",import.meta.url);
+ const files=readdirSync(dir).filter(f=>readFileSync(new URL(f,dir),"utf8").includes("function public.melior_beta_reserve")).sort();
+ const latest=readFileSync(new URL(files.at(-1),dir),"utf8");
+ assert.match(latest,/r\.status='pending' and r\.sent_at < now\(\)-interval '10 minutes'/);
+ assert.match(latest,/n>5 then return false/);
+ assert.match(latest,/revoke all on function public\.melior_beta_reserve/);
+});
