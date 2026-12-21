@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {ShieldCheck} from "lucide-react";
 import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
+import {MfaEnrollmentDialog} from "@/components/mfa-enrollment-dialog";
 import {usePreferences} from "@/components/preferences";
 export function AdminRedirect(){
  const {language}=usePreferences();
@@ -36,8 +36,7 @@ export function AdminMfaSetup({client,onVerified,onSignOut}){
    if(live.current)setFactor(created);
   })
  }
- async function verify(e){
-  e.preventDefault();const code=String(new FormData(e.currentTarget).get("code")||"").trim();
+ async function verify(code){
   if(!/^\d{6}$/.test(code)||!factor)return;
   await run(async()=>{const {error}=await client.auth.mfa.challengeAndVerify({factorId:factor.id,code});if(error)throw error;if(live.current){setFactor(null);onVerified()}});
  }
@@ -45,15 +44,9 @@ export function AdminMfaSetup({client,onVerified,onSignOut}){
   <ShieldCheck size={28} className="mx-auto text-primary" aria-hidden="true"/>
   <h2 className="auth-heading text-center">{s("Secure administrative access","Protege el acceso administrativo")}</h2>
   <p className="auth-caption text-center">{s("Set up an authenticator to access the administration console. No personal onboarding is required.","Configura un autenticador para acceder a la administración. No necesitas completar el onboarding personal.")}</p>
-  {!factor?<Button disabled={busy} onClick={enroll}>{s("Add authenticator","Añadir autenticador")}</Button>:<form className="grid gap-4" onSubmit={verify}>
-   <p className="text-sm">{s("Scan the QR code with your authenticator app.","Escanea el código QR con tu aplicación autenticadora.")}</p>
-   <img className="mx-auto size-44 bg-white p-2" src={factor.totp.qr_code} alt={s("Authenticator setup QR","QR para configurar autenticador")}/>
-   <details className="text-xs"><summary>{s("Manual setup key","Clave de configuración manual")}</summary><p className="mt-2 break-all font-mono">{factor.totp.secret}</p></details>
-   <label className="grid gap-2 text-sm">{s("Verification code","Código de verificación")}<Input name="code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code"/></label>
-   <Button type="submit" disabled={busy}>{s("Verify and continue","Verificar y continuar")}</Button>
-   <Button type="button" variant="outline" disabled={busy} onClick={()=>run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:factor.id});if(error)throw error;if(live.current)setFactor(null)})}>{s("Cancel setup","Cancelar configuración")}</Button>
-  </form>}
-  {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+  <Button disabled={busy} aria-disabled={Boolean(factor)||undefined} onClick={()=>{if(!factor)enroll()}}>{s("Add authenticator","Añadir autenticador")}</Button>
+  <MfaEnrollmentDialog admin factor={factor} busy={busy} error={error} onVerify={verify} onCancel={()=>run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:factor.id});if(error)throw error;if(live.current)setFactor(null)})}/>
+  {!factor&&error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
   <Button variant="link" disabled={busy} onClick={onSignOut}>{s("Sign out","Cerrar sesión")}</Button>
  </div>
 }

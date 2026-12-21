@@ -3,6 +3,7 @@ import {cloneElement,useEffect,useId,useRef,useState} from "react";
 import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input,Select} from "@/components/ui/input";
+import {MfaEnrollmentDialog} from "@/components/mfa-enrollment-dialog";
 import {usePreferences} from "@/components/preferences";
 import {useEntranceMotion} from "@/components/ui/motion";
 import {normalizeUsername,validUsername,validTotp} from "@/lib/account";
@@ -79,22 +80,16 @@ export function AccountSettings({client,user,features,section}){
  <p className="mb-3 text-sm text-muted-foreground">{verified.length?txt("A second factor is configured.","Hay un segundo factor configurado."):txt("Protect your account with an authenticator app.","Protege tu cuenta con una aplicación de autenticación.")}</p>
  {!profileReady&&<p className="mb-3 text-xs text-muted-foreground">{txt("Activation requires the account security migration so that MFA is enforced on your data.","Para activarlo, aplica la migración de seguridad que protege tus datos con MFA.")}</p>}
  {factors.map(f=><div key={f.id} className="mb-2 flex flex-wrap items-center gap-2 border border-border p-3"><span className="min-w-0 flex-1 break-words text-sm">{factorName(f,txt)} <span className="block text-xs text-muted-foreground">{f.status==="verified"?txt("Verified","Verificado"):txt("Not verified","Sin verificar")}</span></span><Button variant="outline" size="sm" disabled={busy||Boolean(enrollment)} onClick={()=>{if(confirm(txt("Remove this authenticator?","¿Eliminar este autenticador?")))run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:f.id});if(error)throw error;await client.auth.refreshSession();await loadFactors()},txt("Authenticator removed.","Autenticador eliminado."))}}>{txt("Remove","Eliminar")}</Button></div>)}
- {!enrollment&&<Button variant="outline" disabled={busy||!profileReady||!factorsReady} onClick={()=>run(async()=>{const {data,error}=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Lectio "+new Date().toISOString().slice(0,19)});if(error)throw error;setEnrollment(data);await loadFactors()})}>{txt("Add authenticator","Añadir autenticador")}</Button>}
- {enrollment&&<form className="mt-4 grid gap-3" onSubmit={submit(async(v)=>{const code=String(v.code).trim();if(!validTotp(code))throw Error();const {error}=await client.auth.mfa.challengeAndVerify({factorId:enrollment.id,code});if(error)throw error;setEnrollment(null);await loadFactors()},txt("Two-factor authentication enabled.","Autenticación en dos pasos activada."))}>
- <p className="text-sm">{txt("Scan this QR code in your authenticator app, then enter its six-digit code.","Escanea el código QR con tu autenticador y escribe el código de seis dígitos.")}</p>
- {enrollment.totp?.qr_code&&<img className="mx-auto size-44 bg-white p-2" src={enrollment.totp.qr_code} alt={txt("Authenticator setup QR","QR para configurar autenticador")}/>}
- <details className="text-xs"><summary>{txt("Manual setup key","Clave de configuración manual")}</summary><p className="mt-2 break-all font-mono">{enrollment.totp?.secret}</p></details>
- <Label label={txt("Authenticator code","Código de autenticador")}><Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></Label>
- <Button disabled={busy} type="submit">{txt("Verify and enable","Verificar y activar")}</Button>
- <Button disabled={busy} variant="ghost" onClick={()=>run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:enrollment.id});if(error)throw error;setEnrollment(null);await loadFactors()})}>{txt("Cancel setup","Cancelar configuración")}</Button>
- </form>}
+ <Button variant="outline" disabled={busy||!profileReady||!factorsReady} aria-disabled={Boolean(enrollment)||undefined} onClick={()=>{if(!enrollment)run(async()=>{const {data,error}=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Lectio "+new Date().toISOString().slice(0,19)});if(error)throw error;setEnrollment(data);await loadFactors()})}}>{txt("Add authenticator","Añadir autenticador")}</Button>
+ <MfaEnrollmentDialog factor={enrollment} busy={busy} error={failed?message:""} onVerify={code=>run(async()=>{if(!validTotp(code))throw Error();const {error}=await client.auth.mfa.challengeAndVerify({factorId:enrollment.id,code});if(error)throw error;setEnrollment(null);await loadFactors()},txt("Two-factor authentication enabled.","Autenticación en dos pasos activada."))} onCancel={()=>run(async()=>{const {error}=await client.auth.mfa.unenroll({factorId:enrollment.id});if(error)throw error;setEnrollment(null);await loadFactors()})}/>
+
  </section>
  <section className="danger-zone grid gap-3 rounded-[2px] border p-4" hidden={hide("account")}>
   <h3 className="danger-text text-sm font-semibold">{txt("Delete account","Eliminar mi cuenta")}</h3>
   <p className="text-xs leading-relaxed text-muted-foreground">{txt("Permanently delete your account, encrypted data, reflections and reminders. This cannot be undone.","Elimina permanentemente tu cuenta, datos cifrados, reflexiones y recordatorios. Esta acción no se puede deshacer.")}</p>
   <Button type="button" variant="destructive" size="sm" className="w-fit" disabled={busy} onClick={()=>{const typed=prompt(txt(`Type "${user.email}" to confirm permanent deletion:`,`Escribe "${user.email}" para confirmar la eliminación permanente:`));if(typed?.trim().toLowerCase()!==String(user.email||"").toLowerCase())return;run(async()=>{const {data}=await client.auth.getSession();const token=data?.session?.access_token;if(!token)throw Error();const res=await fetch("/api/account",{method:"DELETE",headers:{Authorization:"Bearer "+token}});if(!res.ok)throw Error();await client.auth.signOut({scope:"local"});location.reload()},txt("Account deleted.","Cuenta eliminada."))}}>{txt("Delete my account","Eliminar mi cuenta")}</Button>
  </section>
- {message&&<p role={failed?"alert":"status"} className="sticky bottom-0 border border-border bg-card p-3 text-sm">{message}</p>}
+ {message&&!enrollment&&<p role={failed?"alert":"status"} className="sticky bottom-0 border border-border bg-card p-3 text-sm">{message}</p>}
  </div>
 }
 export function MfaChallenge({client,factors,onVerified,onSignOut}){

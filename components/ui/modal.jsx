@@ -29,7 +29,7 @@ export function Modal({open=true,...props}){
  if(!open&&!present)return null;
  return <ModalDialog {...(open?props:lastOpen.current)} active={open} onExited={onExited}/>;
 }
-function ModalDialog({title,onClose,children,footer,wide=false,contentKey,closeLabel="Close",className,bodyClassName,active,onExited}){
+function ModalDialog({title,onClose,children,footer,wide=false,contentKey,closeLabel="Close",closeDisabled=false,className,bodyClassName,active,onExited}){
  const ref=useRef(null),body=useRef(null),trigger=useRef(null),pressedBackdrop=useRef(false),closeRef=useRef(onClose);
  const titleId=useId();
  closeRef.current=onClose;
@@ -64,14 +64,14 @@ function ModalDialog({title,onClose,children,footer,wide=false,contentKey,closeL
   data-closing={!active||undefined}
   onKeyDownCapture={e=>{if(!active){e.preventDefault();e.stopPropagation()}}}
   onSubmitCapture={e=>{if(!active){e.preventDefault();e.stopPropagation()}}}
-  onCancel={e=>{e.preventDefault();if(active)closeRef.current()}}
-  onPointerDown={e=>{pressedBackdrop.current=active&&e.target===ref.current}}
-  onClick={e=>{if(active&&pressedBackdrop.current&&e.target===ref.current)closeRef.current();pressedBackdrop.current=false}}
+  onCancel={e=>{e.preventDefault();e.stopPropagation();if(active&&!closeDisabled)closeRef.current()}}
+  onPointerDown={e=>{pressedBackdrop.current=active&&!closeDisabled&&e.target===ref.current}}
+  onClick={e=>{if(active&&!closeDisabled&&pressedBackdrop.current&&e.target===ref.current)closeRef.current();pressedBackdrop.current=false}}
   className={cn("lectio-modal fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xl rounded-[2px] border border-border bg-card glass-surface p-0 text-foreground shadow-2xl max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:m-0 max-sm:w-full max-sm:max-w-none",className)}
  >
   <header className="lectio-modal-header flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3.5 sm:px-6 sm:py-4">
    <h2 id={titleId} className="editorial-title min-w-0 break-words text-2xl">{title}</h2>
-   <Button variant="ghost" size="icon" aria-label={closeLabel} disabled={!active} onClick={()=>{if(active)closeRef.current()}}><X/></Button>
+   <Button variant="ghost" size="icon" aria-label={closeLabel} disabled={!active||closeDisabled} onClick={()=>{if(active&&!closeDisabled)closeRef.current()}}><X/></Button>
   </header>
   <div ref={body} inert={!active} className={cn("lectio-modal-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6",!footer&&"max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]",bodyClassName)}>{children}</div>
   {footer&&<footer inert={!active} className="lectio-modal-footer shrink-0 border-t border-border px-5 py-3.5 max-sm:pb-[max(.875rem,env(safe-area-inset-bottom))] sm:px-6">{footer}</footer>}
