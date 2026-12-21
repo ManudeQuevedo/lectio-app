@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Shield, Search, KeyRound, Trash2, MessageSquare, ArrowLeft } from "lucide-react";
+import { Shield, Search, KeyRound, Trash2, MessageSquare, ArrowLeft, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { getSupabase } from "@/lib/supabase";
 import BetaAdminPanel from "@/components/beta-admin-panel";
+
+const MfaChallenge = dynamic(() => import("@/components/account-settings").then(m => m.MfaChallenge), { loading: () => <p role="status" className="text-sm">Cargando…</p> });
 
 export default function AdminConsole({ config }) {
   const [token, setToken] = useState("");
@@ -17,6 +20,8 @@ export default function AdminConsole({ config }) {
   const [lookupEmail, setLookupEmail] = useState("");
   const [foundUser, setFoundUser] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [reauth, setReauth] = useState(null);
+  const [reauthDone, setReauthDone] = useState(false);
 
   const sessionEpoch = useRef(0);
   const activeToken = useRef("");
@@ -49,6 +54,19 @@ export default function AdminConsole({ config }) {
       const overview = await res.json();
       if (epoch === sessionEpoch.current) setData(overview);
     } catch { if (epoch === sessionEpoch.current) { setData(null); setError("No se pudo cargar la consola."); } }
+  }
+
+  async function openReauth() {
+    if (!config) return;
+    setError(""); setReauthDone(false);
+    const { data, error: factorError } = await getSupabase(config).auth.mfa.listFactors();
+    if (factorError) { setError("No se pudo cargar tu autenticación en dos pasos. Intenta de nuevo."); return; }
+    setReauth((data?.totp || []).filter(f => f.status === "verified"));
+  }
+
+  async function signOut() {
+    try { await getSupabase(config).auth.signOut({ scope: "local" }); }
+    finally { window.location.assign("/"); }
   }
 
   async function post(payload) {
@@ -117,9 +135,12 @@ export default function AdminConsole({ config }) {
           <Shield className="text-primary" size={24} />
           <h1 className="editorial-title text-3xl">Melior Admin</h1>
         </div>
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={16} /> Volver a Melior
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft size={16} /> Volver a Melior
+          </Link>
+          {config && token && <Button size="sm" variant="outline" onClick={signOut}><LogOut size={15} /> Cerrar sesión</Button>}
+        </div>
       </div>
 
       <p className="rounded-[2px] border border-border bg-secondary p-4 text-sm text-secondary-foreground">
@@ -127,11 +148,18 @@ export default function AdminConsole({ config }) {
       </p>
 
       {error && <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}{!token && config && <> <Link href="/?auth=signin" className="underline">Iniciar sesión</Link> y después volver a este panel.</>}</p>}
+      {reauth && (
+        <Card className="p-5 mx-auto w-full max-w-md">
+          <MfaChallenge client={getSupabase(config)} factors={reauth} onVerified={() => { setReauth(null); setReauthDone(true); }} onSignOut={signOut} />
+          <Button variant="outline" className="mt-3 w-full" onClick={() => setReauth(null)}>Cancelar</Button>
+        </Card>
+      )}
+      {reauthDone && !reauth && <p role="status" className="rounded-[2px] border border-border bg-card p-3 text-sm">Identidad verificada. Tienes 5 minutos para aprobar o rechazar solicitudes.</p>}
       {msg && <p role="status" className="rounded-[2px] border border-border bg-card p-3 text-sm break-all">{msg}</p>}
 
       {data && (
         <>
-          {data.adminEmail?.trim().toLowerCase()==="support@melior.live" && <BetaAdminPanel config={config} />}
+          {data.adminEmail?.trim().toLowerCase()==="support@melior.live" && <BetaAdminPanel config={config} onReauth={openReauth} />}
           <Card className="p-5 grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-serif text-xl font-semibold">Gestión de cuentas</h2>

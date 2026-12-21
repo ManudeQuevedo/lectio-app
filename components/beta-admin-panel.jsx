@@ -10,9 +10,9 @@ import {getSupabase} from "@/lib/supabase";
 
 const filters=[["verified","Por aprobar"],["pending","Sin verificar"],["inviting","Requiere revisión"],["invited","Invitadas"],["rejected","Rechazadas"]];
 const fmt=value=>value?new Date(value).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"}):"—";
-const errors={forbidden:"Por seguridad, esta acción requiere un código 2FA de los últimos 5 minutos. Cierra sesión, vuelve a entrar con tu código y repite la acción.",unavailable:"No se pudo consultar la beta. Intenta actualizar.",not_verified:"La solicitud ya no está disponible para aprobar.",review_required:"No se pudo confirmar el envío. Revisa Supabase y Resend antes de intentar nuevamente. La solicitud quedó protegida contra duplicados.",invalid_request:"Solicitud inválida.",invalid_rejection_reason:"Selecciona un motivo válido y, si elegiste Otro, escribe una explicación breve."};
+const errors={forbidden:"Por seguridad, esta acción requiere un código 2FA de los últimos 5 minutos. Verifica tu código aquí mismo y repite la acción.",unavailable:"No se pudo consultar la beta. Intenta actualizar.",not_verified:"La solicitud ya no está disponible para aprobar.",review_required:"No se pudo confirmar el envío. Revisa Supabase y Resend antes de intentar nuevamente. La solicitud quedó protegida contra duplicados.",invalid_request:"Solicitud inválida.",invalid_rejection_reason:"Selecciona un motivo válido y, si elegiste Otro, escribe una explicación breve."};
 
-export default function BetaAdminPanel({config}){
+export default function BetaAdminPanel({config,onReauth}){
  const [filter,setFilter]=useState("verified"),[page,setPage]=useState(0),[version,refresh]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[selected,setSelected]=useState(""),[decision,setDecision]=useState("approve"),[reason,setReason]=useState(""),[note,setNote]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[actionError,setActionError]=useState(""),[message,setMessage]=useState("");
  const inFlight=useRef(false),reasonId=useId(),noteId=useId();
  const validRejection=validateBetaRejection(reason,note);
@@ -51,7 +51,7 @@ export default function BetaAdminPanel({config}){
   <div role="group" aria-label="Estado de las solicitudes" className="flex flex-wrap gap-2">{filters.map(([value,label])=><Button key={value} type="button" size="sm" variant={filter===value?"default":"outline"} aria-pressed={filter===value} disabled={busy} onClick={()=>{setFilter(value);setPage(0);setSelected("");setActionError("");setMessage("")}}>{label}</Button>)}</div>
   {message&&<p role="status" className="text-sm break-all">{message}</p>}
   {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-  {actionError&&<p role="alert" className="text-sm text-destructive">{actionError}</p>}
+  {actionError&&<div role="alert" className="grid gap-2 justify-items-start"><p className="text-sm text-destructive">{actionError}</p>{actionError===errors.forbidden&&onReauth&&<Button size="sm" onClick={onReauth}>Verificar con código 2FA</Button>}</div>}
   {filter==="inviting"&&<p className="text-sm text-muted-foreground">Estas solicitudes pueden tener un envío en curso o incierto. Comprueba el historial de Supabase y Resend; no se reenvían automáticamente.</p>}
   <div aria-busy={loading||busy} className="grid gap-2">
    {loading?<p role="status" className="text-sm text-muted-foreground">Cargando solicitudes…</p>:data&&data.rows.length===0?<p className="text-sm text-muted-foreground">No hay solicitudes en este estado.</p>:data?.rows.map(row=><div key={row.email} className="rounded-xl border border-border p-3 grid gap-2">
