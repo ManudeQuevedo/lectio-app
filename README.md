@@ -210,7 +210,7 @@ Una página a la vez.
 
 ### Editorial theme and catalogue
 
-The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Melior book-cover placeholder.
+The interface uses the Luminous Growth palette with serif typography for reading and mono typography for controls and metrics; the login screen uses a gradient background (the old `public/bg.JPG` artwork was unused and removed). Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Melior book-cover placeholder.
 
 
 ## Reading reminders, Google sign-in, and anti-abuse setup
