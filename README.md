@@ -93,7 +93,9 @@ Cada reflexión está diseñada para practicar tres habilidades: comprensión, r
 
 Las primeras tres preguntas son obligatorias para todos los libros. En desarrollo personal, las dos preguntas de aplicación también son obligatorias. Las reflexiones quedan guardadas en Conocimiento y puedes consultarlas o editarlas más adelante.
 
-## Gamificación
+## Gamificación (opcional, apagada por defecto)
+
+La experiencia, los niveles, los rangos, las rachas y los logros se calculan siempre a partir de tus registros, pero **no se muestran** a menos que los actives en Ajustes → Gamificación. Quien atraviesa un momento difícil no debería encontrarse con un "0" que parezca un fracaso: la vista por defecto muestra solo hechos que no bajan (páginas leídas, días activos, reflexiones, libros). La racha tampoco aparece en el resumen del año hasta que llega a 5 días. Apagarla no borra nada.
 
 | Actividad | Experiencia |
 | --- | ---: |
@@ -105,7 +107,7 @@ Las primeras tres preguntas son obligatorias para todos los libros. En desarroll
 | Retomar tras un tropiezo registrado | +10 XP |
 | Intención / gratitud / reflexión nocturna | +5 / +5 / +15 XP al día |
 
-Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continúa con rangos de Explorador, Lector constante, Pensador y Sabio. El panel de progreso muestra tu racha actual, récord de días consecutivos, páginas leídas, reflexiones, reto anual y logros desbloqueados.
+Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continúa con rangos de Explorador, Lector constante, Pensador y Sabio. Con la gamificación activada, el panel de progreso muestra tu racha actual, récord de días consecutivos; siempre muestra páginas leídas, reflexiones, reto anual y logros desbloqueados.
 
 ## Tecnología
 
