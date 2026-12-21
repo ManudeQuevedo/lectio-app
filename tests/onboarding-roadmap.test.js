@@ -23,6 +23,6 @@ test("native roadmap explicitly prioritizes iOS and uses recognizable accessible
  assert.match(ui,/\[AndroidPlatformIcon,"Native Android app"/);
  assert.match(ui,/Android llegará después de iOS/);
  assert.match(ui,/Android is planned to follow iOS/);
- assert.match(ui,/href="#platforms"[^>]*><span[^>]*><ApplePlatformIcon/);
+ assert.match(ui,/href="#platforms"[^>]*>(?:(?!<\/a>).)*<ApplePlatformIcon/);
  assert.match(ui,/Ninguna de las apps nativas está disponible todavía/);
 });

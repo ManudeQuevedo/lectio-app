@@ -148,7 +148,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
       <main className="workspace-loading" aria-busy="true">
         <div className="flex flex-col items-center gap-4 text-center">
           <span className="workspace-spinner" aria-hidden="true" />
-          <p role="status">{say("Opening encrypted vault…", "Abriendo bóveda cifrada…")}</p>
+          <p role="status">{say("Preparing your space…", "Preparando tu espacio…")}</p>
         </div>
       </main>
     );

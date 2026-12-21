@@ -21,6 +21,7 @@ test("only the six public bilingual pages are indexable in sitemap",()=>{
 });
 test("canonical origin is restricted to Melior HTTPS domains",()=>{
  assert.equal(siteOrigin("https://melior.live"),"https://melior.live");
+ assert.equal(DEFAULT_ORIGIN,"https://melior.live");
  for(const value of ["http://melior.live","https://evil.example","https://www.melior.live/beta","https://www.melior.live?x=1"])assert.equal(siteOrigin(value),DEFAULT_ORIGIN);
 });
 test("structured data describes the free invitation beta, not invented reviews",()=>{

@@ -19,3 +19,5 @@ test("service worker excludes private navigation and external covers from cache"
  assert.match(sw,/no-store\|private/);
  assert.doesNotMatch(sw,/covers.openlibrary.org/);
 });
+
+test("CSP is enforced unless explicitly disabled",()=>{const cfg=readFileSync(new URL("../next.config.mjs",import.meta.url),"utf8");assert.match(cfg,/MELIOR_CSP_ENFORCE!=="false"\?"Content-Security-Policy"/)});

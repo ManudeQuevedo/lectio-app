@@ -40,7 +40,7 @@ Los nombres internos de bases de datos, claves de almacenamiento, variables y re
 | --- | --- |
 | Hoy / Today | Elegir una prioridad, practicar hábitos, concentrarte, continuar aprendiendo y escribir. |
 | Conocimiento / Knowledge | Biblioteca, reflexiones de libros, acciones, repaso activo y aprendizajes fuera de los libros. |
-| Compromisos / Commitments | Hasta tres hábitos y tres compromisos activos; pausa, completa o suelta antes de añadir más. |
+| Mi camino / My path | Hasta tres hábitos y tres compromisos activos; pausa, completa o suelta antes de añadir más. |
 | Diario / Journal | Intención de la mañana, gratitud (1–3 cosas), reflexión nocturna, logros cotidianos, control y revisión semanal. |
 | Crecimiento / Growth | Constancia, recuperación, causas registradas, gratitud, virtudes y progreso de lectura. |
 
@@ -93,7 +93,9 @@ Cada reflexión está diseñada para practicar tres habilidades: comprensión, r
 
 Las primeras tres preguntas son obligatorias para todos los libros. En desarrollo personal, las dos preguntas de aplicación también son obligatorias. Las reflexiones quedan guardadas en Conocimiento y puedes consultarlas o editarlas más adelante.
 
-## Gamificación
+## Gamificación (opcional, apagada por defecto)
+
+La experiencia, los niveles, los rangos, las rachas y los logros se calculan siempre a partir de tus registros, pero **no se muestran** a menos que los actives en Ajustes → Gamificación. Quien atraviesa un momento difícil no debería encontrarse con un "0" que parezca un fracaso: la vista por defecto muestra solo hechos que no bajan (páginas leídas, días activos, reflexiones, libros). La racha tampoco aparece en el resumen del año hasta que llega a 5 días. Apagarla no borra nada.
 
 | Actividad | Experiencia |
 | --- | ---: |
@@ -105,7 +107,7 @@ Las primeras tres preguntas son obligatorias para todos los libros. En desarroll
 | Retomar tras un tropiezo registrado | +10 XP |
 | Intención / gratitud / reflexión nocturna | +5 / +5 / +15 XP al día |
 
-Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continúa con rangos de Explorador, Lector constante, Pensador y Sabio. El panel de progreso muestra tu racha actual, récord de días consecutivos, páginas leídas, reflexiones, reto anual y logros desbloqueados.
+Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continúa con rangos de Explorador, Lector constante, Pensador y Sabio. Con la gamificación activada, el panel de progreso muestra tu racha actual, récord de días consecutivos; siempre muestra páginas leídas, reflexiones, reto anual y logros desbloqueados.
 
 ## Tecnología
 
@@ -120,7 +122,7 @@ Cada **150 XP** avanzas un nivel. Tu recorrido comienza como Aprendiz y continú
 | Persistencia | Supabase Auth + PostgreSQL (opcional) · LocalStorage para modo local |
 | PWA | Web App Manifest y Service Worker |
 
-La interfaz editorial usa marfil, tinta, verde bosque y terracota, con modo claro/oscuro, barra lateral compactable animada en desktop, navegación inferior en mobile y traducciones EN/ES. El idioma inicial es inglés. Las preferencias se guardan en el navegador. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
+La interfaz editorial usa la paleta Luminous Growth (jade, menta, dorado, cielo, coral y Deep Ocean) sobre fondos marfil y Deep Ocean, con modo claro/oscuro, barra lateral compactable animada en desktop, navegación inferior en mobile y traducciones EN/ES. El idioma inicial es inglés. Las preferencias se guardan en el navegador. El catálogo necesita internet y devuelve los datos disponibles de cada libro; no incluye la descarga del texto completo.
 
 ## Instalación local
 
@@ -208,7 +210,7 @@ Una página a la vez.
 
 ### Editorial theme and catalogue
 
-The interface uses a slate-ink and paper palette, serif typography for reading and mono typography for controls and metrics. The supplied login artwork is `public/bg.JPG`; the login screen includes a halftone gradient fallback. Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Melior book-cover placeholder.
+The interface uses the Luminous Growth palette with serif typography for reading and mono typography for controls and metrics; the login screen uses a gradient background (the old `public/bg.JPG` artwork was unused and removed). Open Library work search preserves relevance, filters common derivative titles and publishers, and deduplicates work IDs. Catalogue metadata is imperfect, so filtering is best-effort. Missing or failed covers render a Melior book-cover placeholder.
 
 
 ## Reading reminders, Google sign-in, and anti-abuse setup
@@ -313,9 +315,9 @@ separados: un respaldo local no es almacenamiento cifrado.
    esas cuentas antes de reabrir la beta.
 
 ### Movement, wellbeing and ambience
-- Movement and drink entries live in the account-owned state snapshot. The 3D muscle map is schematic and offers educational exercise options, not medical advice.
+- Movement and drink entries live in the account-owned state snapshot. Wellbeing shows workouts, water and reminders first; steps and the 3D muscle map sit in a collapsed "More movement tools" section. The muscle map is schematic and offers educational exercise options, not medical advice. The first-coffee widget was removed (it had no health basis); its stored wake-up entries remain valid.
 - The step sensor is opt-in, approximate, foreground-only, with manual correction; there is no Apple Health or Google Fit connection.
-- Wellbeing onboarding is optional. Age-based step ranges are observational population ranges rather than goals. Medicine reminders use generic labels and only user-entered times. Applying a revised schedule adds missing reminders; manage existing ones separately in Settings. Push notifications require the existing VAPID/server configuration and device permission.
+- Wellbeing onboarding is optional. Age-based step ranges are observational population ranges rather than goals. The medication card is no longer offered to new accounts; accounts that already saved times keep seeing and editing them (generic labels, user-entered times only). Applying a revised schedule adds missing reminders; manage existing ones separately in Settings. Push notifications require the existing VAPID/server configuration and device permission.
 - The 48-second original ambience is generated by `scripts/render-ambient.py`; audio loads on interaction only and pauses when hidden. No additional audio library.
 - Magic links use Supabase email OTP and require the configured magic-link template, allowed redirect URL and email delivery service.
 
@@ -337,7 +339,7 @@ The chart and UI-inspired cards are illustrative, not personal user data.
 ### Public discovery and accessibility
 
 - Indexable Spanish and English pages: `/es`, `/en` and their localized `/privacy` and `/terms` paths. The root retains the existing session gate; its canonical is `/en`.
-- Set `MELIOR_SITE_ORIGIN` to the actual production canonical HTTPS origin if it differs from `https://www.melior.live`. Preview deployments get noindex and an empty sitemap. Production publishes `/robots.txt` and `/sitemap.xml`; submit the latter in Search Console after deployment.
+- Set `MELIOR_SITE_ORIGIN` to the actual production canonical HTTPS origin if it differs from `https://melior.live`. The apex is canonical because `www` redirects to it (a canonical that redirects is ignored by search engines); if you set this variable in Vercel, it must match. Preview deployments get noindex and an empty sitemap. Production publishes `/robots.txt` and `/sitemap.xml`; submit the latter in Search Console after deployment.
 - Public metadata, Open Graph images and structured data are localized. No fabricated reviews or private workspace records are published.
 - Keyboard skip links, semantic landmarks, chart data and product-film transcript are available in both languages. All Supabase email templates include a main landmark; reapply the updated HTML in the hosted Auth email editor after merge.
 - Run `npm test` for regression checks. Before promoting the deployment, run a browser accessibility audit on both languages and themes at desktop and mobile widths, and verify keyboard navigation, the social cards, canonical URLs, robots and sitemap.

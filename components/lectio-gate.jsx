@@ -17,8 +17,8 @@ import {afterNextPaint,readLoginFields,authenticatePassword,authenticateMagicLin
 import {animateAuthStep} from "@/lib/auth-step-motion";
 import {markEntryIntent,clearEntryIntent,consumeEntryIntent} from "@/lib/entry-motion";
 import {stripAuthQuery} from "@/lib/workspace-routes";
-function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>}
-function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Conectando con Melior…")}</p>}
+function WorkspacePending(){const {t}=usePreferences();return <WorkspaceLoading><p role="status">{t("Preparando tu espacio…")}</p></WorkspaceLoading>}
+function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Preparando tu espacio…")}</p>}
 // Keep authenticated code out of the anonymous login's initial module graph.
 const Landing=dynamic(()=>import("@/components/landing"),{loading:WorkspacePending});
 const Account=dynamic(()=>import("@/components/authenticated-account"),{loading:WorkspacePending});
@@ -182,7 +182,7 @@ function SecureSession({client,session,features,welcomeOnEntry}){
  if(status==="admin-enroll")return <Frame><AdminMfaSetup client={client} onVerified={()=>setRetry(n=>n+1)} onSignOut={signOut}/></Frame>;
  if(status==="allowed")return <Account client={client} user={session.user} features={features} welcomeOnEntry={welcomeOnEntry}/>;
  if(status==="challenge")return <Frame><MfaChallenge key={factors.map(f=>f.id).join(",")} client={client} factors={factors} onVerified={()=>setRetry(n=>n+1)} onSignOut={signOut}/></Frame>;
- return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Conectando con Melior…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setCheck(null);setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
+ return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Preparando tu espacio…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setCheck(null);setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
 }
 
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
@@ -207,7 +207,9 @@ export default function LectioGate({config,features,configurationError=false,ent
  if(configurationError)return <WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>;
  if(!cloudConfigured)return process.env.NODE_ENV==="production"?(entry==="landing"?<Landing/>:<WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>):entry==="landing"?<Landing local/>:<Lectio/>;
  if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
- if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>;
+ // While the session is being checked, visitors without a saved session already get the server-rendered landing (no spinner, crawlable);
+ // returning users (data-session hint set before paint) keep the spinner so the landing never flashes before their workspace.
+ if(!client||session===undefined)return entry==="landing"?<><div className="landing-pending"><Landing/></div><div className="session-pending"><WorkspaceLoading><p role="status">{t("Preparando tu espacio…")}</p></WorkspaceLoading></div></>:<WorkspaceLoading><p role="status">{t("Preparando tu espacio…")}</p></WorkspaceLoading>;
  return session?<SecureSession key={session.user.id} client={client} session={session} features={features} welcomeOnEntry={entryUser===session.user.id}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={false} client={client} features={features} onAuthenticated={acceptSession}/>;
 }
 

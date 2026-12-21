@@ -70,10 +70,10 @@ export default function YearRecap({ state, onChange, year = new Date().getFullYe
           <p className="text-xs text-muted-foreground">{say("Reflections", "Reflexiones")}</p>
           <p className="mt-1 font-sans text-2xl font-semibold font-tabular">{recap.reflectionsCount}</p>
         </div>
-        <div className="rounded-[2px] bg-secondary p-3">
+        {recap.bestYearStreak>=5&&<div className="rounded-[2px] bg-secondary p-3">
           <p className="text-xs text-muted-foreground">{say("Best streak", "Mejor racha")}</p>
           <p className="mt-1 font-sans text-2xl font-semibold font-tabular">{recap.bestYearStreak}d</p>
-        </div>
+        </div>}
       </div>
 
       {/* Mini monthly rhythm chart */}

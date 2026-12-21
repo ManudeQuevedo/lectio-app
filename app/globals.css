@@ -630,7 +630,7 @@ body{
 .landing-nav-actions button{display:grid;place-items:center;width:40px;height:42px;border-radius:10px;font-size:.8rem;font-weight:650}.landing-nav-actions button:hover{background:var(--muted)}
 .landing-nav-actions .landing-signin{width:132px;padding-inline:8px;transform:none;font-size:.83rem}.landing-nav-actions .landing-menu-trigger{display:none}
 .landing-mobile-menu{display:none}
-.landing-hero{min-height:min(660px,calc(100svh - var(--landing-nav-height)));padding:clamp(54px,8vw,110px) 0;gap:clamp(32px,6vw,84px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.landing-hero{min-height:min(660px,calc(100svh - var(--landing-nav-height)));padding:clamp(54px,8vw,110px) 0 clamp(36px,5vw,70px);gap:clamp(32px,6vw,84px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
 .landing-hero .launch-heading h1{font-size:clamp(3.5rem,5.5vw,5.7rem)}.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px}.landing-text-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9rem}
 .landing-hero .launch-heading .hero-beta{font-size:.79rem;margin:16px 0 0}
 .growth-illustration{padding:clamp(18px,3vw,30px);margin:0;border:1px solid var(--border);border-radius:26px;background:linear-gradient(145deg,var(--glass-highlight),transparent 75%),color-mix(in srgb,var(--card) 77%,transparent);box-shadow:0 26px 70px -30px #216b6755,var(--lift-shadow);min-width:0}
@@ -789,37 +789,40 @@ body{
  position:absolute;left:50%;top:50%;width:clamp(130px,30vmin,245px);aspect-ratio:1;
  transform:translate(-50%,-50%);border-radius:50%;
  background:conic-gradient(from 25deg,var(--halo-mint),var(--halo-sky),var(--halo-gold),var(--halo-coral),var(--halo-mint));
- mask-image:radial-gradient(circle,transparent 52%,#0004 56%,#000 61%,#0008 65%,transparent 71%);
- box-shadow:0 0 38px var(--halo-mint);
+ mask-image:radial-gradient(circle,transparent 44%,#0003 52%,#000 62%,#0006 70%,transparent 78%);
+ filter:blur(7px) saturate(1.1);
+ box-shadow:0 0 90px 24px color-mix(in srgb,var(--halo-mint) 55%,transparent);
  pointer-events:none;
 }
+.melior-entry-orbit::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--halo-center) 85%,transparent) 0%,transparent 70%);filter:blur(14px)}
 .melior-entry-mark{position:relative;width:clamp(56px,11vmin,86px);pointer-events:none}
 .melior-entry-mark .melior-vector{width:100%}
-.melior-entry-halo[data-stage=gather] .melior-entry-veil{animation:melior-halo-gather .38s ease-out both}
-.melior-entry-halo[data-stage=gather] .melior-entry-orbit{animation:melior-halo-form .38s ease-out both}
-.melior-entry-halo[data-stage=gather] .melior-entry-mark{animation:melior-halo-gather .38s ease-out both}
-.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-veil{animation:melior-halo-reveal 1.4s cubic-bezier(.45,.08,.21,1) both}
-.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-orbit{animation:melior-halo-expand 1.4s cubic-bezier(.45,.08,.21,1) both}
-.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-mark{animation:melior-halo-mark 1.4s ease both}
+.melior-entry-halo[data-stage=gather] .melior-entry-veil{animation:melior-halo-gather .5s ease-out both}
+.melior-entry-halo[data-stage=gather] .melior-entry-orbit{animation:melior-halo-form .5s ease-out both,melior-halo-breathe 2.6s ease-in-out .5s infinite}
+.melior-entry-halo[data-stage=gather] .melior-entry-mark{animation:melior-halo-gather .5s ease-out both}
+.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-veil{animation:melior-halo-reveal 2.1s cubic-bezier(.4,.05,.2,1) both}
+.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-orbit{animation:melior-halo-expand 2.1s cubic-bezier(.35,.05,.2,1) both}
+.melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-mark{animation:melior-halo-mark 2.1s ease both}
 @supports(mask-image:radial-gradient(circle,transparent,#000)){
  .melior-entry-halo:is([data-stage=reveal],[data-stage=arrive]) .melior-entry-veil{
-  mask-image:radial-gradient(circle at center,transparent var(--melior-halo-radius),#000 calc(var(--melior-halo-radius) + 11vmax));
+  mask-image:radial-gradient(circle at center,transparent var(--melior-halo-radius),#000 calc(var(--melior-halo-radius) + 34vmax));
  }
 }
 @keyframes melior-halo-gather{from{opacity:0}to{opacity:1}}
-@keyframes melior-halo-form{from{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-45deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}}
+@keyframes melior-halo-form{from{opacity:0;transform:translate(-50%,-50%) scale(.72)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes melior-halo-breathe{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.92}50%{transform:translate(-50%,-50%) scale(1.07);opacity:1}}
 @keyframes melior-halo-reveal{
  0%,24%{--melior-halo-radius:-12vmax;opacity:1}
  78%{--melior-halo-radius:72vmax;opacity:1}
  100%{--melior-halo-radius:85vmax;opacity:0}
 }
 @keyframes melior-halo-expand{
- 0%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
- 24%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(38deg)}
- 82%{opacity:.8;transform:translate(-50%,-50%) scale(7) rotate(140deg)}
- 100%{opacity:0;transform:translate(-50%,-50%) scale(10) rotate(160deg)}
+ 0%{opacity:.9;transform:translate(-50%,-50%) scale(1)}
+ 22%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+ 80%{opacity:.55;transform:translate(-50%,-50%) scale(7.5)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(11)}
 }
-@keyframes melior-halo-mark{0%,20%{opacity:1;transform:scale(1)}46%,100%{opacity:0;transform:scale(.86)}}
+@keyframes melior-halo-mark{0%,22%{opacity:1;transform:scale(1)}55%,100%{opacity:0;transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.melior-entry-halo{display:none!important}}
 
 /* Workspace chrome: controls float on the canvas, not inside a top bar. */
@@ -1058,3 +1061,8 @@ body:has(.mfa-enrollment-modal[open]){overflow:hidden}
  .lectio-modal.mfa-enrollment-modal[open]{animation-name:melior-modal-enter}
  .lectio-modal.mfa-enrollment-modal[open][data-closing=true]{animation-name:melior-modal-exit}
 }
+
+/* Root gate: landing for visitors, spinner for returning sessions while auth resolves. */
+html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pending{display:none}
+
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}.hero-chips li{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:color-mix(in srgb,var(--card,#fff) 60%,transparent)}
