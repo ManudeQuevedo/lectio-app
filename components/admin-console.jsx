@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Shield, Search, KeyRound, Trash2, MessageSquare, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -18,38 +18,41 @@ export default function AdminConsole({ config }) {
   const [foundUser, setFoundUser] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  const sessionEpoch = useRef(0);
+  const activeToken = useRef("");
   useEffect(() => {
-    if (!config) {
-      setError("Configuración de Supabase no disponible.");
-      return;
-    }
+    if (!config) { setError("Configuración de Supabase no disponible."); return; }
     const client = getSupabase(config);
-    client.auth.getSession().then(({ data: s }) => {
-      const access = s?.session?.access_token || "";
-      if (!access) {
-        setError("Inicia sesión primero con una cuenta de administrador.");
-        return;
-      }
-      setToken(access);
-      loadOverview(access);
-    });
+    let live = true;
+    const accept = (session) => {
+      if (!live) return;
+      const access = session?.access_token || "";
+      if (access && activeToken.current === access) return;
+      activeToken.current = access;
+      const epoch = ++sessionEpoch.current;
+      setToken(access); setData(null); setFoundUser(null); setLookupEmail(""); setMsg(""); setBusy(false);
+      if (!access) { setError("Inicia sesión primero con una cuenta de administrador."); return; }
+      void loadOverview(access, epoch);
+    };
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => accept(session));
+    const start = sessionEpoch.current;
+    client.auth.getSession().then(({data}) => { if (live && sessionEpoch.current === start) accept(data?.session); });
+    return () => { live = false; sessionEpoch.current++; activeToken.current = ""; subscription.unsubscribe(); };
   }, [config]);
 
-  async function loadOverview(access = token) {
+  async function loadOverview(access = activeToken.current, epoch = sessionEpoch.current) {
     setError("");
-    const res = await fetch("/api/admin", { headers: { Authorization: `Bearer ${access}` } });
-    if (res.status === 403) {
-      setError("No tienes permisos de administrador.");
-      return;
-    }
-    if (!res.ok) {
-      setError("No se pudo cargar la consola.");
-      return;
-    }
-    setData(await res.json());
+    try {
+      const res = await fetch("/api/admin", { headers: { Authorization: `Bearer ${access}` }, cache:"no-store" });
+      if (epoch !== sessionEpoch.current) return;
+      if (!res.ok) { setData(null); setFoundUser(null); setError(res.status === 403 ? "Acceso reservado a la cuenta autorizada con autenticación en dos pasos. Verifica tu identidad e inténtalo de nuevo." : "No se pudo cargar la consola."); return; }
+      const overview = await res.json();
+      if (epoch === sessionEpoch.current) setData(overview);
+    } catch { if (epoch === sessionEpoch.current) { setData(null); setError("No se pudo cargar la consola."); } }
   }
 
   async function post(payload) {
+    const epoch = sessionEpoch.current;
     setBusy(true);
     setMsg("");
     setError("");
@@ -60,13 +63,14 @@ export default function AdminConsole({ config }) {
         body: JSON.stringify(payload)
       });
       const json = await res.json().catch(() => ({}));
+      if (epoch !== sessionEpoch.current) return null;
       if (!res.ok) throw Error(json.error || "Error");
       return json;
     } catch (e) {
-      setError(e.message);
+      if (epoch === sessionEpoch.current) setError(e.message);
       return null;
     } finally {
-      setBusy(false);
+      if (epoch === sessionEpoch.current) setBusy(false);
     }
   }
 
@@ -83,7 +87,7 @@ export default function AdminConsole({ config }) {
     if (!confirm(`¿Enviar enlace para restablecer contraseña a ${email}?`)) return;
     const res = await post({ action: "reset_password", email });
     if (res?.ok) {
-      setMsg(res.recoveryLink ? `Enlace generado: ${res.recoveryLink}` : `Enlace de recuperación enviado a ${email}.`);
+      setMsg(`Enlace de recuperación enviado a ${email}.`);
     }
   }
 

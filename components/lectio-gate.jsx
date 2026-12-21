@@ -205,7 +205,7 @@ export default function LectioGate({config,features,configurationError=false,ent
   return()=>{live=false;subscription?.unsubscribe()};
  },[cloudConfigured,config]);
  if(configurationError)return <WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>;
- if(!cloudConfigured)return entry==="landing"?<Landing local/>:<Lectio/>;
+ if(!cloudConfigured)return process.env.NODE_ENV==="production"?(entry==="landing"?<Landing/>:<WorkspaceLoading error><ConfigurationError/></WorkspaceLoading>):entry==="landing"?<Landing local/>:<Lectio/>;
  if(error)return <WorkspaceLoading error><p role="alert">{t(error)}</p><Button variant="outline" onClick={()=>location.reload()}>{t("Reintentar")}</Button></WorkspaceLoading>;
  if(!client||session===undefined)return <WorkspaceLoading><p role="status">{t("Conectando con Melior…")}</p></WorkspaceLoading>;
  return session?<SecureSession key={session.user.id} client={client} session={session} features={features} welcomeOnEntry={entryUser===session.user.id}/>:entry==="landing"?<Landing/>:<Login key={entry} initialSignup={false} client={client} features={features} onAuthenticated={acceptSession}/>;
