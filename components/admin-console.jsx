@@ -123,7 +123,7 @@ export default function AdminConsole({ config }) {
       </div>
 
       <p className="rounded-[2px] border border-border bg-secondary p-4 text-sm text-secondary-foreground">
-        Privacidad estricta: esta consola no tiene acceso a libros, reflexiones, calendarios ni bóvedas de cifrado. Solo permite buscar cuentas por correo exacto para restablecer contraseña, eliminar cuentas dar seguimiento a comentarios y gestionar solicitudes de beta.
+        Privacidad estricta: esta consola no tiene acceso a libros, reflexiones, calendarios ni bóvedas de cifrado. Solo permite buscar cuentas por correo exacto (para restablecer contraseña o eliminarlas), dar seguimiento a comentarios y gestionar solicitudes de beta.
       </p>
 
       {error && <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}{!token && config && <> <Link href="/?auth=signin" className="underline">Iniciar sesión</Link> y después volver a este panel.</>}</p>}
