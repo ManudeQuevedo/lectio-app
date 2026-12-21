@@ -16,5 +16,5 @@ jobs:
           node-version: '24'
       - run: npm install --ignore-scripts
       - run: npm audit --omit=dev --audit-level=high
-      - run: node --test tests/account-isolation.test.js tests/cloud-state.test.js tests/crypto.test.js tests/api-security.test.js tests/beta-admin.test.js tests/security-headers.test.js tests/feedback.test.js tests/wellbeing.test.js tests/supabase-secret-env.test.js
+      - run: npm test
       - run: npm run build

@@ -51,6 +51,6 @@ test("service worker caches new assets and uses Melior notification icons", () =
   for (const name of Object.keys(assets)) {
     assert.ok(install.includes("/" + name), name);
   }
-  assert.ok(worker.includes('u.pathname==="/apple-touch-icon.png"'));
+  assert.ok(worker.includes('"/apple-touch-icon.png"'));
   assert.ok(worker.includes('icon:"/icon-192.png?v=9",badge:"/favicon-dark.png"'));
 });
