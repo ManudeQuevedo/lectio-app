@@ -16,6 +16,8 @@ export function MedicationSchedule({state,onChange}){
  const {language}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a;
  const current=state.wellbeing||state.onboarding?.wellbeing||defaultWellbeing();
  const times=Array.isArray(current.medications)?current.medications:[];
+ // Medication times are no longer offered to new users (outside a personal organizer's scope); existing times stay visible and editable.
+ if(!times.length)return null;
  function save(nextTimes){
   const next={...defaultWellbeing(),...current,medications:nextTimes};
   if(!validWellbeing(next))return;
