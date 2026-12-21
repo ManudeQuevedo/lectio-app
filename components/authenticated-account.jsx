@@ -107,7 +107,7 @@ useEffect(()=>{
  if(!welcomeStage)return;
  if(welcomeStage==="reveal"||welcomeStage==="arrive")window.scrollTo(0,0);
  const advance=()=>setWelcomeStage(welcomeStage==="gather"?"reveal":null);
- const timer=setTimeout(advance,welcomeStage==="gather"?380:1450);
+ const timer=setTimeout(advance,welcomeStage==="gather"?500:2150);
  const media=window.matchMedia?.("(prefers-reduced-motion: reduce)");
  const reduce=()=>{if(media?.matches)setWelcomeStage(null)};
  media?.addEventListener?.("change",reduce);
