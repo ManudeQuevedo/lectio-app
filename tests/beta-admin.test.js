@@ -40,8 +40,9 @@ test("both admin endpoints gate database operations behind server authorization"
  const route=readFileSync(new URL("../app/api/admin/beta/route.js",import.meta.url),"utf8");
  for(const method of ["GET","POST"]){
  const body=route.split("export async function "+method+"(req)")[1].split("export async function")[0];
- assert.ok(body.indexOf("requireAdmin(req)")>=0);
- assert.ok(body.indexOf("requireAdmin(req)")<body.indexOf("createAdminClient()"));
+ const gate=method==="GET"?"requireAdmin(req)":"requireAdminSession(req)";
+ assert.ok(body.indexOf(gate)>=0);
+ assert.ok(body.indexOf(gate)<body.indexOf("createAdminClient()"));
  }
  assert.match(route,/req\.headers\.get\("origin"\)!==new URL\(req\.url\)\.origin/);
 });

@@ -1,4 +1,5 @@
-import { createAdminClient, requireAdmin, sameOrigin, supabaseEnv } from "@/lib/server-auth";
+import { createAdminClient, requireAdmin, requireAdminSession, recentAuthentication, sameOrigin } from "@/lib/server-auth";
+import {readBoundedBody} from "@/lib/api-security";
 import { FEEDBACK_BUCKET, FEEDBACK_STATUSES } from "@/lib/feedback";
 
 export const runtime = "nodejs";
@@ -9,7 +10,7 @@ const json = (data, status = 200) => Response.json(data, { status, headers: HEAD
 
 /**
  * Privacy-by-design Admin API.
- * Strictly restricted to emails listed in LECTIO_ADMIN_EMAILS.
+ * Restricted to the configured, verified support account with MFA.
  * NEVER reads or exposes user reading state, reflections, vault keys, or calendars.
  * Allowed actions:
  *   - GET: summary counts + feedback list (with short-lived signed screenshot URLs) + audit trail
@@ -46,13 +47,15 @@ export async function GET(req) {
 
 export async function POST(req) {
   if (!sameOrigin(req)) return json({ error: "Forbidden" }, 403);
-  const adminUser = await requireAdmin(req);
-  if (!adminUser) return json({ error: "Forbidden" }, 403);
+  const session = await requireAdminSession(req);
+  if (!session) return json({ error: "Forbidden" }, 403);
+  const adminUser=session.user;
   const admin = createAdminClient();
   if (!admin) return json({ error: "Service unavailable" }, 503);
 
   try {
-    const body = await req.json();
+    if (!req.headers.get("content-type")?.startsWith("application/json")) return json({error:"Invalid request"},400);
+    const body = JSON.parse((await readBoundedBody(req,8192)).toString("utf8"));
     const { action } = body || {};
 
     if (action === "lookup") {
@@ -66,23 +69,19 @@ export async function POST(req) {
     }
 
     if (action === "reset_password") {
+      if (!recentAuthentication(session.claims)) return json({error:"Vuelve a iniciar sesión y verificar tu autenticador antes de enviar la recuperación."},403);
       const email = String(body.email || "").trim().toLowerCase();
       if (!email || !email.includes("@")) return json({ error: "Introduce un correo válido." }, 400);
-      const { url } = supabaseEnv();
-      const origin = new URL(req.url).origin;
+      const origin = new URL(process.env.MELIOR_BETA_ORIGIN||"https://melior.live").origin;
+      // Recovery credentials must NEVER be returned to an administrator.
       const { error } = await admin.auth.resetPasswordForEmail(email, { redirectTo: origin + "/" });
-      if (error) {
-        // Fallback: generate recovery link for manual delivery only if needed
-        const gen = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo: origin + "/" } });
-        if (gen.error) return json({ error: "No se pudo enviar el enlace de recuperación." }, 500);
-        await admin.from("lectio_admin_audit").insert({ admin_email: adminUser.email, action: "password_reset", target: email });
-        return json({ ok: true, recoveryLink: gen.data?.properties?.action_link || null, supabaseUrl: url ? true : false });
-      }
+      if (error) return json({ error: "No se pudo enviar el enlace de recuperación." }, 502);
       await admin.from("lectio_admin_audit").insert({ admin_email: adminUser.email, action: "password_reset", target: email });
       return json({ ok: true });
     }
 
     if (action === "delete_account") {
+      if (!recentAuthentication(session.claims)) return json({error:"Vuelve a iniciar sesión y verificar tu autenticador antes de eliminar una cuenta."},403);
       const userId = String(body.userId || "").trim();
       const confirmEmail = String(body.email || "").trim().toLowerCase();
       if (!userId || !confirmEmail) return json({ error: "Faltan datos de confirmación." }, 400);

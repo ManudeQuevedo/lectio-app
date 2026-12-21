@@ -17,9 +17,9 @@ import { loadDeviceKey, saveDeviceKey, forgetDeviceKey } from "@/lib/vault-store
 
 /**
  * End-to-end encryption gate.
- * - If the `lectio_vault` table does not exist yet (migration not applied),
- *   it passes `cipher={null}` so existing deployments keep working seamlessly.
- * - Otherwise, the user sets up or unlocks their AES-256-GCM key locally.
+ * - Vault verification always fails closed. A missing migration must not
+ *   expose or persist personal data.
+ * - The user sets up or unlocks their AES-256-GCM key locally.
  * - The unwrapped key is cached as a non-extractable CryptoKey in IndexedDB.
  */
 export default function VaultGate({ client, user, onSignOut, children }) {
@@ -56,15 +56,9 @@ export default function VaultGate({ client, user, onSignOut, children }) {
         setStatus("unlock");
       } catch (e) {
         if (!live) return;
-        // If the vault migration hasn't been applied yet, do not block the app.
-        const msg = String(e?.message || e?.code || "");
-        if (msg.includes("42P01") || msg.includes("lectio_vault") || msg.includes("PGRST205")) {
-          setCipher(null);
-          setStatus("ready");
-        } else {
-          setError(say("Could not check your encryption vault.", "No se pudo verificar tu bóveda de cifrado."));
-          setStatus("error");
-        }
+        setCipher(null);
+        setError(say("Could not check your encryption vault. No personal data was opened. Try again later.", "No se pudo verificar tu bóveda. No se abrieron datos personales. Intenta de nuevo más tarde."));
+        setStatus("error");
       }
     })();
     return () => {
@@ -79,7 +73,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
     const pass = String(f.get("passphrase") || "");
     const confirm = String(f.get("confirm") || "");
     if (!validPassphrase(pass)) {
-      setError(say("Use at least 10 characters for your encryption passphrase.", "Usa al menos 10 caracteres para tu clave de cifrado."));
+      setError(say("Use at least 16 characters for your encryption passphrase. Prefer four or more random words.", "Usa al menos 16 caracteres para tu clave de cifrado. Prefiere cuatro o más palabras al azar."));
       return;
     }
     if (pass !== confirm) {
@@ -91,7 +85,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
       const { record, recoveryKey: rk, key } = await createVault(pass);
       await createVaultRecord(client, user.id, record);
       const locked = await lockDown(key);
-      await saveDeviceKey(user.id, locked, language);
+      await saveDeviceKey(user.id, locked, language).catch(()=>{});
       setVault(record);
       setCipher(makeCipher(locked));
       setRecoveryKey(rk);
@@ -107,7 +101,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
     e.preventDefault();
     setError("");
     const f = new FormData(e.currentTarget);
-    const secret = String(f.get("secret") || "").trim();
+    const secret = String(f.get("secret") || "");
     if (!secret) return;
     if (mode === "recovery" && !validRecoveryKey(secret)) {
       setError(say("Check your 32-character recovery key.", "Revisa tu clave de recuperación de 32 caracteres."));
@@ -120,7 +114,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
           ? await unlockWithRecovery(vault, secret, true)
           : await unlockWithPassphrase(vault, secret, true);
       const locked = await lockDown(key);
-      await saveDeviceKey(user.id, locked, language);
+      await saveDeviceKey(user.id, locked, language).catch(()=>{});
       setCipher(makeCipher(locked));
       setStatus("ready");
     } catch {
@@ -147,7 +141,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
     if (onSignOut) await onSignOut();
   }
 
-  if (status === "ready") return children(cipher);
+  if (status === "ready" && cipher) return children(cipher);
 
   if (status === "checking") {
     return (
@@ -188,26 +182,26 @@ export default function VaultGate({ client, user, onSignOut, children }) {
             </h2>
             <p className="auth-caption mt-2 text-center text-muted-foreground">
               {say(
-                "Create a private passphrase. Not even an administrator can read your books, reflections or plans.",
-                "Crea una clave privada. Ni siquiera un administrador podrá leer tus libros, reflexiones o planes."
+                "Create a private passphrase. Your books, reflections and plans are encrypted on this device before they are stored on Melior. Keep the passphrase and recovery key safe.",
+                "Crea una clave privada. Tus libros, reflexiones y planes se cifran en este dispositivo antes de guardarse en Melior. Protege tu clave y la de recuperación."
               )}
             </p>
             <form onSubmit={handleSetup} className="mt-6 grid gap-4">
               <label className="grid gap-1.5 text-sm">
                 {say("Encryption passphrase", "Clave de cifrado")}
-                <Input name="passphrase" type="password" minLength={10} maxLength={256} required autoComplete="new-password" />
-                <span className="text-xs text-muted-foreground">{say("At least 10 characters.", "Al menos 10 caracteres.")}</span>
+                <Input name="passphrase" type="password" minLength={16} maxLength={256} required autoComplete="new-password" />
+                <span className="text-xs text-muted-foreground">{say("At least 16 characters; four random words or more.", "Al menos 16 caracteres; cuatro palabras al azar o más.")}</span>
               </label>
               <label className="grid gap-1.5 text-sm">
                 {say("Confirm passphrase", "Confirmar clave")}
-                <Input name="confirm" type="password" minLength={10} maxLength={256} required autoComplete="new-password" />
+                <Input name="confirm" type="password" minLength={16} maxLength={256} required autoComplete="new-password" />
               </label>
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <Button type="submit" disabled={busy}>
                 {busy ? say("Securing…", "Cifrando…") : say("Create vault", "Crear bóveda")}
               </Button>
-              <Button type="button" variant="ghost" disabled={busy} onClick={() => { setCipher(null); setStatus("ready"); }}>
-                {say("Skip for now", "Configurar después")}
+              <Button type="button" variant="ghost" disabled={busy} onClick={handleSignOut}>
+                {say("Sign out", "Cerrar sesión")}
               </Button>
             </form>
           </>
