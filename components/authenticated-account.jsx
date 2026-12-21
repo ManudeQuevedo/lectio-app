@@ -14,7 +14,6 @@ import {entryMotionAllowed} from "@/lib/entry-motion";
 import Lectio from "@/components/lectio";
 import VaultGate from "@/components/vault-gate";
 import {forgetDeviceKey} from "@/lib/vault-store";
-import {purgeLegacyCalendarConnections} from "@/lib/calendar-client";
 import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import WorkspaceLoading from "@/components/workspace-loading";
