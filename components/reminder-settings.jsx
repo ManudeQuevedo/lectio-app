@@ -5,7 +5,7 @@ import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Input,Select} from "@/components/ui/input";
-import {createWellbeingReminders,scheduleFor} from "@/lib/wellbeing";
+import {createWellbeingReminders,scheduleFor,readPrivateReminders} from "@/lib/wellbeing";
 import {emptyReminder,validReminder,reminderPayload} from "@/lib/reminders";
 const supported=()=>typeof window!=="undefined"&&window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const DEFAULT_PREFS={max_per_day:2,quiet_start:"22:00",quiet_end:"08:00",skip_when_done:true,adaptive:true,paused_until:null};
@@ -17,7 +17,7 @@ export async function disconnectDevice(client,userId){
  const removed=await sub.unsubscribe();if(error&&!removed)throw error;
 }
 function decode(key){return Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-key.length%4)%4)),c=>c.charCodeAt(0))}
-export default function ReminderSettings({client,user,vapidKey,wellbeing}){
+export default function ReminderSettings({client,user,vapidKey,wellbeing,cipher}){
  const {language}=usePreferences(),en=language==="en",say=(a,b)=>en?a:b;
  const [rows,setRows]=useState([]),[form,setForm]=useState(null),[device,setDevice]=useState("loading"),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[loaded,setLoaded]=useState(false),[prefs,setPrefs]=useState(DEFAULT_PREFS),[prefsReady,setPrefsReady]=useState(false);
  const lock=useRef(false);
@@ -38,9 +38,9 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
   });
  }
  async function load(){
-  const {data,error}=await client.from("lectio_reminders").select("*").eq("user_id",user.id).order("at_time");
-  if(error){setMessage(say("Reminders are not available yet. Try again later.","Los recordatorios aún no están disponibles. Intenta más tarde."));return}
-  setRows(data||[]);setLoaded(true);
+  try{setRows(await readPrivateReminders(client,user.id,cipher));setLoaded(true)}
+  catch{setLoaded(false);setRows([]);setMessage(say("Could not open private reminders. Try again later.","No se pudieron abrir los recordatorios privados. Intenta más tarde."));}
+
  }
  useEffect(()=>{let live=true;load();loadPrefs();(async()=>{try{
   if(!supported()){if(live)setDevice("unsupported");return}
@@ -63,7 +63,7 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
  });}
  async function disable(){await run(async()=>{await disconnectDevice(client,user.id);setDevice("off")})}
  async function save(e){e.preventDefault();if(!form||!validReminder(form)){setMessage(say("Check your schedule and dates.","Revisa el horario y las fechas."));return}
- await run(async()=>{const payload=reminderPayload(form);
+ await run(async()=>{const payload=reminderPayload(form);payload.title=await cipher.encryptText(payload.title);
  const q=form.id?client.from("lectio_reminders").update(payload).eq("id",form.id).eq("user_id",user.id):client.from("lectio_reminders").insert({...payload,user_id:user.id});
  const {error}=await q;if(error)throw error;setForm(null);await load()})}
  async function update(row,remove=false){await run(async()=>{const query=remove?client.from("lectio_reminders").delete():client.from("lectio_reminders").update({active:!row.active});const {error}=await query.eq("id",row.id).eq("user_id",user.id);if(error)throw error;await load()})}
@@ -79,7 +79,7 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing}){
  {form.frequency==="weekly"&&<fieldset className="flex flex-wrap gap-2"><legend className="mb-2 text-sm">{say("Days of the week","Días de la semana")}</legend>{weekdays.map((day,i)=><Button key={i} type="button" size="sm" aria-pressed={form.weekdays.includes(i)} variant={form.weekdays.includes(i)?"default":"outline"} onClick={()=>field("weekdays",form.weekdays.includes(i)?form.weekdays.filter(n=>n!==i):[...form.weekdays,i])}>{day}</Button>)}</fieldset>}
  <div className="grid gap-3 sm:grid-cols-2"><label className="grid min-w-0 gap-1 text-sm">{say("Starts on","Inicio")}<Input type="date" required value={form.starts_on} onChange={e=>field("starts_on",e.target.value)}/></label>{form.frequency!=="once"&&<label className="grid min-w-0 gap-1 text-sm">{say("Ends on (optional)","Fin (opcional)")}<Input type="date" min={form.starts_on} value={form.ends_on} onChange={e=>field("ends_on",e.target.value)}/></label>}</div>
  <label className="grid gap-1 text-sm">{say("Time zone","Zona horaria")}<Input value={form.timezone} required maxLength={100} onChange={e=>field("timezone",e.target.value)}/></label><div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy}>{say("Save reminder","Guardar recordatorio")}</Button><Button type="button" variant="ghost" disabled={busy} onClick={()=>setForm(null)}>{say("Cancel","Cancelar")}</Button></div></form>}
- {wellbeing?.enabled&&<div className="mt-3 grid gap-2"><p className="text-xs text-muted-foreground">{say("Apply missing times from your wellbeing plan. Review, pause or delete existing reminders below.","Aplica horarios faltantes de tu plan de bienestar. Revisa, pausa o elimina los avisos existentes abajo.")}</p><Button variant="outline" size="sm" disabled={busy||!loaded||!scheduleFor(wellbeing,language).length} onClick={()=>run(async()=>{const n=await createWellbeingReminders(client,user.id,wellbeing,language);await load();setMessage(n+" "+say("new reminders created.","nuevos avisos creados."))})}>{say("Apply wellbeing schedule","Aplicar horario de bienestar")}</Button></div>}
+ {wellbeing?.enabled&&<div className="mt-3 grid gap-2"><p className="text-xs text-muted-foreground">{say("Apply missing times from your wellbeing plan. Review, pause or delete existing reminders below.","Aplica horarios faltantes de tu plan de bienestar. Revisa, pausa o elimina los avisos existentes abajo.")}</p><Button variant="outline" size="sm" disabled={busy||!loaded||!scheduleFor(wellbeing,language).length} onClick={()=>run(async()=>{const n=await createWellbeingReminders(client,user.id,wellbeing,language,cipher);await load();setMessage(n+" "+say("new reminders created.","nuevos avisos creados."))})}>{say("Apply wellbeing schedule","Aplicar horario de bienestar")}</Button></div>}
  <div className="mt-3 grid gap-2">{rows.map(row=><div key={row.id} className="flex flex-wrap items-center gap-2 rounded-[2px] border border-border p-3"><div className="min-w-0 flex-1"><p className="break-words font-medium">{row.title}</p><p className="text-xs text-muted-foreground">{row.at_time.slice(0,5)} · {row.frequency==="once"?say("Once","Una vez"):row.frequency==="daily"?say("Daily","Diario"):row.weekdays.map(i=>weekdays[i]).join(", ")} · {row.timezone}</p><p className="text-xs text-muted-foreground">{row.starts_on}{row.ends_on?" – "+row.ends_on:""}</p></div><Button variant="outline" size="sm" disabled={busy} onClick={()=>update(row)}>{row.active?say("Pause","Pausar"):say("Resume","Reanudar")}</Button><Button variant="ghost" size="icon" disabled={busy} aria-label={say("Edit","Editar")} onClick={()=>setForm({...row,at_time:row.at_time.slice(0,5),ends_on:row.ends_on||""})}><Pencil/></Button><Button variant="ghost" size="icon" disabled={busy} aria-label={say("Delete","Eliminar")} onClick={()=>{if(confirm(say("Delete this reminder?","¿Eliminar este recordatorio?")))update(row,true)}}><Trash2/></Button></div>)}</div>
  {loaded&&!rows.length&&!form&&<p className="mt-3 text-sm text-muted-foreground">{say("No reminders yet.","Aún no hay recordatorios.")}</p>}
  {prefsReady&&<div className="mt-6 grid gap-3 border-t border-border pt-5">

@@ -1,0 +1,20 @@
+name: Security checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: node --test tests/account-isolation.test.js tests/cloud-state.test.js tests/crypto.test.js tests/api-security.test.js tests/beta-admin.test.js tests/security-headers.test.js tests/feedback.test.js tests/wellbeing.test.js tests/supabase-secret-env.test.js
+      - run: npm run build
