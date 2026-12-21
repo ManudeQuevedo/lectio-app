@@ -1,5 +1,5 @@
 // Do not persist private navigations, API responses or reading-cover requests.
-const CACHE="lectio-next-v11";
+const CACHE="lectio-next-v12";
 const ASSETS=["/offline.html","/manifest.webmanifest","/favicon.png","/favicon-light.png","/favicon-dark.png","/icon-192.png","/icon-512.png","/icon-maskable-512.png","/apple-touch-icon.png","/melior-logo-luminous.svg","/melior-icon-luminous.svg"];
 const STATIC=new Set(ASSETS);
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.add("/offline.html").then(()=>Promise.allSettled(ASSETS.filter(a=>a!=="/offline.html").map(a=>cache.add(a))))).then(()=>self.skipWaiting())));
@@ -21,11 +21,8 @@ self.addEventListener("fetch",event=>{
  }).catch(async()=>await caches.match(r)||Response.error()));
 });
 self.addEventListener("push",event=>{
- let data={};try{data=event.data?.json()||{}}catch{}
- const title=typeof data.title==="string"?data.title.slice(0,100):"Melior";
- const body=typeof data.body==="string"?data.body.slice(0,160):"";
-
- event.waitUntil(self.registration.showNotification(title,{body,icon:"/icon-192.png?v=9",badge:"/favicon-dark.png",tag:typeof data.tag==="string"?data.tag.slice(0,100):"lectio-reminder"}));
+ // Never render payload text on the lock screen, even from an older sender.
+ event.waitUntil(self.registration.showNotification("Melior",{body:"Open Melior · Abre Melior",icon:"/icon-192.png?v=9",badge:"/favicon-dark.png",tag:"melior-reminder"}));
 });
 self.addEventListener("notificationclick",event=>{
  event.notification.close();

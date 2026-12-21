@@ -26,7 +26,7 @@ Deno.serve(async(req)=>{
     if(error){failed++;return}
     await Promise.all((devices||[]).map(async(d:any)=>{
      if(!allowedEndpoint(d.endpoint)){failed++;return}
-     try{await webpush.sendNotification({endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth}},JSON.stringify({title:"Lectio",body:r.title,tag:r.id+"-"+r.last_sent_date}),{TTL:300,timeout:8000,urgency:"normal"});delivered++}
+     try{await webpush.sendNotification({endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth}},JSON.stringify({title:"Melior",body:"Open Melior · Abre Melior",tag:"melior-reminder"}),{TTL:300,timeout:8000,urgency:"normal"});delivered++}
      catch(e:any){failed++;if(e.statusCode===404||e.statusCode===410)await db.from("lectio_push_subscriptions").delete().eq("endpoint",d.endpoint).eq("user_id",r.user_id)}
     }));
    }));

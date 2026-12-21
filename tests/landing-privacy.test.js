@@ -15,10 +15,12 @@ test("privacy section reflects implemented vault and optional account MFA in bot
  assert.match(ui,/href=\{"\/"\+language\+"\/privacy"\}/);
  assert.match(read("components/launch-nav.jsx"),/\["security",s\("Privacy & security","Privacidad y seguridad"\)\]/);
 });
-test("planned reminder title protection is distinguished from current protections",()=>{
+test("reminder privacy explains encrypted titles, migration and operational metadata",()=>{
  const ui=read("components/landing.jsx");
- assert.match(ui,/We are working on encrypting reminder titles/);
- assert.match(ui,/Estamos trabajando en cifrar los títulos de los recordatorios/);
+ assert.match(ui,/The app encrypts reminder titles on your device/);
+ assert.match(ui,/La app cifra los títulos de tus recordatorios en tu dispositivo/);
+ assert.match(ui,/updated notification system is designed to use generic messages/);
+ assert.match(ui,/Scheduling information and delivery details remain available/);
 });
 test("bilingual metadata and product schema describe the vault consistently",()=>{
  for(const lang of ["en","es"]){
