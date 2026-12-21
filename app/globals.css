@@ -1033,3 +1033,28 @@ body{
 .platform-card h3{font-size:clamp(1.4rem,2vw,1.75rem);margin:0;line-height:1.1}
 .platform-card p{color:var(--muted-fg);line-height:1.6;margin:0;font-size:.95rem}
 @media(max-width:760px){.platform-grid{grid-template-columns:1fr}}
+
+/* Compact enrollment: the QR never contributes to the auth card's dimensions. */
+body:has(.mfa-enrollment-modal[open]){overflow:hidden}
+.lectio-modal.mfa-enrollment-modal{
+ inset:0;margin:auto;width:min(420px,calc(100% - 24px));max-width:420px;
+ max-height:calc(100dvh - 24px);border-radius:20px;overflow:hidden;
+}
+.mfa-enrollment-modal .lectio-modal-header{padding:12px 16px;gap:8px}
+.mfa-enrollment-modal .lectio-modal-header h2{font-size:clamp(1.1rem,4vw,1.5rem);overflow-wrap:anywhere}
+.mfa-enrollment-modal .lectio-modal-header button{flex-shrink:0}
+.mfa-enrollment-modal .mfa-enrollment-body{
+ min-width:0;overflow-x:hidden;scrollbar-gutter:auto;padding:14px 18px;
+}
+.mfa-enrollment-form{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.mfa-enrollment-qr{
+ display:block;margin-inline:auto;width:clamp(128px,28dvh,176px);
+ max-width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box;
+}
+.mfa-enrollment-key{min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.mfa-enrollment-modal[data-closing=true] .mfa-enrollment-qr,
+.mfa-enrollment-modal[data-closing=true] .mfa-enrollment-key{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .lectio-modal.mfa-enrollment-modal[open]{animation-name:melior-modal-enter}
+ .lectio-modal.mfa-enrollment-modal[open][data-closing=true]{animation-name:melior-modal-exit}
+}
