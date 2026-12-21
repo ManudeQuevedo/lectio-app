@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {purgeLegacyCalendarConnections} from "@/lib/calendar-client";
 import {Download} from "lucide-react";
 import {AccountSettings} from "@/components/account-settings";
 import ReminderSettings,{disconnectDevice} from "@/components/reminder-settings";
@@ -53,6 +54,7 @@ const conflict=status==="conflict";
 const issue=(error||conflict||status==="error")?<div role="alert" className="mb-4 border border-border bg-card p-3 text-sm"><p>{error||t("Sin sincronizar")}</p><div className="mt-2 flex flex-wrap gap-2">{(status==="error"||conflict)&&<Button size="sm" variant="outline" onClick={()=>download(current.current)}><Download/> {t("Descargar borrador")}</Button>}{status==="error"&&<Button size="sm" variant="outline" onClick={sync}>{t("Reintentar")}</Button>}{conflict&&<Button size="sm" variant="outline" onClick={()=>{if(confirm(t("¿Descartar el borrador local y cargar la versión remota? Descárgalo antes si quieres conservarlo.")))load({discard:true})}}>{t("Cargar nube")}</Button>}</div></div>:null;
 return <><div inert={Boolean(welcomeStage)}>{registrationNeeded(data)?<RegistrationIdentity client={client} user={user} onComplete={completeRegistration} onSignOut={signOut} issue={issue}/>:introNeeded(data)?<WelcomeIntro client={client} user={user} preferredUsername={registeredIdentity?.username} gender={data.onboarding?.gender} onFinish={completeWelcome} onSignOut={signOut} issue={issue}/>:data.onboarding?.status==="pending"||welcomeStage==="gather"?<Onboarding onComplete={completeOnboarding} onSignOut={signOut} issue={issue}/>:<Lectio key={epoch} cloudState={data} onCloudChange={change} client={client} userId={id} accessToken={accessToken} firstName={firstName(user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.first_name||registeredIdentity?.fullName)} onSignOut={signOut} syncIssue={<>{issue}{reminderIssue&&<p role="status" className="mb-3 text-sm">{language==="es"?"No se pudieron crear los avisos. Puedes reintentarlo en Configuraciones.":"Reminders could not be created. Retry in Settings."}</p>}</>} account={<AccountSettings client={client} user={user} features={features}/>} profile={<ReminderSettings client={client} user={user} vapidKey={features?.vapidPublicKey} wellbeing={data.wellbeing||data.onboarding?.wellbeing}/>}/>}</div>{welcomeStage&&<EntryHalo stage={welcomeStage}/>}</>}
 export default function Account(props){
+ useEffect(()=>{purgeLegacyCalendarConnections()},[]);
  const [accessToken,setAccessToken]=useState("");
  useEffect(()=>{props.client?.auth?.getSession().then(({data})=>setAccessToken(data?.session?.access_token||"")).catch(()=>{})},[props.client,props.user?.id]);
  const fallbackSignOut=()=>props.client?.auth?.signOut({scope:"local"});

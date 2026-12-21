@@ -13,7 +13,7 @@ const features=[
  [Heart,"Gratitude and presence","Gratitud y presencia","Notice small moments of good and show up for the people you love.","Reconoce pequeños momentos valiosos y hazte presente para quienes amas."],
  [Droplets,"Everyday wellbeing","Bienestar cotidiano","Build awareness of the small things that sustain your day.","Reconoce las pequeñas acciones que sostienen tu día."],
  [Shield,"Healthy boundaries","Límites saludables","Pause before saying yes. Practice making decisions aligned with your values.","Haz una pausa antes de decir que sí. Practica decisiones alineadas con tus valores."],
- [CalendarDays,"An intentional day","Un día con intención","Organize your agenda, group tasks by life area and decide what to commit to, delegate or reschedule.","Organiza tu agenda, agrupa pendientes por área de vida y decide con qué comprometerte, qué delegar o reprogramar."],
+ [CalendarDays,"An intentional day","Un día con intención","Organize your personal plan, group tasks by life area and decide what to commit to, delegate or reschedule.","Organiza tu plan personal, agrupa pendientes por área de vida y decide con qué comprometerte, qué delegar o reprogramar."],
  [Sparkles,"Flexible rituals","Rituales flexibles","Create morning or evening rituals, choose an essential version on difficult days, and give your day a rhythm without turning it into a score.","Crea rituales para la mañana o la noche, elige una versión esencial en días difíciles y dale ritmo a tu día sin convertirlo en una puntuación."],
  [ChartNoAxesCombined,"Visible growth","Crecimiento visible","Track your activity and recognize patterns without reducing your worth to a score.","Registra tu actividad y reconoce patrones sin reducir tu valor a una puntuación."]
 ];
