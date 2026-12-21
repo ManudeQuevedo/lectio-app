@@ -50,3 +50,13 @@ test("cancelling before exit prevents swapping and clears locked height",async()
  motion.cancel();await turn();
  assert.equal(swaps,0);assert.equal(viewport.el.style.height,"");assert.equal(viewport.el.dataset.transitioning,undefined);
 });
+test("onboarding fades out before swapping, fades in and expands smoothly",async()=>{
+ const viewport=element(420),first=element(420),next=element(600);let swaps=0,done=0;
+ const transition=animateAuthStep(viewport.el,first.el,"fade",()=>swaps++,()=>done++,false);
+ assert.equal(swaps,0);assert.equal(first.calls[0].frames[1].opacity,0);
+ assert.equal(first.calls[0].frames[1].transform,"translateX(0px)");
+ first.calls[0].complete();await turn();assert.equal(swaps,1);
+ transition.enter(next.el);assert.equal(next.calls[0].frames[0].opacity,0);
+ assert.deepEqual(viewport.calls[0].frames,[{height:"420px"},{height:"600px"}]);
+ next.calls[0].complete();viewport.calls[0].complete();await turn();assert.equal(done,1);
+});

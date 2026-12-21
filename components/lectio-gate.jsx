@@ -5,6 +5,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Script from "next/script";
 import dynamic from "next/dynamic";
 import {registrationIdentity} from "@/lib/welcome";
+import {isSupportEmail,verifiedSupportIdentity} from "@/lib/admin-entry";
 import {requiresMfa,normalizeUsername,validUsername} from "@/lib/account";
 import {usePreferences} from "@/components/preferences";
 import {ArrowLeft,ArrowRight,Moon,Sun,Mail} from "lucide-react";
@@ -22,6 +23,8 @@ function MfaPending(){const {t}=usePreferences();return <p role="status">{t("Con
 const Landing=dynamic(()=>import("@/components/landing"),{loading:WorkspacePending});
 const Account=dynamic(()=>import("@/components/authenticated-account"),{loading:WorkspacePending});
 const Lectio=dynamic(()=>import("@/components/lectio"),{loading:WorkspacePending});
+const AdminMfaSetup=dynamic(()=>import("@/components/admin-entry").then(m=>m.AdminMfaSetup),{loading:MfaPending});
+const AdminRedirect=dynamic(()=>import("@/components/admin-entry").then(m=>m.AdminRedirect),{loading:MfaPending});
 const MfaChallenge=dynamic(()=>import("@/components/account-settings").then(m=>m.MfaChallenge),{loading:MfaPending});
 function AuthGoals(){
  const {language}=usePreferences(),es=language==="es";
@@ -145,21 +148,41 @@ function Login({client,features,onAuthenticated,initialSignup=false}) {
 }
 function SecureSession({client,session,features,welcomeOnEntry}){
  const {t,language,theme}=usePreferences();
- const [status,setStatus]=useState("checking"),[factors,setFactors]=useState([]),[retry,setRetry]=useState(0);
- useEffect(()=>{let live=true;(async()=>{try{
-  const {data,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(error)throw error;
-  if(!live)return;
-  if(!data||!["aal1","aal2"].includes(data.currentLevel))throw Error("Invalid session assurance");
-  if(requiresMfa(data)){
-   const {data:listed,error:factorError}=await client.auth.mfa.listFactors();if(factorError)throw factorError;
-   if(live){setFactors((listed?.totp||[]).filter(f=>f.status==="verified"));setStatus("challenge")}
-  }else setStatus("allowed");
- }catch{if(live)setStatus("error")}})();return()=>{live=false}},[client,session.access_token,retry]);
+ const [check,setCheck]=useState(null),[retry,setRetry]=useState(0);
+ const access=session.access_token;
+ const status=check?.access===access&&check?.retry===retry?check.status:"checking";
+ const factors=check?.factors||[];
+ useEffect(()=>{
+  let live=true;
+  const finish=(status,factors=[])=>{if(live)setCheck({access,retry,status,factors})};
+  (async()=>{try{
+   const {data,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(error||!data||!["aal1","aal2"].includes(data.currentLevel))throw Error("Invalid session assurance");
+   if(!live)return;
+   const candidate=isSupportEmail(session.user);
+   if(candidate){
+    const {data:verified,error:verifyError}=await client.auth.getUser(access);
+    if(verifyError||!verifiedSupportIdentity(session.user,verified?.user))throw Error("Unverified administrative identity");
+    const {data:listed,error:factorError}=await client.auth.mfa.listFactors();
+    if(factorError)throw factorError;
+    const active=(listed?.totp||[]).filter(f=>f.status==="verified");
+    if(data.currentLevel==="aal2"&&active.length){finish("admin");return}
+    if(active.length){finish("challenge",active);return}
+    finish("admin-enroll");return
+   }
+   if(requiresMfa(data)){
+    const {data:listed,error:factorError}=await client.auth.mfa.listFactors();if(factorError)throw factorError;
+    finish("challenge",(listed?.totp||[]).filter(f=>f.status==="verified"));
+   }else finish("allowed");
+  }catch{finish("error")}})();
+  return()=>{live=false};
+ },[client,access,retry,session.user.id,session.user.email]);
  async function signOut(){await client.auth.signOut({scope:"local"})}
+ if(status==="admin")return <WorkspaceLoading><AdminRedirect/></WorkspaceLoading>;
+ if(status==="admin-enroll")return <Frame><AdminMfaSetup client={client} onVerified={()=>setRetry(n=>n+1)} onSignOut={signOut}/></Frame>;
  if(status==="allowed")return <Account client={client} user={session.user} features={features} welcomeOnEntry={welcomeOnEntry}/>;
  if(status==="challenge")return <Frame><MfaChallenge key={factors.map(f=>f.id).join(",")} client={client} factors={factors} onVerified={()=>setRetry(n=>n+1)} onSignOut={signOut}/></Frame>;
- return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Conectando con Melior…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setStatus("checking");setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
+ return <WorkspaceLoading error={status==="error"}><p role={status==="error"?"alert":"status"}>{status==="error"?(language==="es"?"No se pudo verificar la sesión.":"Could not verify the session."):t("Conectando con Melior…")}</p>{status==="error"&&<div className="flex gap-2"><Button onClick={()=>{setCheck(null);setRetry(n=>n+1)}}>{t("Reintentar")}</Button><Button variant="outline" onClick={signOut}>{t("Cerrar sesión")}</Button></div>}</WorkspaceLoading>
 }
 
 function ConfigurationError(){const {t}=usePreferences();return <p role="alert">{t("Configuración de Supabase incompleta. Utiliza una URL válida y una publishable key.")}</p>}
