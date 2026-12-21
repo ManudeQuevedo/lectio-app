@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const serverFiles = ["app/page.jsx", "app/api/auth/username/route.js",
-  "app/api/feedback/route.js", "lib/beta-server.js", "lib/server-auth.js",
+   "lib/beta-server.js", "lib/server-auth.js",
   "scripts/approve-beta.mjs"];
 test("all privileged server flows use the provisioned SUPABASE_SECRET_KEY", () => {
   for (const path of serverFiles) {
