@@ -550,7 +550,9 @@ body{
 .melior-vector{display:block;flex:none;pointer-events:none;background-image:var(--brand-image);background-repeat:no-repeat;background-position:center;background-size:contain}
 .melior-vector-full{--brand-image:url("/melior-logo-luminous.svg");aspect-ratio:2400/740}
 .melior-vector-icon{--brand-image:url("/melior-icon-luminous.svg");aspect-ratio:1}
-.melior-auth-logo .melior-vector-full{width:100%;max-height:100%}
+/* Fill the box and let background-size:contain fit the artwork, so it can never be wider than the box (Safari clipped the final "r"). */
+.melior-auth-logo{overflow:visible}
+.melior-auth-logo .melior-vector-full{width:100%;height:100%;max-height:none;aspect-ratio:auto}
 .sidebar-logo.melior-sidebar-brand{height:64px}
 .melior-sidebar-full.melior-vector{height:64px;aspect-ratio:auto}
 .mobile-brand-mark{width:32px;height:32px}
