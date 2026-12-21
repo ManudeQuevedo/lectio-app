@@ -26,3 +26,9 @@ test("native roadmap explicitly prioritizes iOS and uses recognizable accessible
  assert.match(ui,/href="#platforms"[^>]*>(?:(?!<\/a>).)*<ApplePlatformIcon/);
  assert.match(ui,/Ninguna de las apps nativas está disponible todavía/);
 });
+test("onboarding progress is a fluid (goo-filtered) fill with a reduced-motion fallback",()=>{
+ const ui=source("components/onboarding.jsx"),css=source("app/globals.css");
+ assert.match(ui,/id="melior-goo"/);
+ assert.match(css,/\.onboarding-progress-liquid\{[^}]*filter:url\(#melior-goo\)/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\.onboarding-step>\*\{animation:none\}\.onboarding-progress-liquid\{filter:none\}/);
+});
