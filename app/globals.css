@@ -1058,3 +1058,6 @@ body:has(.mfa-enrollment-modal[open]){overflow:hidden}
  .lectio-modal.mfa-enrollment-modal[open]{animation-name:melior-modal-enter}
  .lectio-modal.mfa-enrollment-modal[open][data-closing=true]{animation-name:melior-modal-exit}
 }
+
+/* Root gate: landing for visitors, spinner for returning sessions while auth resolves. */
+html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pending{display:none}
