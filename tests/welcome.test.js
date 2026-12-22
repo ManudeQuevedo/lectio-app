@@ -1,6 +1,6 @@
 import {statSync} from "node:fs";
 import test from "node:test";import assert from "node:assert/strict";
-import {registrationNeeded,registrationIdentity,saveRegistrationIdentity,readRegistrationUsername,introNeeded,beginIntroduction,finishIntroduction,validWelcomeState,welcomeTitle,welcomeSceneAt,welcomeDuration,welcomePositionIn,welcomeAudio,WELCOME_SCENES} from "../lib/welcome.js";
+import {registrationNeeded,registrationIdentity,saveRegistrationIdentity,readRegistrationUsername,introNeeded,beginIntroduction,finishIntroduction,validWelcomeState,welcomeTitle,welcomeSceneAt,welcomeDuration,welcomePositionIn,welcomeAudio,WELCOME_SCENES,welcomeCaption,WELCOME_SCENES as CAPTIONED} from "../lib/welcome.js";
 import {authenticatePassword} from "../lib/login-submit.js";
 test("new accounts register before onboarding, legacy complete accounts never see a forced intro",()=>{const pending={onboarding:{status:"pending"}};assert.equal(registrationNeeded(pending),true);assert.equal(registrationNeeded({...pending,registrationReady:true}),false);assert.equal(introNeeded({onboarding:{status:"complete"}}),false);assert.equal(validWelcomeState({onboarding:{status:"complete"}}),true)});
 test("first introduction survives interruption, and finish or skip permanently dismisses it",()=>{const newState=beginIntroduction({registrationReady:true},{status:"complete"});assert.ok(introNeeded(JSON.parse(JSON.stringify(newState))));assert.ok(validWelcomeState(newState));for(const outcome of ["completed","skipped"]){const next=finishIntroduction(newState,outcome);assert.equal(introNeeded(next),false);assert.equal(beginIntroduction(next,next.onboarding).welcomeIntro,outcome);assert.ok(validWelcomeState(next))}assert.equal(validWelcomeState({welcomeIntro:"garbage"}),false)});
@@ -21,4 +21,14 @@ test("welcome screen text complements the narration and every scene has its illu
   assert.ok(statSync(new URL("../public"+scene.image,import.meta.url)).size>0);
   for(const l of [0,1])assert.ok(!plain(scene.body[l]).includes(plain(scene.cue[l])),scene.cue[l]);
  }
+});
+
+test("subtitles show one spoken phrase at a time, in either language",()=>{
+ for(const scene of CAPTIONED){
+  assert.equal(scene.captions.map(r=>r[0]).join(" "),scene.body[0]);assert.equal(scene.captions.map(r=>r[1]).join(" "),scene.body[1]);
+  for(const [column,language] of [[2,0],[3,1]]){const starts=scene.captions.map(r=>r[column]);assert.equal(starts[0],0);
+   assert.ok(starts.every((t,i)=>i===0||t>starts[i-1]));assert.ok(starts.at(-1)<scene.seconds[language])}
+ }
+ const [first,second]=CAPTIONED[0].captions;
+ assert.equal(welcomeCaption(0,"en","es"),first[1]);assert.equal(welcomeCaption(second[2],"en","en"),second[0]);
 });
