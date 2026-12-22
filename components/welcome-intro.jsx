@@ -19,7 +19,8 @@ function draw(ctx,time,reduce){
  const shade=ctx.createLinearGradient(0,0,W,0);shade.addColorStop(0,"#102c38e8");shade.addColorStop(.62,"#102c3870");shade.addColorStop(1,"#102c3810");ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
 }
 const clock=n=>Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
-export default function WelcomeIntro({client,user,gender,preferredUsername,onFinish,onSignOut,issue}){
+const firstName=v=>typeof v==="string"?v.trim().split(/\s+/)[0]||"":"";
+export default function WelcomeIntro({client,user,gender,preferredUsername,preferredName,onFinish,onSignOut,issue}){
  const {language,theme,setLanguage,setTheme}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en,i=es?1:0;
  const [username,setUsername]=useState(preferredUsername||""),[playing,setPlaying]=useState(false),[position,setPosition]=useState(0);
  const canvas=useRef(null),at=useRef(0),finishLock=useRef(false);
@@ -43,7 +44,7 @@ export default function WelcomeIntro({client,user,gender,preferredUsername,onFin
  function seek(value){at.current=Math.max(0,Math.min(WELCOME_SECONDS,value));setPosition(at.current);const ctx=canvas.current?.getContext("2d");if(ctx)draw(ctx,at.current,window.matchMedia("(prefers-reduced-motion: reduce)").matches);if(at.current===WELCOME_SECONDS)setPlaying(false)}
  function toggle(){if(finished){seek(0);setPlaying(true)}else{setPosition(at.current);setPlaying(v=>!v)}}
  function finish(outcome){if(finishLock.current)return;finishLock.current=true;setPlaying(false);onFinish(outcome)}
- const label=welcomeTitle(language,gender,username||displayName.split(/\s+/)[0]);
+ const label=welcomeTitle(language,gender,firstName(preferredName||displayName)||username);
  return <main className="onboarding-page welcome-page"><header className="launch-nav"><a href="/" aria-label="Melior"><span className="melior-vector melior-vector-full launch-logo"/></a><div className="launch-nav-actions"><button onClick={()=>setLanguage(es?"en":"es")}>{language.toUpperCase()}</button><AmbientToggle/><button aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18}/>:<Moon size={18}/>}</button><button onClick={onSignOut}>{s("Sign out","Cerrar sesión")}</button></div></header>
  <section className="welcome-content" aria-labelledby="welcome-title">{issue}<div className="welcome-heading"><h1 id="welcome-title">{label}.</h1><p>{s("Thank you for giving yourself a moment and giving Melior a chance. Before entering your space, we invite you to watch this short introduction: why Melior exists, how to make it your own, and why the work of knowing yourself remains yours.","Gracias por dedicarte un momento y darle una oportunidad a Melior. Antes de entrar a tu espacio, te invitamos a ver esta breve introducción: por qué existe Melior, cómo hacerlo tuyo y por qué el trabajo de conocerte sigue siendo tuyo.")}</p></div>
  <figure className="welcome-film" aria-labelledby="welcome-title"><div className="welcome-film-stage"><canvas ref={canvas} width={W} height={H} aria-hidden="true"/><div className="welcome-film-copy" key={index+"-"+language}><h2>{index===0?label+".":scene.title[i]}</h2><p>{index===0?s("Thank you for being here. ","Gracias por estar aquí. ")+scene.body[i]:scene.body[i]}</p></div>{!playing&&position===0&&<button type="button" className="welcome-play" onClick={toggle} aria-label={s("Play welcome video","Reproducir video de bienvenida")}><Play size={28} fill="currentColor" aria-hidden="true"/></button>}</div>
