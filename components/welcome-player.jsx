@@ -19,7 +19,7 @@ function draw(ctx,time,reduce,language,images){
 }
 const clock=n=>Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
 
-export default function WelcomePlayer({title,onFinishedChange}){
+export default function WelcomePlayer({onFinishedChange}){
  const {language}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en,i=es?1:0;
  const [playing,setPlaying]=useState(false),[position,setPosition]=useState(0),[expanded,setExpanded]=useState(false);
  const [idle,setIdle]=useState(false),[keyboard,setKeyboard]=useState(false),[panel,setPanel]=useState(null);// "captions" | "transcript"
@@ -114,7 +114,7 @@ export default function WelcomePlayer({title,onFinishedChange}){
   <audio ref={voice} src={welcomeAudio(language)} preload="metadata" onPause={voicePaused} onPlay={()=>setPlaying(true)} onError={()=>{silent.current=true;setNoVoice(true)}}/>
   <div className="welcome-film-stage" onPointerDown={stageDown} onClick={stageClick}>
    <canvas ref={canvas} width={W} height={H} aria-hidden="true"/>
-   <div className="welcome-film-copy" key={index+"-"+language}><h2 className="welcome-film-title">{index===0?title+".":scene.title[i]}</h2><p className="welcome-film-cue">{scene.cue[i]}</p></div>
+   <div className="welcome-film-copy" key={index+"-"+language}>{/* The page already greets by name, so the opening scene shows only its cue. */}{index>0&&<h2 className="welcome-film-title">{scene.title[i]}</h2>}<p className="welcome-film-cue">{scene.cue[i]}</p></div>
    {!playing&&position===0&&<button type="button" className="welcome-play" onClick={e=>{e.stopPropagation();toggle()}} aria-label={s("Play welcome video","Reproducir video de bienvenida")}><Play size={28} fill="currentColor" aria-hidden="true"/></button>}
   </div>
   {caption&&panel!=="transcript"&&<p className="welcome-caption" lang={captionLanguage}><span>{caption}</span></p>}
