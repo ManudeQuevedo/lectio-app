@@ -51,3 +51,15 @@
 .is-expanded .welcome-caption{font-size:clamp(1rem,min(2vw,3.6dvh),1.8rem)}
 .is-expanded .welcome-film-controls{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 @media(max-width:620px){.welcome-content{margin-block:12px}.welcome-heading h1{font-size:2rem}.welcome-heading p{font-size:.88rem;line-height:1.45}.welcome-film-stage{height:clamp(320px,calc(100dvh - 420px),460px);align-items:flex-start;padding:24px 20px}.welcome-film-copy{max-width:100%}.welcome-play{top:42%}.welcome-volume input{display:none}.welcome-time{margin-inline:4px auto;font-size:.72rem}.welcome-control{width:36px}.is-expanded .welcome-film-stage{height:100%}}
+/* Phones in portrait (where iPhone sign-ups land): words on top, the whole family below, controls under the picture */
+@media(max-width:620px) and (orientation:portrait){
+.welcome-film{background:#102c30}
+.welcome-film-stage{flex-direction:column;align-items:stretch;height:clamp(420px,calc(100dvh - 380px),520px);padding:22px 0 0}
+.welcome-film-copy{order:0;padding:0 20px;text-shadow:none}
+.welcome-film-stage canvas{order:1;position:static;z-index:0;flex:1 1 0;min-height:0;margin-top:8px;object-position:100% center;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}
+.welcome-play{z-index:1;top:auto;bottom:18px;left:18px;transform:none}
+.welcome-film-controls,.welcome-film.is-idle .welcome-film-controls{position:static;padding-top:8px;background:none;opacity:1;pointer-events:auto}
+.welcome-caption,.welcome-film.is-idle .welcome-caption{bottom:104px}
+.is-expanded{display:flex;flex-direction:column}
+.is-expanded .welcome-film-stage{height:auto;flex:1;padding-top:max(28px,env(safe-area-inset-top))}
+}

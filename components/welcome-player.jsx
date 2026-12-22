@@ -61,7 +61,8 @@ export default function WelcomePlayer({title,onFinishedChange}){
   if(!playing)return;
   // The narration is the clock, so picture, text and voice can't drift. A timer is the fallback without audio.
   function tick(now){const audio=voice.current;
-   at.current=Math.min(total,silent.current||!audio?at.current+Math.max(0,Math.min(.15,(now-last)/1000)):audio.currentTime);last=now;
+   // iPhone Safari may not load the recording until play: until it has, keep the chosen moment.
+   at.current=Math.min(total,silent.current||!audio?at.current+Math.max(0,Math.min(.15,(now-last)/1000)):audio.readyState?audio.currentTime:at.current);last=now;
    if(audio?.ended&&!silent.current)at.current=total;
    if(!media.matches&&now-paint>=45){draw(ctx,at.current,false,language,images.current);paint=now}
    if(now-update>=120||at.current===total){setPosition(at.current);update=now}
