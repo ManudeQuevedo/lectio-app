@@ -1,0 +1,28 @@
+/* Dark mode, per theme: deeper base, clearer text, visible edges, and gradients drawn from each theme's own hues.
+   Every theme sets only its hues; contrast-critical values are derived below so all eight stay consistent.
+   Reduced transparency keeps text on a solid-enough surface. */
+:root[data-theme=dark]{--foreground:#f6fbf9;--dk-a:#2bc7ac;--dk-b:#5aa9e0;--dk-c:#e9ae52;--glass-card-opacity:92%;--glass-sidebar-opacity:90%}
+:root[data-theme=dark]:not([data-palette]),:root[data-theme=dark][data-palette=luminous]{--background:#0e1b23;--card:#192c37;--primary:#7ff0d2;--secondary:#21423f;--muted:#223540;--border:#3b5961;--sidebar:#12242e;--feature:#14605a}
+:root[data-theme=dark][data-palette=jade]{--background:#0a1c1a;--card:#14302c;--primary:#5eead0;--secondary:#1c4540;--muted:#1b3532;--border:#33615a;--sidebar:#0f2623;--feature:#0e6a5f;--dk-a:#14b8a0;--dk-b:#2bc7ac;--dk-c:#8ec9e7}
+:root[data-theme=dark][data-palette=mint]{--background:#0b1e20;--card:#163236;--primary:#72f4cf;--secondary:#1e4a4a;--muted:#1b3638;--border:#376368;--sidebar:#10272a;--feature:#127068;--dk-a:#2bc7ac;--dk-b:#8ec9e7;--dk-c:#86e5a8}
+:root[data-theme=dark][data-palette=sky]{--background:#0b1827;--card:#162b41;--primary:#8fd3f4;--secondary:#1f4260;--muted:#1b3047;--border:#38597a;--sidebar:#102134;--feature:#1c5a88;--dk-a:#8ec9e7;--dk-b:#4f9be0;--dk-c:#2bc7ac}
+:root[data-theme=dark][data-palette=gold]{--background:#1a140c;--card:#2d2315;--primary:#f4c36e;--secondary:#473514;--muted:#32281a;--border:#665130;--sidebar:#221a0f;--feature:#74480c;--dk-a:#e9ae52;--dk-b:#d17c62;--dk-c:#f2d28c;--primary-fg:#35240a}
+:root[data-theme=dark][data-palette=coral]{--background:#1d1210;--card:#33201c;--primary:#f4a088;--secondary:#4d2a22;--muted:#38241f;--border:#6a4237;--sidebar:#27171a;--feature:#9a4331;--dk-a:#d17c62;--dk-b:#e9ae52;--dk-c:#e6a0bc;--primary-fg:#3a160e}
+:root[data-theme=dark][data-palette=ocean]{--background:#09151f;--card:#12273a;--primary:#8ec9e7;--secondary:#1c4262;--muted:#192f44;--border:#34557a;--sidebar:#0e2031;--feature:#1b4a74;--dk-a:#3f7fc0;--dk-b:#8ec9e7;--dk-c:#2bc7ac}
+:root[data-theme=dark][data-palette=rose]{--background:#1d1327;--card:#31213b;--primary:#f5b5d3;--secondary:#51304a;--muted:#3a2a44;--border:#6d4b66;--sidebar:#281a31;--feature:#7a3360;--dk-a:#e872ab;--dk-b:#c59be8;--dk-c:#f2b8a0}
+:root[data-theme=dark]{--secondary-fg:color-mix(in srgb,var(--primary) 40%,#fff);--muted-fg:color-mix(in srgb,var(--foreground) 76%,var(--card));--feature-text:#fff;--feature-muted:#e4f6ef;--primary-fg:color-mix(in srgb,var(--background) 88%,#000)}
+:root[data-theme=dark][data-palette=gold]{--primary-fg:#35240a}:root[data-theme=dark][data-palette=coral]{--primary-fg:#3a160e}
+/* Background: three soft glows from the theme's hues, stronger toward the top so the first screen has depth. */
+:root[data-theme=dark] body,:root[data-theme=dark] :is(.launch-page,.onboarding-page){background-color:var(--background);background-image:radial-gradient(ellipse 75% 55% at 6% 0%,color-mix(in srgb,var(--dk-a) 30%,transparent),transparent 72%),radial-gradient(ellipse 60% 50% at 100% 14%,color-mix(in srgb,var(--dk-b) 24%,transparent),transparent 70%),radial-gradient(ellipse 70% 55% at 72% 100%,color-mix(in srgb,var(--dk-c) 17%,transparent),transparent 72%)}
+/* Surfaces: a faint diagonal tint, a lit top edge and a clearer border. */
+:root[data-theme=dark] [data-slot=card]:not(.feature-card),:root[data-theme=dark] :is(.settings-section,.glass-surface){background-image:linear-gradient(150deg,color-mix(in srgb,var(--dk-a) 13%,transparent),transparent 58%);border-color:color-mix(in srgb,var(--border) 78%,#fff 22%);box-shadow:0 1px 0 #ffffff1f inset,0 14px 34px -16px #000c}
+:root[data-theme=dark] .lectio-sidebar,:root[data-theme=dark] .lectio-mobile-nav{background-image:linear-gradient(180deg,color-mix(in srgb,var(--dk-a) 14%,transparent),transparent 45%)}
+:root[data-theme=dark] .sidebar-item[aria-current=page]{background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 28%,var(--secondary)),var(--secondary));color:var(--secondary-fg)}
+/* Feature card keeps the theme's own colour instead of one fixed teal. */
+:root[data-theme=dark] [data-slot=card].feature-card.feature-card{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--dk-a) 58%,transparent),transparent 66%),linear-gradient(135deg,color-mix(in srgb,var(--feature) 62%,#000) 0%,var(--feature) 62%,color-mix(in srgb,var(--feature) 60%,var(--dk-b)) 100%);border-color:color-mix(in srgb,var(--dk-a) 48%,transparent);color:#fff;box-shadow:0 1px 0 #ffffff33 inset,0 18px 40px -16px color-mix(in srgb,var(--dk-a) 70%,#000)}
+:root[data-theme=dark] .feature-action{background:#fff;color:color-mix(in srgb,var(--feature) 60%,#000)}
+:root[data-theme=dark] .feature-action:hover{background:color-mix(in srgb,#fff 86%,var(--primary))}
+/* Primary actions get a gentle gradient instead of a flat fill. */
+:root[data-theme=dark] .bg-primary{background-image:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 66%,var(--dk-b)))}
+:root[data-theme=dark] .text-muted-foreground{color:var(--muted-fg);font-weight:450}
+@media(prefers-contrast:more){:root[data-theme=dark]{--foreground:#fff;--border:color-mix(in srgb,var(--border) 60%,#fff)}}

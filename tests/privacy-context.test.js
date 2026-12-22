@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readConsent,saveConsent,readOptionalPreference,writeOptionalPreference} from "../lib/cookie-consent.js";
-import {contextFor,validLifeContext,checkInGuidance,contextActions} from "../lib/life-context.js";
-import {identitySections,saveIdentityPrinciples,personalOf,validPersonal} from "../lib/personal.js";
+import {contextFor,validLifeContext,checkInGuidance,contextActions,hasPartnerContext} from "../lib/life-context.js";
+import {identitySections,visibleIdentitySections,saveIdentityPrinciples,personalOf,validPersonal} from "../lib/personal.js";
 import {EXERCISES,catalogResults,validCustomExercises} from "../lib/exercise-catalog.js";
 import {POSES} from "../lib/exercise-poses.js";
 import {seed,validState} from "../lib/reading.js";
@@ -20,7 +20,27 @@ test("never save emotional responses; dashboard adapts only to opted-in context"
 test("identity uses contextual parent title and preserves existing lists",()=>{
  assert.match(identitySections("woman","yes")[1][2],/La madre/);assert.match(identitySections("man","yes")[1][2],/El padre/);assert.equal(identitySections("woman","no").some(x=>x[0]==="fatherPrinciples"),false);
  const next=saveIdentityPrinciples(seed(),{principles:"Be honest\nListen",fatherPrinciples:"Family",partnerPrinciples:"Respect"},false);
- assert.deepEqual(personalOf(next).principles,["Be honest","Listen"]);assert.equal(personalOf(next).fatherPrinciples.length,0);assert.deepEqual(personalOf(next).partnerPrinciples,["Respect"]);assert.equal(validPersonal(next),true);assert.equal(validState(next),true);
+ assert.deepEqual(personalOf(next).principles,["Be honest","Listen"]);assert.equal(personalOf(next).fatherPrinciples.length,0);assert.deepEqual(personalOf(next).partnerPrinciples,[]);assert.equal(validPersonal(next),true);assert.equal(validState(next),true);
+});
+test("family and partner intentions are saved only when the accepted context allows them",()=>{
+ const values={principles:"Be honest",fatherPrinciples:"Family",partnerPrinciples:"Listen calmly"};
+ const none=personalOf(saveIdentityPrinciples(seed(),values,{}));
+ assert.deepEqual(none.principles,["Be honest"]);assert.deepEqual(none.partnerPrinciples,[]);assert.deepEqual(none.fatherPrinciples,[]);
+ const both=personalOf(saveIdentityPrinciples(seed(),values,{parent:true,partner:true}));
+ assert.deepEqual(both.partnerPrinciples,["Listen calmly"]);assert.deepEqual(both.fatherPrinciples,["Family"]);
+ assert.equal(identitySections("woman","no",false).some(x=>x[0]==="partnerPrinciples"),false);
+ assert.equal(identitySections("woman","no",true).some(x=>x[0]==="partnerPrinciples"),true);
+ assert.equal(hasPartnerContext({consent:true,maritalStatus:"married"}),true);
+ assert.equal(hasPartnerContext({consent:true,maritalStatus:"union"}),true);
+ for(const m of ["single","divorced","widowed","private",undefined])assert.equal(hasPartnerContext({consent:true,maritalStatus:m}),false);
+ assert.equal(hasPartnerContext({consent:false,maritalStatus:"married"}),false);assert.equal(hasPartnerContext(null),false);
+ assert.equal(contextFor({parent:"no",maritalStatus:"divorced",roles:[],mode:"normal",consent:true}).maritalStatus,"divorced");
+});
+test("saved lists stay visible even when the context no longer allows the section",()=>{
+ const base=saveIdentityPrinciples(seed(),{principles:"x"},{});
+ const withLegacy={...base,personal:{...(base.personal||{}),partnerPrinciples:["Respect"]}};
+ assert.equal(visibleIdentitySections(base,false).some(x=>x[0]==="partnerPrinciples"),false);
+ assert.equal(visibleIdentitySections(withLegacy,false).some(x=>x[0]==="partnerPrinciples"),true);
 });
 test("catalog filters bilingual accents, every movement has a source and two poses, custom data validated",()=>{
  assert.equal(catalogResults({query:"biceps",equipment:"weights"})[0].id,"curl");
