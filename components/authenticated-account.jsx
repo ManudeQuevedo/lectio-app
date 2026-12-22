@@ -18,6 +18,7 @@ import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import WorkspaceLoading from "@/components/workspace-loading";
 import {saveIdentityPrinciples} from "@/lib/personal";
+import {hasPartnerContext} from "@/lib/life-context";
 import {seed,firstName,clearLegacyStarterRatings} from "@/lib/reading";
 import {readState,initializeState,saveState,readDraft,storeDraft,clearDraft} from "@/lib/cloud-state";
 const WelcomeIntro=dynamic(()=>import("@/components/welcome-intro"),{loading:()=> <WorkspaceLoading/>});
@@ -116,7 +117,7 @@ useEffect(()=>{
 function completeOnboarding(profile,lifeContext,identity){
  if(current.current?.onboarding?.status!=="pending")return;
  const next=beginIntroduction({...current.current,lifeContext},profile);
- change(saveIdentityPrinciples(next,identity,lifeContext?.parent==="yes"));
+ change(saveIdentityPrinciples(next,identity,{parent:lifeContext?.parent==="yes",partner:hasPartnerContext(lifeContext)}));
  if(profile.wellbeing?.enabled)void createWellbeingReminders(client,id,profile.wellbeing,language,cipher).catch(()=>{if(live.current)setReminderIssue(true)});
 }
 function completeRegistration(identity){if(!registrationNeeded(current.current))return;setRegisteredIdentity(identity);change({...current.current,registrationReady:true})}
