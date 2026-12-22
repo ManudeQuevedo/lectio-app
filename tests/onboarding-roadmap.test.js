@@ -7,7 +7,7 @@ test("onboarding has a single accessible progress indicator and uses fade motion
  assert.equal((ui.match(/role="progressbar"/g)||[]).length,1);
  assert.match(ui,/aria-valuemax=\{8\}/);
  assert.match(ui,/animateAuthStep\(viewport.current,content.current,"fade"/);
- assert.match(css,/\.onboarding-progress-liquid\{[^}]*transition:width/);
+ assert.match(css,/\.onboarding-dashes i\[data-on=true\]\{[^}]*transition:transform/);
  assert.match(css,/prefers-reduced-motion:reduce\)\{\.onboarding-card[^}]*animation:none/);
 });
 test("native platform announcements distinguish present beta from work in development and plans",()=>{
@@ -26,9 +26,9 @@ test("native roadmap explicitly prioritizes iOS and uses recognizable accessible
  assert.match(ui,/href="#platforms"[^>]*>(?:(?!<\/a>).)*<ApplePlatformIcon/);
  assert.match(ui,/Ninguna de las apps nativas está disponible todavía/);
 });
-test("onboarding progress is a fluid (goo-filtered) fill with a reduced-motion fallback",()=>{
+test("onboarding progress is a field of dashes that gather as steps advance, with a reduced-motion fallback",()=>{
  const ui=source("components/onboarding.jsx"),css=source("app/globals.css");
- assert.match(ui,/id="melior-goo"/);
- assert.match(css,/\.onboarding-progress-liquid\{[^}]*filter:url\(#melior-goo\)/);
- assert.match(css,/prefers-reduced-motion:reduce\)\{\.onboarding-step>\*\{animation:none\}\.onboarding-progress-liquid\{filter:none\}/);
+ assert.match(ui,/className="onboarding-dashes"/);assert.match(ui,/aria-valuenow=\{step\+1\}/);
+ assert.match(css,/\.onboarding-dashes i\[data-on=false\]/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\.onboarding-step>\*\{animation:none\}\.onboarding-dashes i\{animation:none!important;transition:none!important\}/);
 });

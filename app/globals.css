@@ -604,22 +604,16 @@ body{
 .launch-feature-grid article,.launch-how article,.onboarding-card,.plan-summary{padding:27px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(135deg,var(--glass-highlight),transparent 70%),color-mix(in srgb,var(--card) 75%,transparent);box-shadow:var(--lift-shadow)}
 .launch-feature-grid article svg{color:var(--primary);margin-bottom:14px}.launch-section article h3{font:600 1.6rem var(--font-serif);margin:0 0 8px}.launch-section article p{color:var(--muted-fg);font-size:.92rem;line-height:1.6}
 .launch-how>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:26px}.launch-how article span{font:1rem monospace;color:var(--primary);display:block;margin-bottom:14px}.launch-footer{padding:24px 0 40px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--muted-fg)}
-.onboarding-page{display:flex;flex-direction:column;align-items:center}.onboarding-page .launch-nav{width:100%}.onboarding-card{width:min(600px,100%);margin:clamp(24px,5vw,64px) auto;padding:clamp(24px,5vw,42px);backdrop-filter:blur(12px)}.onboarding-progress{position:relative;height:16px;width:100%;margin-bottom:28px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--foreground) 8%,transparent);box-shadow:inset 0 1px 3px color-mix(in srgb,var(--foreground) 14%,transparent);isolation:isolate}
-.onboarding-goo{position:absolute;pointer-events:none}
-/* Water filling a vessel: no solid bar. A soft body plus drifting droplets are fused by an SVG "goo" filter, so the surface keeps changing shape. */
-.onboarding-progress-liquid{position:absolute;inset:0 auto 0 0;display:block;width:var(--onboarding-fill,0%);filter:url(#melior-goo);transition:width 1000ms cubic-bezier(.3,1.18,.4,1)}
-.onboarding-progress-liquid::before{content:"";position:absolute;inset:4px 8px 4px 0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--primary) 55%,#9fe7d3) 0%,var(--primary) 70%,color-mix(in srgb,var(--primary) 85%,#6bb6e0) 100%)}
-.onboarding-progress-liquid i{position:absolute;display:block;border-radius:50%;background:color-mix(in srgb,var(--primary) 78%,#8fdcc8);will-change:transform}
-.onboarding-progress-liquid i:nth-child(1){width:8px;height:8px;right:2px;top:1px;animation:onboarding-bob 2.6s ease-in-out infinite}
-.onboarding-progress-liquid i:nth-child(2){width:7px;height:7px;right:6px;bottom:1px;animation:onboarding-bob 3.1s ease-in-out -.9s infinite reverse}
-.onboarding-progress-liquid i:nth-child(3){width:6px;height:6px;right:0;top:5px;animation:onboarding-bob 2.2s ease-in-out -1.4s infinite}
-.onboarding-progress-liquid i:nth-child(4){width:6px;height:6px;left:22%;top:0;animation:onboarding-drift 4.2s ease-in-out infinite}
-.onboarding-progress-liquid i:nth-child(5){width:5px;height:5px;left:52%;bottom:0;animation:onboarding-drift 5s ease-in-out -2s infinite}
-.onboarding-progress-liquid i:nth-child(6){width:4px;height:4px;left:76%;top:1px;animation:onboarding-drift 3.6s ease-in-out -1s infinite reverse}
-.onboarding-progress[data-moving=true] .onboarding-progress-liquid i:nth-child(-n+3){animation:onboarding-surge 900ms cubic-bezier(.3,1.2,.4,1) both}
-@keyframes onboarding-bob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3px,3px) scale(.78)}}
-@keyframes onboarding-drift{0%,100%{transform:translate(-4px,1px) scale(.85)}50%{transform:translate(5px,1px) scale(1.1)}}
-@keyframes onboarding-surge{0%{transform:translateX(-10px) scale(.7,1)}45%{transform:translateX(5px) scale(1.7,.9)}100%{transform:translateX(0) scale(1)}}
+.onboarding-page{display:flex;flex-direction:column;align-items:center}.onboarding-page .launch-nav{width:100%}.onboarding-card{width:min(600px,100%);margin:clamp(24px,5vw,64px) auto;padding:clamp(24px,5vw,42px);backdrop-filter:blur(12px)}.onboarding-progress{position:relative;height:42px;width:100%;margin-bottom:22px;isolation:isolate}
+/* Progress: a field of small diagonal dashes in Melior colours. Dashes not yet earned float loosely; as steps advance they gather into the bar column by column. */
+.onboarding-dashes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(32,1fr);grid-template-rows:repeat(3,1fr);grid-auto-flow:column}
+.onboarding-dashes i{--d:var(--primary);position:relative;display:block;will-change:transform,opacity}
+.onboarding-dashes i::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:13px;margin:-6.5px 0 0 -2px;border-radius:999px;background:var(--d);transform:rotate(-45deg)}
+.onboarding-dashes i[data-k="1"]{--d:color-mix(in srgb,var(--primary) 55%,#7ec4e6)}.onboarding-dashes i[data-k="2"]{--d:color-mix(in srgb,var(--primary) 50%,#f0c987)}.onboarding-dashes i[data-k="3"]{--d:color-mix(in srgb,var(--primary) 62%,#f2b8a0)}.onboarding-dashes i[data-k="4"]{--d:color-mix(in srgb,var(--primary) 70%,var(--foreground))}
+.onboarding-dashes i[data-on=false]{opacity:.28;transform:translate(var(--dx),var(--dy)) scale(.55);transition:transform 700ms cubic-bezier(.3,1.1,.4,1),opacity 500ms;animation:onboarding-float var(--f) ease-in-out infinite alternate}
+.onboarding-dashes i[data-on=false]::before{background:var(--muted-fg)}
+.onboarding-dashes i[data-on=true]{opacity:1;transform:none;transition:transform 800ms cubic-bezier(.3,1.2,.4,1) calc(var(--c)*14ms),opacity 400ms calc(var(--c)*14ms)}
+@keyframes onboarding-float{from{translate:-3px 2px}to{translate:4px -3px}}
 .onboarding-viewport{display:flow-root;min-width:0}
 .onboarding-viewport[data-transitioning=true]{overflow:clip}
 .onboarding-card{animation:onboarding-arrive .42s ease-out both}
@@ -632,11 +626,11 @@ body{
 .onboarding-step>*{animation:onboarding-rise .6s cubic-bezier(.2,.8,.2,1) both}
 .onboarding-step>:nth-child(2){animation-delay:70ms}.onboarding-step>:nth-child(3){animation-delay:140ms}.onboarding-step>:nth-child(4){animation-delay:210ms}.onboarding-step>:nth-child(n+5){animation-delay:280ms}
 @keyframes onboarding-rise{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-@media(prefers-reduced-motion:reduce){.onboarding-step>*{animation:none}.onboarding-progress-liquid{filter:none}.onboarding-progress-liquid i{display:none}.onboarding-progress-liquid::before{inset:3px 0;border-radius:999px}}
+@media(prefers-reduced-motion:reduce){.onboarding-step>*{animation:none}.onboarding-dashes i{animation:none!important;transition:none!important}}
 @keyframes melior-step{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.launch-hero{grid-template-columns:1fr}.launch-heading h1{max-width:740px}.launch-nav nav{display:none}.launch-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.launch-page,.onboarding-page{padding-inline:16px}.launch-nav{min-height:74px;gap:8px}.launch-logo{width:114px}.launch-nav-actions{gap:4px}.launch-nav-actions .launch-secondary{padding:8px;font-size:.75rem}.launch-heading h1{font-size:3.2rem}.launch-feature-grid,.launch-how>div{grid-template-columns:1fr}.film-controls{gap:2px}.film-controls button{min-width:30px}.film-time{display:none}.film-play-overlay{width:56px;height:56px}.plan-summary{align-items:flex-start;flex-direction:column}.onboarding-card{margin-top:20px}}
-@media(prefers-reduced-motion:reduce){.onboarding-card,.onboarding-step,.onboarding-progress[data-moving=true] .onboarding-progress-liquid::after{animation:none}.onboarding-progress-liquid{transition:none}.launch-primary,.launch-secondary{transition:none}.launch-primary:hover,.launch-secondary:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.onboarding-card,.onboarding-step,.onboarding-progress[data-moving=true] .onboarding-dashes i{animation:none}.launch-primary,.launch-secondary{transition:none}.launch-primary:hover,.launch-secondary:hover{transform:none}}
 
 /* Public landing, with independent fixed header slots (no locale-driven reflow). */
 .landing-page{--landing-nav-height:82px;padding-top:var(--landing-nav-height)}
