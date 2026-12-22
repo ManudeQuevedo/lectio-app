@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {Play,Pause,RotateCcw,Maximize2,Minimize2,Captions,CaptionsOff,ScrollText,Volume2,VolumeX,X} from "lucide-react";
 import {usePreferences} from "@/components/preferences";
-import {WELCOME_SCENES,welcomeAudio,welcomeDuration,welcomePositionIn,welcomeSceneAt} from "@/lib/welcome";
+import {WELCOME_SCENES,welcomeAudio,welcomeCaption,welcomeDuration,welcomePositionIn,welcomeSceneAt} from "@/lib/welcome";
 const W=1920,H=1080,IDLE_MS=2500;
 // The illustrations are painted from the narration's clock, so pausing freezes the picture too.
 function paintScene(ctx,image,progress,alpha){
@@ -30,7 +30,7 @@ export default function WelcomePlayer({onFinishedChange}){
  const {scene,index}=welcomeSceneAt(position,language),finished=position>=total;
  // Without the recording the story is still readable: subtitles turn on by themselves.
  const captionLanguage=noVoice&&captions==="off"?language:captions,c=captionLanguage==="es"?1:captionLanguage==="en"?0:i;
- const caption=captionLanguage==="off"?"":scene.body[c];
+ const caption=captionLanguage==="off"?"":welcomeCaption(position,language,captionLanguage);
  useEffect(()=>{draws()},[index,language]);
  const shown=!playing||!idle||keyboard||panel!==null;
 
