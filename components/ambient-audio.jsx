@@ -10,9 +10,10 @@ const URL="/audio/melior-ambient-v1.mp3";
 const LEVEL=.20;
 
 export function AmbientProvider({children}){
- const [mode,setMode]=useState("off"),engine=useRef(null),generation=useRef(0),requested=useRef(false),film=useRef(false),live=useRef(false);
- function volume(){const e=engine.current;if(!e)return;const t=e.ctx.currentTime;const target=requested.current&&!film.current&&!document.hidden?LEVEL:0;
+ const [mode,setMode]=useState("off"),[level,setLevelState]=useState(1),levelRef=useRef(1),engine=useRef(null),generation=useRef(0),requested=useRef(false),film=useRef(false),live=useRef(false);
+ function volume(){const e=engine.current;if(!e)return;const t=e.ctx.currentTime;const target=requested.current&&!film.current&&!document.hidden?LEVEL*levelRef.current:0;
   e.gain.gain.cancelScheduledValues(t);e.gain.gain.setTargetAtTime(target,t,.12)}
+ function setLevel(value){const next=Math.max(0,Math.min(1,value));levelRef.current=next;setLevelState(next);volume()}
  function persist(value){writeOptionalPreference(KEY,value?"yes":"no")}
  function stop(){requested.current=false;generation.current++;persist(false);setMode("off");volume();const e=engine.current;e?.abort?.abort();if(e){setTimeout(()=>{if(!requested.current&&engine.current===e)e.ctx.suspend().catch(()=>{})},500)}}
  async function start(){
@@ -34,8 +35,9 @@ export function AmbientProvider({children}){
   document.addEventListener("click",restore);document.addEventListener("keydown",restore);document.addEventListener("visibilitychange",visibility);window.addEventListener("melior-film-audio",filmSound);
   return()=>{live.current=false;generation.current++;requested.current=false;document.removeEventListener("click",restore);document.removeEventListener("keydown",restore);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("melior-film-audio",filmSound);const e=engine.current;engine.current=null;e?.abort?.abort();e?.ctx.close().catch(()=>{})};
  },[]);
- return <Ambient.Provider value={{mode,toggle:()=>requested.current?stop():void start()}}>{children}</Ambient.Provider>
+ return <Ambient.Provider value={{mode,level,setLevel,toggle:()=>requested.current?stop():void start()}}>{children}</Ambient.Provider>
 }
+export const useAmbient=()=>useContext(Ambient);
 export default function AmbientToggle({className="",label=false}){
  const ambient=useContext(Ambient),{language}=usePreferences(),es=language==="es";
  if(!ambient)return null;
