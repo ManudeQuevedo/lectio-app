@@ -1,6 +1,7 @@
 import { createAdminClient, requireAdmin, requireAdminSession, recentAuthentication, sameOrigin } from "@/lib/server-auth";
 import {readBoundedBody} from "@/lib/api-security";
 import { FEEDBACK_BUCKET, FEEDBACK_STATUSES } from "@/lib/feedback";
+import {sendVaultEmail,resetApprovedEmail,resetRejectedEmail,vaultRestoredEmail,appOrigin} from "@/lib/vault-reset-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ const json = (data, status = 200) => Response.json(data, { status, headers: HEAD
  * Allowed actions:
  *   - GET: summary counts + feedback list (with short-lived signed screenshot URLs) + audit trail
  *   - POST lookup: find account metadata by EXACT email
+ *   - POST list_users: paginated account metadata and pending vault reset requests
+ *   - POST vault_reset_approve / vault_reset_reject / vault_restore: authorize recovery
  *   - POST reset_password: send a password recovery email to the user
  *   - POST delete_account: permanently delete a user account
  *   - POST feedback_update: update feedback status / internal notes
@@ -96,6 +99,53 @@ export async function POST(req) {
       if (error) return json({ error: "No se pudo eliminar la cuenta." }, 500);
       await admin.from("lectio_admin_audit").insert({ admin_email: adminUser.email, action: "delete_account", target: confirmEmail });
       return json({ ok: true });
+    }
+
+    if (action === "list_users") {
+      const page = Math.min(Math.max(Number.parseInt(body.page, 10) || 0, 0), 10000);
+      const [list, active] = await Promise.all([
+        admin.rpc("lectio_admin_list_users", { p_limit: 25, p_offset: page * 25 }),
+        admin.rpc("lectio_admin_active_count")
+      ]);
+      if (list.error || active.error) return json({ error: "No se pudo cargar la lista. ¿Aplicaste la migración de recuperación?" }, 500);
+      await admin.rpc("lectio_purge_vault_archives");
+      await admin.from("lectio_admin_audit").insert({ admin_email: adminUser.email, action: "list_users", target: `page:${page}` });
+      return json({ users: list.data || [], activeCount: active.data ?? 0, page });
+    }
+
+    if (["vault_reset_approve", "vault_reset_reject", "vault_restore"].includes(action)) {
+      if (action !== "vault_reset_reject" && !recentAuthentication(session.claims)) return json({error:"Vuelve a verificar tu autenticador antes de continuar."},403);
+      const userId = String(body.userId || "").trim();
+      const email = String(body.email || "").trim().toLowerCase();
+      const { data: target } = await admin.auth.admin.getUserById(userId);
+      if (!email || target?.user?.email?.toLowerCase() !== email) return json({ error: "El correo no coincide con la cuenta." }, 400);
+      const origin = appOrigin();
+      let notified;
+
+      if (action === "vault_restore") {
+        const { data, error } = await admin.rpc("lectio_restore_vault", { p_user: userId });
+        if (error) return json({ error: "No se pudo restaurar la bóveda." }, 500);
+        if (data !== "ok") return json({ error: "No hay una bóveda archivada vigente." }, 409);
+        notified = await sendVaultEmail(vaultRestoredEmail({ userEmail: email, origin }));
+      } else {
+        const requestId = String(body.requestId || "").trim();
+        const { data: request } = await admin.from("lectio_vault_resets").select("id").eq("id", requestId).eq("user_id", userId).maybeSingle();
+        if (!request) return json({ error: "Solicitud no encontrada." }, 404);
+        const decision = action === "vault_reset_approve" ? "approve" : "reject";
+        const { data: owner, error } = await admin.rpc("lectio_decide_vault_reset", { p_id: requestId, p_action: decision });
+        if (error || owner !== userId) return json({ error: "La solicitud ya cambió. Recarga la lista." }, 409);
+        if (decision === "approve") {
+          const { data: row } = await admin.from("lectio_vault_resets").select("available_at,expires_at").eq("id", requestId).single();
+          notified = Boolean(row) && await sendVaultEmail(resetApprovedEmail({ userEmail: email, origin, availableAt: row.available_at, expiresAt: row.expires_at }));
+          // The waiting period only protects the owner if they were told about it.
+          if (!notified) {
+            await admin.rpc("lectio_decide_vault_reset", { p_id: requestId, p_action: "unapprove" });
+            return json({ error: "No se pudo avisar al usuario, así que no se aprobó. Revisa RESEND_API_KEY." }, 502);
+          }
+        } else notified = await sendVaultEmail(resetRejectedEmail({ userEmail: email, origin }));
+      }
+      await admin.from("lectio_admin_audit").insert({ admin_email: adminUser.email, action, target: email });
+      return json({ ok: true, notified });
     }
 
     if (action === "feedback_update") {

@@ -3,6 +3,7 @@ import {cloneElement,useEffect,useId,useRef,useState} from "react";
 import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Input,Select} from "@/components/ui/input";
+import VaultSecurity from "@/components/vault-security";
 import {MfaEnrollmentDialog} from "@/components/mfa-enrollment-dialog";
 import {usePreferences} from "@/components/preferences";
 import {useEntranceMotion} from "@/components/ui/motion";
@@ -76,6 +77,7 @@ export function AccountSettings({client,user,features,section}){
   <Button disabled={busy} variant="outline" type="button" onClick={()=>run(async()=>{const {error}=await client.auth.reauthenticate();if(error)throw error;setNonceRequested(true)},txt("Verification code requested.","Código de verificación solicitado."))}>{txt("Request verification code","Solicitar código de verificación")}</Button>
   <Button disabled={busy} type="submit">{txt("Change password","Cambiar contraseña")}</Button>
  </form></section>
+ <section className="settings-section" hidden={hide("security")}><VaultSecurity client={client} user={user}/></section>
  <section className="settings-section" hidden={hide("security")}><h3 className="settings-heading">{verified.length?<ShieldCheck size={18}/>:<Shield size={18}/>} {txt("Two-factor authentication","Autenticación en dos pasos")}</h3>
  <p className="mb-3 text-sm text-muted-foreground">{verified.length?txt("A second factor is configured.","Hay un segundo factor configurado."):txt("Protect your account with an authenticator app.","Protege tu cuenta con una aplicación de autenticación.")}</p>
  {!profileReady&&<p className="mb-3 text-xs text-muted-foreground">{txt("Activation requires the account security migration so that MFA is enforced on your data.","Para activarlo, aplica la migración de seguridad que protege tus datos con MFA.")}</p>}

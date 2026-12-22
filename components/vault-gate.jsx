@@ -9,11 +9,15 @@ import {
   lockDown,
   unlockWithPassphrase,
   unlockWithRecovery,
+  rewrapPassphrase,
   validPassphrase,
   validRecoveryKey
 } from "@/lib/crypto";
-import { readVault, createVaultRecord, makeCipher } from "@/lib/vault";
-import { loadDeviceKey, saveDeviceKey, forgetDeviceKey } from "@/lib/vault-store";
+import { readVault, createVaultRecord, updateVaultRecord, makeCipher } from "@/lib/vault";
+import { readState, clearDraft } from "@/lib/cloud-state";
+import { callVaultReset } from "@/lib/vault-reset";
+import VaultReset from "@/components/vault-reset";
+import { loadDeviceRecord, saveDeviceKey, forgetDeviceKey } from "@/lib/vault-store";
 
 /**
  * End-to-end encryption gate.
@@ -26,7 +30,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
   const { language } = usePreferences();
   const say = (en, es) => (language === "es" ? es : en);
 
-  const [status, setStatus] = useState("checking"); // checking | ready | setup | recovery-display | unlock
+  const [status, setStatus] = useState("checking"); // checking | ready | setup | recovery-display | unlock | new-passphrase | reset
   const [vault, setVault] = useState(null);
   const [cipher, setCipher] = useState(null);
   const [recoveryKey, setRecoveryKey] = useState("");
@@ -34,6 +38,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
   const [mode, setMode] = useState("passphrase"); // passphrase | recovery
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [recovered, setRecovered] = useState(null); // extractable key, held only until a new passphrase is set
 
   useEffect(() => {
     let live = true;
@@ -46,14 +51,15 @@ export default function VaultGate({ client, user, onSignOut, children }) {
           return;
         }
         setVault(record);
-        const cached = await loadDeviceKey(user.id);
+        const cached = await loadDeviceRecord(user.id);
         if (!live) return;
-        if (cached) {
-          setCipher(makeCipher(cached));
+        if (cached && (await cachedKeyMatches(cached, record))) {
+          if (!live) return;
+          setCipher(makeCipher(cached.key));
           setStatus("ready");
           return;
         }
-        setStatus("unlock");
+        if (live) setStatus("unlock");
       } catch (e) {
         if (!live) return;
         setCipher(null);
@@ -65,6 +71,67 @@ export default function VaultGate({ client, user, onSignOut, children }) {
       live = false;
     };
   }, [client, user.id]);
+
+  // A key cached before the vault was reset or restored must not be used.
+  async function cachedKeyMatches(cached, record) {
+    if (cached.stamp) return cached.stamp === record.created_at;
+    try {
+      // Keys cached by earlier versions have no stamp: prove they open the saved data.
+      if (!(await readState(client, user.id, makeCipher(cached.key)))) return false;
+      await saveDeviceKey(user.id, cached.key, language, record.created_at).catch(()=>{});
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function open(key, record) {
+    const locked = await lockDown(key);
+    await saveDeviceKey(user.id, locked, language, record.created_at).catch(()=>{});
+    setCipher(makeCipher(locked));
+    // Whoever can unlock has not lost their secrets: drop any pending reset request.
+    void callVaultReset(client, "DELETE").catch(()=>{});
+  }
+
+  async function handleNewPassphrase(e) {
+    e.preventDefault();
+    setError("");
+    const f = new FormData(e.currentTarget);
+    const pass = String(f.get("passphrase") || "");
+    if (!validPassphrase(pass) || pass !== String(f.get("confirm") || "")) {
+      setError(say("Use at least 16 characters and repeat them exactly.", "Usa al menos 16 caracteres y repítelos igual."));
+      return;
+    }
+    setBusy(true);
+    try {
+      const record = await rewrapPassphrase(vault, recovered, pass);
+      await updateVaultRecord(client, user.id, record);
+      setVault(record);
+      await open(recovered, record);
+      setRecovered(null);
+      setStatus("ready");
+    } catch {
+      setError(say("Could not save the new passphrase. Try again.", "No se pudo guardar la frase nueva. Intenta nuevamente."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function skipNewPassphrase() {
+    await open(recovered, vault);
+    setRecovered(null);
+    setStatus("ready");
+  }
+
+  async function afterReset() {
+    await forgetDeviceKey();
+    try { clearDraft(user.id); } catch {}
+    setVault(null);
+    setCipher(null);
+    setMode("passphrase");
+    setError("");
+    setStatus("setup");
+  }
 
   async function handleSetup(e) {
     e.preventDefault();
@@ -84,9 +151,10 @@ export default function VaultGate({ client, user, onSignOut, children }) {
     try {
       const { record, recoveryKey: rk, key } = await createVault(pass);
       await createVaultRecord(client, user.id, record);
+      const saved = (await readVault(client, user.id)) || record;
       const locked = await lockDown(key);
-      await saveDeviceKey(user.id, locked, language).catch(()=>{});
-      setVault(record);
+      await saveDeviceKey(user.id, locked, language, saved.created_at).catch(()=>{});
+      setVault(saved);
       setCipher(makeCipher(locked));
       setRecoveryKey(rk);
       setStatus("recovery-display");
@@ -113,9 +181,12 @@ export default function VaultGate({ client, user, onSignOut, children }) {
         mode === "recovery"
           ? await unlockWithRecovery(vault, secret, true)
           : await unlockWithPassphrase(vault, secret, true);
-      const locked = await lockDown(key);
-      await saveDeviceKey(user.id, locked, language).catch(()=>{});
-      setCipher(makeCipher(locked));
+      if (mode === "recovery") {
+        setRecovered(key);
+        setStatus("new-passphrase");
+        return;
+      }
+      await open(key, vault);
       setStatus("ready");
     } catch {
       setError(
@@ -233,6 +304,30 @@ export default function VaultGate({ client, user, onSignOut, children }) {
           </>
         )}
 
+        {status === "new-passphrase" && (
+          <>
+            <h2 className="auth-heading text-center">{say("Create a new passphrase", "Crea una frase nueva")}</h2>
+            <p className="auth-caption mt-2 text-center text-muted-foreground">
+              {say("Your recovery key worked and your data is intact. Your recovery key stays the same.", "Tu clave de recuperación funcionó y tus datos están intactos. La clave de recuperación sigue siendo la misma.")}
+            </p>
+            <form onSubmit={handleNewPassphrase} className="mt-6 grid gap-4">
+              <label className="grid gap-1.5 text-sm">
+                {say("New passphrase", "Frase nueva")}
+                <Input name="passphrase" type="password" minLength={16} maxLength={256} required autoFocus autoComplete="new-password" />
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                {say("Confirm passphrase", "Confirmar frase")}
+                <Input name="confirm" type="password" minLength={16} maxLength={256} required autoComplete="new-password" />
+              </label>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button type="submit" disabled={busy}>{busy ? say("Securing…", "Cifrando…") : say("Save passphrase", "Guardar frase")}</Button>
+              <Button type="button" variant="ghost" disabled={busy} onClick={skipNewPassphrase}>{say("Do it later", "Hacerlo después")}</Button>
+            </form>
+          </>
+        )}
+
+        {status === "reset" && <VaultReset client={client} onReset={afterReset} onBack={() => setStatus("unlock")} />}
+
         {status === "unlock" && (
           <>
             <h2 className="auth-heading text-center">
@@ -272,6 +367,9 @@ export default function VaultGate({ client, user, onSignOut, children }) {
                 {mode === "recovery"
                   ? say("Use passphrase instead", "Usar mi clave de cifrado")
                   : say("Use recovery key", "Usar clave de recuperación")}
+              </Button>
+              <Button type="button" variant="link" onClick={() => { setError(""); setStatus("reset"); }}>
+                {say("I lost both", "Perdí las dos")}
               </Button>
               <Button type="button" variant="ghost" onClick={handleSignOut}>
                 {say("Sign out", "Cerrar sesión")}
