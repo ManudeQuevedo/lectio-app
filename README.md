@@ -351,3 +351,20 @@ Antes de desplegar el botón Rechazar, ejecuta `supabase/manual/beta-rejection.s
 ## Product roadmap
 
 [Deferred native iOS calendar integration](docs/product-roadmap.md). External calendar sync is not part of the web beta.
+
+## Recuperación de bóveda
+
+| Caso | Qué pasa |
+| --- | --- |
+| Olvidó la frase, tiene la clave de recuperación | Desbloquea con la clave y crea una frase nueva. No se pierde nada. |
+| Perdió las dos | Pide ayuda desde la pantalla de desbloqueo. Soporte confirma por correo y aprueba en `/admin`. Tras 48 h, el usuario ejecuta el reinicio (la aprobación vence 7 días después). |
+| Encontró su frase o clave antes de 30 días | Soporte restaura la bóveda archivada desde `/admin`. |
+
+Antes de desplegar:
+
+1. Aplica `supabase/migrations/20261222120000_vault_recovery.sql` (SQL Editor o CLI).
+2. Ejecuta `supabase/tests/vault_recovery.sql`; termina en `rollback`.
+3. Verifica en el servidor `RESEND_API_KEY`, `SUPABASE_SECRET_KEY`, `MELIOR_ADMIN_USER_ID` y `MELIOR_BETA_ORIGIN`. Sin correo no se puede aprobar un reinicio.
+
+El archivo se purga al pedir un reinicio, al listar usuarios y, si `pg_cron` está instalado, cada día.
+

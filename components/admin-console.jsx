@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { getSupabase } from "@/lib/supabase";
+import AdminUsersPanel from "@/components/admin-users-panel";
 import BetaAdminPanel from "@/components/beta-admin-panel";
 
 const MfaChallenge = dynamic(() => import("@/components/account-settings").then(m => m.MfaChallenge), { loading: () => <p role="status" className="text-sm">Cargando…</p> });
@@ -144,7 +145,7 @@ export default function AdminConsole({ config }) {
       </div>
 
       <p className="rounded-[2px] border border-border bg-secondary p-4 text-sm text-secondary-foreground">
-        Privacidad estricta: esta consola no tiene acceso a libros, reflexiones, calendarios ni bóvedas de cifrado. Solo permite buscar cuentas por correo exacto (para restablecer contraseña o eliminarlas), dar seguimiento a comentarios y gestionar solicitudes de beta.
+        Privacidad estricta: esta consola no tiene acceso a libros, reflexiones, calendarios ni bóvedas de cifrado. Lista datos de cuenta (nunca su contenido), permite restablecer contraseñas, eliminar cuentas y autorizar reinicios de bóveda, dar seguimiento a comentarios y gestionar solicitudes de beta.
       </p>
 
       {error && <p role="alert" className="rounded-[2px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}{!token && config && <> <Link href="/?auth=signin" className="underline">Iniciar sesión</Link> y después volver a este panel.</>}</p>}
@@ -154,7 +155,7 @@ export default function AdminConsole({ config }) {
           <Button variant="outline" className="mt-3 w-full" onClick={() => setReauth(null)}>Cancelar</Button>
         </Card>
       )}
-      {reauthDone && !reauth && <p role="status" className="rounded-[2px] border border-border bg-card p-3 text-sm">Identidad verificada. Tienes 5 minutos para aprobar o rechazar solicitudes.</p>}
+      {reauthDone && !reauth && <p role="status" className="rounded-[2px] border border-border bg-card p-3 text-sm">Identidad verificada. Tienes 5 minutos para aprobar solicitudes.</p>}
       {msg && <p role="status" className="rounded-[2px] border border-border bg-card p-3 text-sm break-all">{msg}</p>}
 
       {data && (
@@ -195,6 +196,8 @@ export default function AdminConsole({ config }) {
               </div>
             )}
           </Card>
+
+          <AdminUsersPanel post={post} busy={busy} onReauth={openReauth} onMessage={setMsg} />
 
           <Card className="p-5 grid gap-4">
             <div className="flex items-center gap-2">
