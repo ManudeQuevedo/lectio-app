@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {seed,validState} from "../lib/reading.js";
-import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
 
 const day="2026-12-10",next="2026-12-11",later="2026-12-12";
 const start=(title="Read")=>saveHabit(seed(),{title,minimum:"One page"},day);
@@ -70,4 +70,39 @@ test("long-term commitments merge once into the single list, without touching th
  assert.equal(merged.commitments,state.commitments);
  assert.equal(validState(merged),true);
  assert.equal(mergeLegacyCommitments(merged,"2026-12-24"),merged);
+});
+
+const trio=n=>["A","B","C"].slice(0,n).reduce((s,title)=>saveHabit(s,{title,minimum:"x"},day),seed());
+
+for(const count of [1,2,3])test("with "+count+" active habits the day closes only when nothing is pending",()=>{
+ let s=trio(count),pick={};
+ for(let i=0;i<count;i++){
+  const h=todayHabit(s,day,pick);
+  assert.equal(habitLog(s,h.id,day),undefined);
+  s=markHabit(s,h.id,"minimum",{},day);pick={date:day,id:h.id};
+  const next=offerNext(s,day,pick);
+  if(i===count-1)assert.equal(next,null);
+  else{assert.ok(next);pick={date:day,id:next.id}}
+ }
+});
+
+test("stopping records nothing and undo still targets what was just done",()=>{
+ let s=trio(3);const [a,b]=activeHabits(s);
+ s=markHabit(s,a.id,"minimum",{},day);
+ const stopped={date:day,id:a.id,stopped:true};
+ assert.equal(offerNext(s,day,stopped),null);
+ assert.equal(s.life.logs.length,1);
+ assert.equal(offerNext(s,next,stopped),null);
+ assert.equal(todayHabit(s,next,stopped).id,a.id);
+ s=markHabit(s,b.id,"minimum",{},day);
+ assert.equal(todayHabit(s,day).id,b.id);
+ assert.equal(habitLog(undoHabit(s,b.id,day),a.id,day).status,"minimum");
+});
+
+test("a rested or reflected habit is not pending",()=>{
+ let s=trio(3);const [a,b,c]=activeHabits(s);
+ s=markHabit(s,a.id,"minimum",{},day);s=markHabit(s,b.id,"rest",{},day);
+ assert.equal(nextPending(s,day,a.id).id,c.id);
+ s=markHabit(s,c.id,"missed",{next:"Smaller"},day);
+ assert.equal(offerNext(s,day,{date:day,id:a.id}),null);
 });
