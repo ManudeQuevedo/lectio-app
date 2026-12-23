@@ -80,6 +80,7 @@ export default function Landing({local=false,localized=false}){
  <section className="launch-hero landing-hero"><div className="launch-heading">
  <p className="font-mono text-sm">{s("The art of becoming.","El arte de convertirte.")}</p>
  <h1>{s("Live with","Vive con")} <em>{s("intention.","intención.")}</em></h1>
+ <p className="hero-promise">{s("Start small, restart whenever you need to.","Empieza pequeño, reinicia cuando lo necesites.")}</p>
  <p>{s("Habits, reading and a private journal in one calm place. Encrypted on your device, with no AI, so you can grow without demanding perfection.","Hábitos, lectura y un diario privado en un lugar tranquilo. Cifrado en tu dispositivo y sin IA, para crecer sin exigirte perfección.")}</p>
  <div className="hero-actions"><a className="launch-primary" href="/beta">{s("Request beta access","Solicitar acceso a beta")}<ArrowRight size={19} aria-hidden="true"/></a><a href="#what" className="landing-text-link">{s("Discover Melior","Conoce Melior")}<ArrowRight size={16} aria-hidden="true"/></a></div>
  <p className="hero-beta">{s("Free beta by invitation · 6 months free in exchange for honest feedback.","Beta gratuita por invitación · 6 meses gratis a cambio de tu opinión honesta.")}</p>
