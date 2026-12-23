@@ -48,3 +48,13 @@ test("consistency waits for a week of records",()=>{
  s=markHabit(s,id,"minimum",{},"2026-12-16");
  assert.equal(lifeStats(s,"2026-12-16").consistency,100);
 });
+
+test("optional sections start off and existing records keep theirs",async()=>{
+ const {moduleOn,saveModule,MODULES}=await import("../lib/modules.js");
+ for(const k of MODULES)assert.equal(moduleOn(seed(),k),false,k);
+ const withBook={...seed(),books:[{id:"b",title:"T",author:"A",pages:1,page:0,status:"want"}]};
+ assert.equal(moduleOn(withBook,"reading"),true);
+ assert.equal(moduleOn(saveModule(withBook,"reading",false),"reading"),false);
+ assert.ok(validState(saveModule(seed(),"agenda",true)));
+ assert.equal(validState({...seed(),modules:{nope:true}}),false);
+});

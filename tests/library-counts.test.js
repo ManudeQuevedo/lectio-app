@@ -16,8 +16,10 @@ test("exactly one route is active for every view",()=>{
   assert.equal(DESKTOP_NAV.filter(x=>x.id===activeRoute(view,DESKTOP_NAV)).length,1,view);
   assert.equal(MOBILE_NAV.filter(x=>x.id===activeRoute(view,MOBILE_NAV)).length,1,view);
  }
- assert.equal(activeRoute("leyendo",MOBILE_NAV),"conocimiento");
- assert.equal(activeRoute("conocimiento",MOBILE_NAV),"conocimiento");
+ assert.deepEqual(MOBILE_NAV.map(x=>x.id),["inicio","compromisos","diario","progreso"]);
+ // Optional sections open from Today, so Today stays highlighted.
+ assert.equal(activeRoute("leyendo",MOBILE_NAV),"inicio");
+ assert.equal(activeRoute("conocimiento",MOBILE_NAV),"inicio");
 });
 const exampleBooks=[{id:"a",title:"Atomic Habits",author:"James Clear",status:"reading",pages:320,page:0},{id:"b",title:"Meditations",author:"Marcus Aurelius",status:"want",pages:200,page:0}];
 test("sidebar shelves and header totals come from the same helper",()=>{
