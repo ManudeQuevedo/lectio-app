@@ -21,3 +21,8 @@ test("service worker excludes private navigation and external covers from cache"
 });
 
 test("CSP is enforced unless explicitly disabled",()=>{const cfg=readFileSync(new URL("../next.config.mjs",import.meta.url),"utf8");assert.match(cfg,/MELIOR_CSP_ENFORCE!=="false"\?"Content-Security-Policy"/)});
+
+test("the browser is not allowed to contact the book catalogue directly",async()=>{
+ const policy=(await nextConfig.headers()).find(r=>r.source==="/:path*").headers.find(h=>h.key.startsWith("Content-Security-Policy")).value;
+ assert.doesNotMatch(policy,/openlibrary/);
+});

@@ -45,8 +45,8 @@ test("Today cards share responsive rows and values actions fill their card",asyn
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
  const life=read("components/life.jsx"),today=life.slice(life.indexOf("export function TodayLife"),life.indexOf("function HabitEditor"));
  assert.ok(today.includes("dashboard-practice")||today.includes("Today's practice"));
- assert.ok(today.indexOf("One thing today")<today.indexOf("Today's practice"));
- assert.ok(today.indexOf("Today's practice")<today.indexOf("Continue learning"));
+ assert.ok(today.indexOf("One thing today")<today.indexOf("dashboard-practice"));
+ assert.ok(today.indexOf("dashboard-practice")<today.indexOf("Continue learning"));
  assert.ok(today.indexOf("Continue learning")<today.lastIndexOf("personalActions"));
  const personal=read("components/personal.jsx"),values=personal.slice(personal.indexOf("export function PersonalToday"),personal.indexOf("export function PersonalJournal"));
  assert.ok(values.includes("grid-rows-[auto_1fr]"));

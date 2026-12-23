@@ -11,12 +11,12 @@ const csp=[
  "form-action 'self' https://*.supabase.co",
  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com"+(production?"":" 'unsafe-eval'"),
  "style-src 'self' 'unsafe-inline'",
- "img-src 'self' data: blob: https://covers.openlibrary.org https://*.googleusercontent.com",
+ "img-src 'self' data: blob: https://*.googleusercontent.com",
  "font-src 'self' data:",
  "media-src 'self' blob:",
  "worker-src 'self' blob:",
  "frame-src https://challenges.cloudflare.com",
- "connect-src 'self' https://challenges.cloudflare.com https://openlibrary.org https://www.googleapis.com"+(supabaseOrigin?" "+supabaseOrigin+" "+supabaseOrigin.replace("https:","wss:"):""),
+ "connect-src 'self' https://challenges.cloudflare.com https://www.googleapis.com"+(supabaseOrigin?" "+supabaseOrigin+" "+supabaseOrigin.replace("https:","wss:"):""),
 ].join("; ");
 const globalHeaders=[
  {key:"X-Content-Type-Options",value:"nosniff"},
