@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {seed,validState} from "../lib/reading.js";
-import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,lifeStats,lifeXP} from "../lib/life.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
 
 const day="2026-12-10",next="2026-12-11",later="2026-12-12";
 const start=(title="Read")=>saveHabit(seed(),{title,minimum:"One page"},day);
@@ -57,4 +57,17 @@ test("optional sections start off and existing records keep theirs",async()=>{
  assert.equal(moduleOn(saveModule(withBook,"reading",false),"reading"),false);
  assert.ok(validState(saveModule(seed(),"agenda",true)));
  assert.equal(validState({...seed(),modules:{nope:true}}),false);
+});
+
+test("long-term commitments merge once into the single list, without touching the originals",()=>{
+ const legacy=(n,extra={})=>({id:"old-"+n,area:"family",title:"Call home "+n,why:"I want to stay close to them",smallStep:"Send one message",archived:false,createdAt:"2026-09-01",checkins:[{id:"c"+n,date:"2026-10-02",reflection:"Called on Sunday"}],...extra});
+ const state={...seed(),commitments:[legacy(1),legacy(2),legacy(3),legacy(4),legacy(5,{archived:true}),{id:"broken"}]};
+ const merged=mergeLegacyCommitments(state,"2026-12-23");
+ assert.deepEqual(merged.life.commitments.map(c=>c.status),["active","active","active","paused","released"]);
+ assert.equal(merged.life.commitments[0].id,"old-1");
+ assert.equal(merged.life.commitments[0].next,"Send one message");
+ assert.equal(merged.life.commitments[0].last,"2026-10-02");
+ assert.equal(merged.commitments,state.commitments);
+ assert.equal(validState(merged),true);
+ assert.equal(mergeLegacyCommitments(merged,"2026-12-24"),merged);
 });
