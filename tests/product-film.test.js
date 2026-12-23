@@ -4,12 +4,12 @@ import {existsSync} from "node:fs";
 import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "../lib/product-film.js";
 const file=path=>new URL("../public"+path,import.meta.url);
 test("the story goes from overwhelmed, through the main features, to a better day and the logo",()=>{
- assert.deepEqual(SCENES.map(s=>s.id),["night","morning","overload","breathe","today","habits","journal","growth","rest","together","end"]);
+ assert.deepEqual(SCENES.map(s=>s.id),["mom","work","newplace","chair","breathe","today","habits","journal","growth","better","together","end"]);
  for(const i of [0,1]){const starts=SCENES.map(s=>s.at[i]);assert.equal(starts[0],0);assert.ok(starts.every((v,n)=>n===0||v>starts[n-1]));assert.ok(starts.at(-1)<FILM_SECONDS)}
- assert.equal(sceneAt(FILM_SECONDS,"es").scene.id,"end");assert.equal(sceneAt(-1,"en").scene.id,"night");
+ assert.equal(sceneAt(FILM_SECONDS,"es").scene.id,"end");assert.equal(sceneAt(-1,"en").scene.id,"mom");
 });
 test("every illustration, animation, recording and the logo ship with the app",()=>{
- for(const src of [FILM_LOGO,filmAudio("en"),filmAudio("es"),...SCENES.flatMap(s=>[s.image,s.video]).filter(Boolean)])assert.ok(existsSync(file(src)),src);
+ for(const src of [FILM_LOGO,filmAudio("en"),filmAudio("es"),...SCENES.flatMap(s=>[s.image,s.video,...(s.grid||[])]).filter(Boolean)])assert.ok(existsSync(file(src)),src);
 });
 test("every scene renders at UHD in both languages, with captions for exports",()=>{
  const calls=[];const ctx=new Proxy({canvas:{width:3840,height:2160},scale:(...a)=>calls.push(a),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:s=>({width:s.length*12}),fillText:s=>calls.push(s)},{

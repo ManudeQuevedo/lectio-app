@@ -5,7 +5,7 @@ import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/pr
 import {usePreferences} from "@/components/preferences";
 
 function loadImages(){
- return Object.fromEntries([FILM_LOGO,...SCENES.map(s=>s.image).filter(Boolean)].map(src=>{const image=new Image();image.src=src;return [src,image]}));
+ return Object.fromEntries([FILM_LOGO,...SCENES.flatMap(s=>s.grid||s.image||[])].map(src=>{const image=new Image();image.src=src;return [src,image]}));
 }
 function loadVideos(){
  return Object.fromEntries(SCENES.filter(s=>s.video).map(s=>{const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="auto";video.src=s.video;return [s.video,video]}));
