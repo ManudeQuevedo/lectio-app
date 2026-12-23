@@ -264,7 +264,7 @@ The reading-space name (maximum 40 characters) is stored in the existing synced 
 
 The public root displays Melior's product overview; existing authenticated users go directly to their private workspace. Use `/?auth=signin` for existing accounts or `/beta` to request an invitation. Newly initialized accounts complete a five-step onboarding after authentication, with a deterministic first-week plan based on goals and challenges rather than gender. Rose Bloom is the default appearance when a user chooses woman; any user can switch palettes. Existing account data stays intact.
 
-The product walkthrough is generated in Canvas from `lib/product-film.js` with an original procedural 120 BPM soundtrack. It starts paused; users can enable sound, seek, or export a 3840×2160 video with audio on browsers supporting Canvas capture and MediaRecorder. The export is real-time (40 seconds) and outputs the format supported by the browser. All displayed activity is illustrative.
+The landing film (`lib/product-film.js`, `components/product-film.jsx`) follows four different people from a hard moment to a better one. It is drawn in Canvas over illustrations and two short animations in `public/film/`, with one scored recording per language, narrated by a female and a male voice, in `public/audio/film/` (voice, music, animations and new illustrations generated with ElevenLabs). Scene start times in `SCENES` come from the pauses in each recording: update them if a recording changes. It starts paused, plays with sound, and can be exported as a 3840×2160 video with captions on browsers supporting Canvas capture.
 
 ### Enable the Melior confirmation email in Supabase
 
