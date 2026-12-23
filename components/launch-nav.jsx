@@ -17,7 +17,7 @@ export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape);wide.removeEventListener("change",resize)};
  },[open]);
  const base="/"+language,other="/"+(es?"en":"es"),otherPage=other+(kind==="home"?"":"/"+kind);
- const links=[["why",s("Manifesto","Manifiesto")],["what",s("What","Qué")],["how",s("How","Cómo")]];
+ const links=[["what",s("What","Qué")],["how",s("How","Cómo")],["why",s("Manifesto","Manifiesto")]];
  return <header ref={headerRef} className="landing-fixed-nav" data-menu-open={open}><div className="landing-nav-inner">
  <a className="landing-brand" href={base} aria-label="Melior"><span className="melior-vector melior-vector-full launch-logo"/></a>
  <nav className="landing-desktop-links" aria-label={s("Main navigation","Navegación principal")}>{links.map(([id,label])=><a key={id} href={(home?"":base)+"#"+id}>{label}</a>)}</nav>
@@ -33,7 +33,7 @@ export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
 export function LaunchFooter({home=false,local=false}){
  const {language}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en;
  const base="/"+language;
- const sections=[["why",s("Our manifesto","Nuestro manifiesto")],["what",s("What is Melior?","¿Qué es Melior?")],["how",s("How it works","Cómo funciona")],["security",s("Privacy & security","Privacidad y seguridad")]];
+ const sections=[["what",s("What is Melior?","¿Qué es Melior?")],["how",s("How it works","Cómo funciona")],["security",s("Privacy & security","Privacidad y seguridad")],["why",s("Our manifesto","Nuestro manifiesto")]];
  return <footer className="launch-footer landing-footer editorial-footer">
   <div className="editorial-footer-main">
    <div className="editorial-footer-brand">

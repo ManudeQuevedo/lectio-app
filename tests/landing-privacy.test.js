@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {publicMetadata,productSchema} from "../lib/seo.js";
+import {legal} from "../lib/legal-copy.js";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 test("privacy section reflects implemented vault and optional account MFA in both languages",()=>{
  const ui=read("components/landing.jsx");
@@ -10,7 +11,12 @@ test("privacy section reflects implemented vault and optional account MFA in bot
  assert.match(ui,/Tu mundo interior te pertenece/);
  assert.match(ui,/encrypted on your device before it is saved to the cloud/);
  assert.match(ui,/Añade un segundo factor/);
- assert.match(ui,/older backups may still contain unencrypted copies/);
+ assert.match(ui,/Copies made before encryption may still be readable/);
+ for(const lang of ["en","es"]){
+  const body=legal.privacy[lang].sections.map(section=>section.join(" ")).join(" ");
+  assert.match(body,lang==="en"?/we cannot encrypt them for you/:/no podemos cifrarlos por ti/);
+  assert.match(body,lang==="en"?/Database backups/:/respaldos de la base de datos/);
+ }
  assert.match(ui,/If you lose both, we cannot decrypt/);
  assert.match(ui,/href=\{"\/"\+language\+"\/privacy"\}/);
  assert.match(read("components/launch-nav.jsx"),/\["security",s\("Privacy & security","Privacidad y seguridad"\)\]/);
