@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Play,Pause,Volume2,VolumeX,Download,RotateCcw,ArrowRight} from "lucide-react";
+import {Play,Pause,Volume2,VolumeX,Download,RotateCcw,ArrowRight,ChevronDown} from "lucide-react";
 import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
 import {usePreferences} from "@/components/preferences";
 
@@ -19,6 +19,14 @@ function syncVideos(videos,time,language,playing){
   if(current&&playing&&local<video.duration){if(video.paused)video.play().catch(()=>{})}else if(!video.paused)video.pause();
  }
 }
+// The story's three parts, as jump points and as the segments of the progress bar.
+const CHAPTERS=[["mom","Before","Antes"],["breathe","With Melior","Con Melior"],["better","After","Después"]];
+const clock=seconds=>Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
+// The film is drawn on a canvas, so it needs the brand typefaces by name.
+function brandFonts(element){
+ const style=element&&getComputedStyle(element),read=(name,fallback)=>style?.getPropertyValue(name).trim()||fallback;
+ return {serif:read("--font-newsreader","Georgia"),sans:read("--font-inter","sans-serif")};
+}
 const loaded=media=>new Promise(resolve=>{
  if(media.complete||media.readyState>=2){resolve();return}
  const done=()=>resolve();media.addEventListener(media.tagName==="VIDEO"?"loadeddata":"load",done,{once:true});media.addEventListener("error",done,{once:true});setTimeout(done,15000);
@@ -33,7 +41,7 @@ export default function ProductFilm(){
  function paint(){
   const ctx=canvas.current?.getContext("2d");if(!ctx)return;
   // Before the first play the opening illustration is the poster.
-  drawFilm(ctx,at.current||.65,spoken.current,media.current,{still:reduced()});
+  drawFilm(ctx,at.current||.65,spoken.current,media.current,{still:reduced(),fonts:brandFonts(canvas.current)});
  }
  function prepareVideos(){
   if(Object.keys(media.current.videos).length||reduced())return;
@@ -57,6 +65,7 @@ export default function ProductFilm(){
  useEffect(()=>{
   setCanExport(Boolean(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
   const images=loadImages();media.current.images=images;Object.values(images).forEach(i=>{i.onload=paint});paint();
+  const {serif,sans}=brandFonts(canvas.current);Promise.all([document.fonts?.load("400 40px "+serif),document.fonts?.load("400 40px "+sans)]).then(paint,()=>{});
   const audio=voice.current;
   return()=>{audio?.pause();Object.values(images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause());exporting.current?.();if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current)};
  },[]);
@@ -94,7 +103,7 @@ export default function ProductFilm(){
    const Audio=window.AudioContext||window.webkitAudioContext;mix=new Audio();await mix.resume();const dest=mix.createMediaStreamDestination();
    const response=await fetch(filmAudio(language));if(!response.ok)throw new Error("audio");node=mix.createBufferSource();node.buffer=await mix.decodeAudioData(await response.arrayBuffer());node.connect(dest);
    videos=loadVideos();const source={images:media.current.images,videos};await Promise.all([...Object.values(source.images),...Object.values(videos)].map(loaded));
-   const render=seconds=>{syncVideos(videos,seconds,language,true);drawFilm(ctx,seconds,language,source,{captions:true,cta:true})};render(0);
+   const render=seconds=>{syncVideos(videos,seconds,language,true);drawFilm(ctx,seconds,language,source,{captions:true,cta:true,fonts:brandFonts(canvas.current)})};render(0);
    stream=c.captureStream(24);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:14000000,audioBitsPerSecond:128000});
    const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onerror=()=>{cleanup();setExportState(s("Unable to render on this device.","No se pudo renderizar en este dispositivo."))};
    recorder.onstop=()=>{if(finished){if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current);const type=recorder.mimeType||"video/webm";downloadUrl.current=URL.createObjectURL(new Blob(chunks,{type}));const a=document.createElement("a");a.href=downloadUrl.current;a.download="melior-product-4k."+(type.includes("mp4")?"mp4":"webm");a.click();setExportState(s("4K video ready.","Video 4K listo."))}cleanup()};
@@ -103,16 +112,29 @@ export default function ProductFilm(){
   }catch{cleanup();setExportState(s("4K export isn't supported on this device.","La exportación 4K no es compatible con este dispositivo."))}
  }
  const playLabel=finished?s("Replay","Repetir"):playing?s("Pause","Pausar"):s("Play","Reproducir");
- return <figure className="product-film">
+ const chapters=CHAPTERS.map(([id,en,sp])=>({id,label:s(en,sp),start:SCENES.find(x=>x.id===id).at[l]}));
+ chapters.forEach((chapter,i)=>{chapter.end=chapters[i+1]?.start??FILM_SECONDS});
+ const current=chapters.findLast(chapter=>position>=chapter.start)??chapters[0];
+ return <figure className="product-film player">
   <audio ref={voice} src={filmAudio(language)} preload="none" onError={()=>{silent.current=true}}/>
-  <div className="film-screen">
+  <div className="player-screen">
    <canvas ref={canvas} width={1920} height={1080} role="img" aria-label={s("Melior story film: from feeling overwhelmed to feeling present, with the app's main features.","Historia de Melior en video: de sentirse saturado a sentirse presente, con las funciones principales de la app.")}/>
-   {!playing&&position===0&&<button type="button" className="film-play-overlay" onClick={toggle} aria-label={s("Play film with sound","Reproducir video con sonido")}><Play size={30} fill="currentColor"/></button>}
+   {!playing&&position===0&&<button type="button" className="player-start" onClick={toggle} aria-label={s("Play film with sound","Reproducir video con sonido")}><span><Play size={18} fill="currentColor" aria-hidden="true"/></span>{s("Watch the story","Ver la historia")}<small>{clock(FILM_SECONDS)}</small></button>}
    {scene.end&&<a className="film-cta" href="/beta">{s("Try Melior","Prueba Melior")}<ArrowRight size={16} aria-hidden="true"/></a>}
   </div>
-  <p className="film-subtitle">{position>0&&!scene.end?scene.line[l]:""}</p>
-  <div className="film-controls"><button type="button" onClick={toggle} aria-label={playLabel} title={playLabel}>{finished?<RotateCcw size={18}/>:playing?<Pause size={18}/>:<Play size={18}/>}</button><button type="button" onClick={()=>seek(0)} aria-label={s("Restart","Reiniciar")}><RotateCcw size={16}/></button><input type="range" min={0} max={FILM_SECONDS} step={.1} value={position} onChange={e=>seek(Number(e.target.value))} aria-label={s("Video position","Posición del video")} aria-valuetext={s(Math.floor(position)+" of "+FILM_SECONDS+" seconds",Math.floor(position)+" de "+FILM_SECONDS+" segundos")}/><span className="film-time">{Math.floor(position).toString().padStart(2,"0")} / {FILM_SECONDS}s</span><button type="button" onClick={()=>setMuted(v=>!v)} aria-label={muted?s("Turn sound on","Activar sonido"):s("Mute","Silenciar")} aria-pressed={!muted}>{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>{canExport&&<button type="button" disabled={rendering} onClick={exportUhd} aria-label={s("Export UHD video with audio","Exportar video UHD con audio")} title={s("Export UHD video with audio","Exportar video UHD con audio")}><Download size={17}/><span>4K</span></button>}</div>
-  <details className="film-transcript"><summary>{s("Read the story","Leer la historia")}</summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p>{s("Voice, music and illustrations were generated with AI. The dashboard is an illustrative demo.","La voz, la música y las ilustraciones se generaron con IA. El dashboard es una demostración ilustrativa.")}</p></details>
-  <figcaption className="film-caption">{s(`${FILM_SECONDS} seconds · With voice and music`,`${FILM_SECONDS} segundos · Con voz y música`)}<span role="status">{exportState}</span></figcaption>
+  <p className="player-caption">{position>0&&!scene.end?scene.line[l]:""}</p>
+  <div className="player-bar">
+   <button type="button" className="player-main" onClick={toggle} aria-label={playLabel} title={playLabel}>{finished?<RotateCcw size={20}/>:playing?<Pause size={20} fill="currentColor"/>:<Play size={20} fill="currentColor"/>}</button>
+   <div className="player-track">
+    <input type="range" min={0} max={FILM_SECONDS} step={.1} value={position} onChange={e=>seek(Number(e.target.value))} aria-label={s("Video position","Posición del video")} aria-valuetext={s(Math.floor(position)+" of "+FILM_SECONDS+" seconds",Math.floor(position)+" de "+FILM_SECONDS+" segundos")}/>
+    <span className="player-segments" aria-hidden="true">{chapters.map(c=><i key={c.id} style={{flexGrow:c.end-c.start,"--fill":Math.max(0,Math.min(1,(position-c.start)/(c.end-c.start)))*100+"%"}}/>)}</span>
+   </div>
+   <span className="player-time">{clock(position)}<span> / {clock(FILM_SECONDS)}</span></span>
+   <button type="button" className="player-icon" onClick={()=>setMuted(v=>!v)} aria-label={muted?s("Turn sound on","Activar sonido"):s("Mute","Silenciar")} aria-pressed={!muted}>{muted?<VolumeX size={19}/>:<Volume2 size={19}/>}</button>
+   {canExport&&<button type="button" className="player-icon player-export" disabled={rendering} onClick={exportUhd} aria-label={s("Export UHD video with audio","Exportar video UHD con audio")} title={s("Export UHD video with audio","Exportar video UHD con audio")}><Download size={18}/><span>4K</span></button>}
+  </div>
+  <div className="player-chapters" role="group" aria-label={s("Parts of the story","Partes de la historia")}>{chapters.map(c=><button type="button" key={c.id} aria-current={current.id===c.id?"true":undefined} onClick={()=>seek(c.start)}>{c.label}</button>)}</div>
+  <details className="player-story"><summary>{s("Read the story","Leer la historia")}<ChevronDown size={16} aria-hidden="true"/></summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p className="player-note">{s("Voice, music and illustrations were generated with AI. The dashboard is an illustrative demo.","La voz, la música y las ilustraciones se generaron con IA. El dashboard es una demostración ilustrativa.")}</p></details>
+  <figcaption role="status">{exportState}</figcaption>
  </figure>
 }
