@@ -19,3 +19,13 @@ test("every scene renders at UHD in both languages, with captions for exports",(
  assert.deepEqual(calls[0],[2,2]);
  for(const word of ["Growth","Crecimiento","Try it at melior.live","Pruébala en melior.live",SCENES[0].line[1]])assert.ok(calls.includes(word),word);
 });
+test("the landing keeps playback controls only, and says what was made with AI without expanding anything",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+ const film=read("components/product-film.jsx"),note=film.indexOf("The app uses no AI.");
+ assert.ok(note>0&&note<film.indexOf("<details"));
+ assert.match(film,/La app no usa IA\./);
+ assert.doesNotMatch(film,/4K|MediaRecorder/);
+ for(const control of [/"Restart"/,/"Mute"/,/"Video position"/,/film-transcript/])assert.match(film,control);
+ assert.match(read("components/launch-nav.jsx"),/!home&&<AmbientToggle className="landing-ambient-mobile"/);
+});
