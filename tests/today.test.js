@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {seed,validState} from "../lib/reading.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,lifeStats,lifeXP} from "../lib/life.js";
+
+const day="2026-12-10",next="2026-12-11",later="2026-12-12";
+const start=(title="Read")=>saveHabit(seed(),{title,minimum:"One page"},day);
+const only=s=>activeHabits(s)[0];
+
+test("a habit needs only a name and its smallest version",()=>{
+ const s=start(),h=only(s);
+ assert.equal(h.target,"One page");assert.equal(h.identity,"custom");assert.equal(h.identityText,"Read");assert.ok(h.cue);
+ assert.ok(validState(s));
+ assert.throws(()=>saveHabit(seed(),{title:"Read",minimum:""},day));
+});
+
+test("undo restores exactly what was there before",()=>{
+ let s=start();const id=only(s).id;
+ s=markHabit(s,id,"rest",{},day);s=markHabit(s,id,"minimum",{},day);s=markHabit(s,id,"target",{},day);
+ assert.equal(lifeXP(s),15);
+ s=undoHabit(s,id,day);assert.equal(habitLog(s,id,day).status,"minimum");
+ s=undoHabit(s,id,day);assert.equal(habitLog(s,id,day).status,"rest");
+ s=undoHabit(s,id,day);assert.equal(habitLog(s,id,day),undefined);
+ assert.equal(lifeXP(s),0);assert.equal(undoHabit(s,id,day),s);assert.ok(validState(s));
+});
+
+test("a way back is offered only after an unrecorded scheduled day",()=>{
+ let s=start();const h=only(s);
+ assert.equal(needsReturn(s,h,day),false);
+ assert.equal(needsReturn(s,h,next),true);
+ assert.equal(needsReturn(markHabit(s,h.id,"minimum",{},day),h,next),false);
+ assert.equal(needsReturn(markHabit(s,h.id,"missed",{next:"Smaller"},day),h,next),false);
+ assert.equal(needsReturn(markHabit(s,h.id,"rest",{},next),h,next),false);
+});
+
+test("today shows what was just done, otherwise the next pending habit",()=>{
+ let s=saveHabit(start("A"),{title:"B",minimum:"x"},day);const [a,b]=activeHabits(s);
+ assert.equal(todayHabit(s,day).id,a.id);
+ s=markHabit(s,a.id,"rest",{},day);assert.equal(todayHabit(s,day).id,b.id);
+ s=markHabit(s,b.id,"minimum",{},day);assert.equal(todayHabit(s,day).id,b.id);
+ assert.equal(todayHabit(seed(),day),null);
+});
+
+test("consistency waits for a week of records",()=>{
+ let s=start();const id=only(s).id;
+ for(let i=10;i<16;i++)s=markHabit(s,id,"minimum",{},"2026-12-"+i);
+ assert.equal(lifeStats(s,"2026-12-15").consistency,null);
+ s=markHabit(s,id,"minimum",{},"2026-12-16");
+ assert.equal(lifeStats(s,"2026-12-16").consistency,100);
+});
