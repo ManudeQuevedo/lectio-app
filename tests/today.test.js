@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {seed,validState} from "../lib/reading.js";
-import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,identityLine,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
 
 const day="2026-12-10",next="2026-12-11",later="2026-12-12";
 const start=(title="Read")=>saveHabit(seed(),{title,minimum:"One page"},day);
@@ -105,4 +105,11 @@ test("a rested or reflected habit is not pending",()=>{
  assert.equal(nextPending(s,day,a.id).id,c.id);
  s=markHabit(s,c.id,"missed",{next:"Smaller"},day);
  assert.equal(offerNext(s,day,{date:day,id:a.id}),null);
+});
+
+test("a habit saved with only a name shows no identity phrase, new or old",()=>{
+ const h=only(start("Read"));
+ assert.equal(identityLine(h),"");
+ assert.equal(identityLine({...h,identityText:" read "}),"");
+ assert.equal(identityLine({...h,identityText:"I learn every day"}),"I learn every day");
 });
