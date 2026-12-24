@@ -37,7 +37,7 @@ const pending=[
  ["Study English","Estudiar inglés"],["Tidy the closet","Ordenar el clóset"],["Sleep earlier","Dormir temprano"]
 ];
 // Each reason gets the answer the app gives for it (see ResetForm in life.jsx). Nothing is scheduled or saved here.
-const times=["8:00","14:00","21:00"];
+const times=["08:00","14:00","21:00"];
 // A cropped, working sample of Today: tapping it shows what the app asks of you, and how a habit is picked back up.
 function TodayPreview({s}){
  // open -> ask -> rest, or stuck -> forgot -> reminded | energy -> easier or rest | easier; "done" closes any path.
@@ -58,7 +58,7 @@ function TodayPreview({s}){
   [["No energy","Sin energía"],()=>go("energy")],
   [["I forgot","Se me olvidó"],()=>go("forgot")]
  ]:state==="forgot"?times.map(hour=>[[hour,hour],()=>{setTime(hour);go("reminded")}]):state==="energy"?[[["Do the minimum","Hacer el mínimo"],()=>go("easier",true)],[["Rest today","Descansar hoy"],()=>go("rest")]]:null;
- const note=done?(eased?s("You picked it back up. That counts.","Lo retomaste. Eso cuenta."):s("That was it. Close the app and go on.","Eso era todo. Cierra la app y sigue con tu día.")):rest?s("Resting counts too. See you tomorrow.","Descansar también cuenta. Mañana seguimos."):state==="ask"?s("Both are fine.","Las dos opciones valen."):state==="stuck"?s("What got in the way?","¿Qué se interpuso?"):state==="forgot"?s("When should we remind you?","¿A qué hora te aviso?"):state==="reminded"?s("In the app, a "+time+" reminder is set in Settings, with notifications on. Nothing is scheduled here.","En la app, el aviso de las "+time+" se pone en Configuraciones, con las notificaciones activadas. Aquí no se programa nada."):state==="energy"?s("Low energy? Do the minimum or rest today.","¿Sin energía? Haz el mínimo o descansa hoy."):state==="easier"?s("The short version counts.","La versión corta también cuenta."):s("Try it: tap “Done” or “Not today?”. Nothing is saved.","Pruébalo: toca “Hecho” o “¿Hoy no?”. No se guarda nada.");
+ const note=done?(eased?s("You picked it back up. That counts.","Lo retomaste. Eso cuenta."):s("That was it. Close the app and go on.","Eso era todo. Cierra la app y sigue con tu día.")):rest?s("Resting counts too. See you tomorrow.","Descansar también cuenta. Mañana seguimos."):state==="ask"?s("Both are fine.","Las dos opciones valen."):state==="stuck"?s("What got in the way?","¿Qué se interpuso?"):state==="forgot"?s("When should we remind you?","¿A qué hora te aviso?"):state==="reminded"?s("In the app, this sets your "+time+" reminder. Nothing is scheduled here.","En la app, esto crea tu aviso de las "+time+". Aquí no se programa nada."):state==="energy"?s("Low energy? Do the minimum or rest today.","¿Sin energía? Haz el mínimo o descansa hoy."):state==="easier"?s("The short version counts.","La versión corta también cuenta."):s("Try it: tap “Done” or “Not today?”. Nothing is saved.","Pruébalo: toca “Hecho” o “¿Hoy no?”. No se guarda nada.");
  return <div ref={root} data-play={play?"":undefined} className="hero-today" role="group" aria-label={s("Try the Today screen: a sample habit, nothing is saved.","Prueba la pantalla Hoy: un hábito de ejemplo, no se guarda nada.")}><ul className="hero-pile" aria-hidden="true">{pending.map(([en,sp])=><li key={en}>{s(en,sp)}</li>)}</ul><div ref={card} className="hero-today-card" data-state={state}>
   <span className="hero-today-label">{s("Today","Hoy")}</span>
   <span className="hero-today-habit">{eased?s("Read one paragraph","Leer un párrafo"):s("Read one page","Leer una página")}</span>

@@ -43,5 +43,5 @@ test("price and response time show with the access buttons, and the sample shows
  // Each reason leads to its own answer, in the sample and in the app.
  for(const next of ['go("easier",true)','go("energy")','go("forgot")'])assert.ok(ui.includes(next),next);
  const app=read("components/life.jsx");
- for(const cause of ["distraction","time","energy"])assert.ok(app.includes('if(cause==="'+cause+'")'),cause);
+ for(const cause of ["distraction","time","energy"])assert.ok(app.includes('cause:"'+cause+'"'),cause);
 });

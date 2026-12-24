@@ -10,6 +10,19 @@ import {emptyReminder,validReminder,reminderPayload} from "@/lib/reminders";
 const supported=()=>typeof window!=="undefined"&&window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const DEFAULT_PREFS={max_per_day:2,quiet_start:"22:00",quiet_end:"08:00",skip_when_done:true,adaptive:true,paused_until:null};
 async function subscription(){if(!supported())return null;const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}
+// Returns "on", "off", "denied" or "unsupported". Call it straight from a tap: browsers ask for permission only then.
+export async function enableDevice(client,userId,vapidKey){
+ if(!vapidKey||!supported())return "unsupported";
+ const permission=await Notification.requestPermission();if(permission!=="granted")return permission==="denied"?"denied":"off";
+ await navigator.serviceWorker.register("/sw.js");
+ const reg=await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(vapidKey)});
+ const json=sub.toJSON();
+ const {error}=await client.from("lectio_push_subscriptions").upsert({user_id:userId,endpoint:sub.endpoint,p256dh:json.keys?.p256dh,auth:json.keys?.auth},{onConflict:"endpoint"});
+ if(error){await sub.unsubscribe();throw error}
+ return "on";
+}
 export async function disconnectDevice(client,userId){
  const sub=await subscription();if(!sub)return;
  const {error}=await client.from("lectio_push_subscriptions").delete().eq("endpoint",sub.endpoint).eq("user_id",userId);
@@ -50,17 +63,7 @@ export default function ReminderSettings({client,user,vapidKey,wellbeing,cipher}
   if(live)setDevice(!error&&data?"on":"off");
  }catch{if(live)setDevice("off")}})();return()=>{live=false}},[user.id]);
  async function run(action){if(lock.current)return;lock.current=true;setBusy(true);setMessage("");try{await action()}catch{setMessage(say("Could not complete the request. Try again.","No se pudo completar la solicitud. Intenta nuevamente."))}finally{lock.current=false;setBusy(false)}}
- async function enable(){await run(async()=>{
-  if(!vapidKey||!supported())return;
-  const permission=await Notification.requestPermission();if(permission!=="granted"){setDevice(permission==="denied"?"denied":"off");return}
-  await navigator.serviceWorker.register("/sw.js");
-  const reg=await navigator.serviceWorker.ready;
-  let sub=await reg.pushManager.getSubscription();
-  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(vapidKey)});
-  const json=sub.toJSON();
-  const {error}=await client.from("lectio_push_subscriptions").upsert({user_id:user.id,endpoint:sub.endpoint,p256dh:json.keys?.p256dh,auth:json.keys?.auth},{onConflict:"endpoint"});
-  if(error){await sub.unsubscribe();throw error}setDevice("on");
- });}
+ async function enable(){await run(async()=>{const state=await enableDevice(client,user.id,vapidKey);if(state!=="unsupported")setDevice(state)})}
  async function disable(){await run(async()=>{await disconnectDevice(client,user.id);setDevice("off")})}
  async function save(e){e.preventDefault();if(!form||!validReminder(form)){setMessage(say("Check your schedule and dates.","Revisa el horario y las fechas."));return}
  await run(async()=>{const payload=reminderPayload(form);payload.title=await cipher.encryptText(payload.title);
