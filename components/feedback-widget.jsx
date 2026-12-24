@@ -427,7 +427,9 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
 
                 <div>
                   <label htmlFor="lectio-feedback-email" className="mb-1.5 block text-sm text-muted-foreground">
-                    {say("Want a reply? Leave your email (optional)", "¿Quieres respuesta? Deja tu correo (opcional)")}
+                    {accessToken
+                      ? say("Another email for the reply (optional). If left blank, I use your account's.", "Otro correo para responderte (opcional). Si lo dejas vacío, uso el de tu cuenta.")
+                      : say("Want a reply? Leave your email (optional)", "¿Quieres respuesta? Deja tu correo (opcional)")}
                   </label>
                   <input
                     id="lectio-feedback-email"
