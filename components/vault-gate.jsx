@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Lock, KeyRound, ShieldCheck, Copy, Check } from "@/components/icons";
+import MeliorLoader from "@/components/melior-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePreferences } from "@/components/preferences";
@@ -218,7 +219,7 @@ export default function VaultGate({ client, user, onSignOut, children }) {
     return (
       <main className="workspace-loading" aria-busy="true">
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="workspace-spinner" aria-hidden="true" />
+          <MeliorLoader />
           <p role="status">{say("Preparing your space…", "Preparando tu espacio…")}</p>
         </div>
       </main>

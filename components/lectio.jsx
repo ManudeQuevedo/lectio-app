@@ -1,4 +1,5 @@
 "use client";
+import MeliorLoader from "@/components/melior-loader";
 import {validCoverData,coverReference,coverId,coverUrl,normalizeIsbn,MAX_COVER_CHARS} from "@/lib/covers";
 import {findBooks,findEditions,fetchCover,imageFileToCover} from "@/lib/books-client";
 import {AgendaPreview,AreasPreview,RitualsCard} from "@/components/intentional-dashboard";
@@ -86,7 +87,7 @@ function DangerZone({description,actionLabel,onConfirm}){
 }
 function LibraryEmpty({phase,onClear,onDiscover}){
  const {t}=usePreferences();
- if(phase==="loading")return <div role="status" aria-busy="true" className="flex items-center justify-center gap-3 rounded-[2px] border border-dashed border-border px-5 py-8 text-sm text-muted-foreground"><span className="workspace-spinner" aria-hidden="true"/>{t("Cargando biblioteca…")}</div>;
+ if(phase==="loading")return <div role="status" aria-busy="true" className="flex items-center justify-center gap-3 rounded-[2px] border border-dashed border-border px-5 py-8 text-sm text-muted-foreground"><MeliorLoader size={40}/>{t("Cargando biblioteca…")}</div>;
  if(phase==="empty")return <Empty><span>{t("Tu biblioteca está vacía.")}</span><Button size="sm" onClick={onDiscover}><Search/> {t("Descubrir libros")}</Button></Empty>;
  if(phase==="empty-scope")return <Empty>{t("No hay libros en este estante todavía.")}</Empty>;
  if(phase==="no-match")return <Empty><span>{t("Ningún libro coincide con los filtros actuales.")}</span><Button size="sm" variant="outline" onClick={onClear}>{t("Limpiar filtros")}</Button></Empty>;
