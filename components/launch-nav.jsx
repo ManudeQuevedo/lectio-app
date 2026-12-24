@@ -18,23 +18,23 @@ export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape);wide.removeEventListener("change",resize)};
  },[open]);
  const base="/"+language,other="/"+(es?"en":"es"),otherPage=other+(kind==="home"?"":"/"+kind);
- const links=[["what",s("What","Qué")],["how",s("How","Cómo")],["why",s("Manifesto","Manifiesto")]];
+ const links=[["how",s("How","Cómo")],["what",s("Why","Por qué")],["manifesto",s("Manifesto","Manifiesto")]],to=id=>id==="manifesto"?base+"/manifesto":(home?"":base)+"#"+id;
  return <header ref={headerRef} className="landing-fixed-nav" data-menu-open={open} data-home={home||undefined}><div className="landing-nav-inner">
  <a className="landing-brand" href={base} aria-label="Melior"><span className="melior-vector melior-vector-full launch-logo"/></a>
- <nav className="landing-desktop-links" aria-label={s("Main navigation","Navegación principal")}>{links.map(([id,label])=><a key={id} href={(home?"":base)+"#"+id}>{label}</a>)}</nav>
+ <nav className="landing-desktop-links" aria-label={s("Main navigation","Navegación principal")}>{links.map(([id,label])=><a key={id} href={to(id)}>{label}</a>)}</nav>
  <div className="landing-nav-actions">
  <button ref={triggerRef} type="button" className="landing-menu-trigger" aria-label={open?s("Close navigation","Cerrar navegación"):s("Open navigation","Abrir navegación")} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(v=>!v)}><span className="landing-menu-glyph" aria-hidden="true"><i/><i/></span></button>
  {home||localized?<a className="landing-language" href={otherPage} hrefLang={es?"en":"es"} aria-label={s("English selected. Switch to Spanish","Español activo. Cambiar a inglés")}>{language.toUpperCase()}</a>:<button type="button" aria-label={s("English selected. Switch to Spanish","Español activo. Cambiar a inglés")} onClick={()=>setLanguage(es?"en":"es")}>{language.toUpperCase()}</button>}
  {home&&<AmbientToggle className="landing-ambient-desktop"/>}<button type="button" aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19} aria-hidden="true"/>:<Moon size={19} aria-hidden="true"/>}</button>
  <a className="launch-secondary landing-signin" href="/?auth=signin">{local?s("Open app","Abrir app"):s("Sign in","Iniciar sesión")}</a></div>
  </div>
- <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>{setOpen(false);if(home)requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:true}))}} href={(home?"":base)+"#"+id}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}{home&&<AmbientToggle className="landing-ambient-mobile" label/>}</div></nav>
+ <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>{setOpen(false);if(home&&id!=="manifesto")requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:true}))}} href={to(id)}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}{home&&<AmbientToggle className="landing-ambient-mobile" label/>}</div></nav>
  </header>
 }
 export function LaunchFooter({home=false,local=false}){
  const {language}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en;
  const base="/"+language;
- const sections=[["what",s("What is Melior?","¿Qué es Melior?")],["how",s("How it works","Cómo funciona")],["security",s("Privacy & security","Privacidad y seguridad")],["why",s("Our manifesto","Nuestro manifiesto")]];
+ const sections=[["how",s("How it works","Cómo funciona")],["what",s("Why it is different","Por qué es distinta")],["security",s("Privacy & security","Privacidad y seguridad")]];
  return <footer className="launch-footer landing-footer editorial-footer">
   <div className="editorial-footer-main">
    <div className="editorial-footer-brand">
@@ -45,6 +45,7 @@ export function LaunchFooter({home=false,local=false}){
    <nav className="editorial-footer-group" aria-label={s("Discover Melior","Conoce Melior")}>
     <h2>{s("Explore","Explora")}</h2>
     {sections.map(([id,label])=><a key={id} href={(home?"":base)+"#"+id}>{label}</a>)}
+    <a href={base+"/manifesto"}>{s("Our manifesto","Nuestro manifiesto")}</a>
    </nav>
    <nav className="editorial-footer-group" aria-label={s("Account","Cuenta")}>
     <h2>{s("Account","Cuenta")}</h2>

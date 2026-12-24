@@ -41,7 +41,6 @@
 .manifesto-virtues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem;border-block:1px solid var(--border);padding-block:1.5rem}
 .manifesto-virtues dt{font-family:var(--font-newsreader),serif;font-size:1.55rem;color:var(--primary);margin-bottom:.5rem}
 .manifesto-virtues dd{margin:0;line-height:1.55;color:var(--muted-fg)}
-@media(min-width:1000px){.landing-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.manifesto-body{grid-template-columns:1fr}.manifesto-virtues{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){:root:is([data-palette=jade],[data-palette=mint],[data-palette=sky],[data-palette=gold],[data-palette=coral],[data-palette=ocean]) body{background-attachment:scroll}}
 
