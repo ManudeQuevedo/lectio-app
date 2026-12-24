@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Button} from "@/components/ui/button";
-import {Textarea} from "@/components/ui/input";
+import {Select,Textarea} from "@/components/ui/input";
 
 // The app's "Reflect and restart" step, working on sample answers. Nothing is saved or sent.
 // [value, label, what was in your control, one small next step]; each pair is [en, es].
@@ -21,14 +21,14 @@ export default function RestartDemo({s}){
  // Untouched fields follow the chosen cause and the page language; typed text stays.
  const controlText=control??s(...sampleControl),nextText=next??s(...sampleNext);
  // The form is replaced by the result (and back): keep keyboard users inside the sample.
- useEffect(()=>{if(moved.current)root.current.querySelector("button")?.focus({preventScroll:true})},[step]);
+ useEffect(()=>{if(moved.current)root.current.querySelector("select,button")?.focus({preventScroll:true})},[step]);
  const go=to=>{moved.current=true;setStep(to)};
  const reset=()=>{setCause("family");setControl(null);setNext(null);go("form")};
  return <div ref={root} className="restart-demo" role="group" aria-label={s("Try “Reflect and restart”: sample answers, nothing is saved.","Prueba “Reflexiona y retoma”: respuestas de ejemplo, no se guarda nada.")}>
   {step==="form"?<form onSubmit={e=>{e.preventDefault();if(nextText.trim())go("saved")}}>
    <h3>{s("Reflect and restart","Reflexiona y retoma")}</h3>
    <p className="restart-lead">{s("Begin again. One difficult day does not define you.","Vuelve a empezar. Un día difícil no te define.")}</p>
-   <fieldset className="restart-causes"><legend>{s("What got in your way?","¿Qué se interpuso?")}</legend>{causes.map(([value,name])=><button type="button" key={value} aria-pressed={cause===value} onClick={()=>setCause(value)}>{s(...name)}</button>)}</fieldset>
+   <label><span>{s("What got in your way?","¿Qué se interpuso?")}</span><Select value={cause} onChange={e=>setCause(e.target.value)}>{causes.map(([value,name])=><option key={value} value={value}>{s(...name)}</option>)}</Select></label>
    <label><span>{s("What was within your control?","¿Qué dependía de ti?")}</span><Textarea rows={2} maxLength={120} value={controlText} onChange={e=>setControl(e.target.value)}/></label>
    <label><span>{s("One small step at the next opportunity","Un pequeño paso en la próxima oportunidad")}</span><Textarea rows={2} maxLength={120} required value={nextText} onChange={e=>setNext(e.target.value)}/></label>
    <Button type="submit">{s("Save reset","Guardar regreso")}</Button>

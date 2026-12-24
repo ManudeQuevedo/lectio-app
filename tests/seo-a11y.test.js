@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 import {siteOrigin,publicMetadata,publicSitemap,productSchema,DEFAULT_ORIGIN} from "../lib/seo.js";
 test("localized canonical and hreflang are reciprocal, with a stable default",()=>{
- for(const kind of ["home","privacy","terms","manifesto"]){
+ for(const kind of ["home","privacy","terms","manifesto","professionals"]){
   const en=publicMetadata("en",kind,DEFAULT_ORIGIN,false);
   const es=publicMetadata("es",kind,DEFAULT_ORIGIN,false);
   assert.deepEqual(en.alternates.languages,es.alternates.languages);
@@ -14,9 +14,9 @@ test("localized canonical and hreflang are reciprocal, with a stable default",()
   assert.equal(es.openGraph.locale,"es_MX");
  }
 });
-test("only the ten public bilingual pages are indexable in sitemap",()=>{
+test("only the twelve public bilingual pages are indexable in sitemap",()=>{
  const paths=publicSitemap().map(item=>new URL(item.url).pathname).sort();
- assert.deepEqual(paths,["/en","/en/manifesto","/en/privacy","/en/security","/en/terms","/es","/es/manifesto","/es/privacy","/es/security","/es/terms"]);
+ assert.deepEqual(paths,["/en","/en/manifesto","/en/privacy","/en/professionals","/en/security","/en/terms","/es","/es/manifesto","/es/privacy","/es/professionals","/es/security","/es/terms"]);
  assert.deepEqual(publicMetadata("en","home",DEFAULT_ORIGIN,true).robots,{index:false,follow:false});
 });
 test("canonical origin is restricted to Melior HTTPS domains",()=>{

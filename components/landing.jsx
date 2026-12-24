@@ -5,6 +5,7 @@ import {PickUpIcon,OpenDayIcon,NotebookIcon,ReturnIcon,ThreeIcon,LockIcon} from 
 import {useReveal} from "@/components/use-reveal";
 import {usePreferences} from "@/components/preferences";
 import ProductFilm from "@/components/product-film";
+import {CARE_THERAPY} from "@/lib/care";
 import RestartDemo from "@/components/restart-demo";
 import {LaunchNav,LaunchFooter} from "@/components/launch-nav";
 import {questions} from "@/lib/landing-faq";
@@ -103,7 +104,7 @@ export default function Landing({local=false,localized=false}){
  <p className="how-platforms"><a href="#platforms"><span><Laptop size={16} aria-hidden="true"/>{s("On the web today","En la web hoy")}</span><span><ApplePlatformIcon size={16}/>{s("iPhone app in development","App para iPhone en desarrollo")}</span></a></p>
  <ProductFilm/></section>
  <section tabIndex={-1} id="what" className="launch-section landing-section landing-what"><div className="landing-section-intro"><h2>{s("Why it is different","Por qué es distinta")}</h2></div><div className="launch-feature-grid">{differences.map(([Icon,en,sp,bodyEn,bodySp])=><article key={en} data-reveal=""><Icon/><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></article>)}</div></section>
- <aside className="care-note" aria-label={s("What Melior is not","Lo que Melior no es")}><HeartHandshake size={22} aria-hidden="true"/><p><strong>{s("Melior does not replace a psychologist or psychiatrist.","Melior no sustituye a un psicólogo ni a un psiquiatra.")}</strong> {s("It is a personal space to write without judgment. It does not diagnose or treat addictions or any other condition.","Es un espacio personal para escribir sin juicios. No diagnostica ni trata adicciones ni ningún otro padecimiento.")} <a href="#help">{s("Free help lines","Líneas de ayuda gratuitas")}</a></p></aside>
+ <aside className="care-note" aria-label={s("What Melior is not","Lo que Melior no es")}><HeartHandshake size={22} aria-hidden="true"/><p><strong>{s("Melior does not replace a psychologist or psychiatrist.","Melior no sustituye a un psicólogo ni a un psiquiatra.")}</strong> {s("It is a personal space to write without judgment. It does not diagnose or treat addictions or any other condition.","Es un espacio personal para escribir sin juicios. No diagnostica ni trata adicciones ni ningún otro padecimiento.")} {s(...CARE_THERAPY)} <a href="#help">{s("Free help lines","Líneas de ayuda gratuitas")}</a></p></aside>
  <section id="security" tabIndex={-1} className="launch-section landing-section landing-privacy" aria-labelledby="security-title">
  <div className="landing-section-intro"><p className="landing-section-label">{s("Privacy & security","Privacidad y seguridad")}</p><h2 id="security-title">{s("What you keep in your vault is encrypted on your device. Not even we can read it.","Lo que guardas en tu bóveda se cifra en tu dispositivo. Ni nosotros podemos leerlo.")}</h2>
  <a className="landing-text-link mt-3" href={"/"+language+"/security"}>{s("How it works, and what happens if you lose your keys","Cómo funciona, y qué pasa si pierdes tus claves")}<ArrowRight size={16} aria-hidden="true"/></a></div>
