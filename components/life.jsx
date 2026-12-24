@@ -24,7 +24,7 @@ const dictionary={
  reader:["The Reader","El lector"],stoic:["The Stoic","El estoico"],disciplined:["The Disciplined","La persona disciplinada"],thinker:["The Thinker","El pensador"],custom:["My own identity","Mi propia identidad"],
  time:["I didn't make time","No hice tiempo"],energy:["Low energy","Poca energía"],distraction:["I forgot or got distracted","Se me olvidó o me distraje"],difficulty:["The plan was too demanding","El plan era demasiado exigente"],external:["Something outside my control","Algo fuera de mi control"],rest:["I needed rest","Necesitaba descansar"],unknown:["Something else","Otra cosa"],
  family:["My family needed me","Mi familia me necesitaba"],grief:["I lost someone I love","Perdí a un ser querido"],adrift:["I feel lost","Me siento sin rumbo"],stress:["Too much stress or anger","Mucho estrés o enojo"],anger:["I got angry","Me enojé"],lonely:["I feel alone","Siento soledad"],
- minimum:["Minimum complete","Mínimo logrado"],target:["Target complete","Meta lograda"],missed:["Begin again","Volver a empezar"],active:["Active","Activo"],paused:["Paused","En pausa"],archived:["Archived","Archivado"],completed:["Completed","Completado"],released:["Let go","Soltado"],parked:["Parked","En espera"],promoted:["Promoted","Convertido"],
+ minimum:["Minimum complete","Mínimo logrado"],target:["Target complete","Meta lograda"],missed:["Pick up from here","Sigue desde aquí"],active:["Active","Activo"],paused:["Paused","En pausa"],archived:["Archived","Archivado"],completed:["Completed","Completado"],released:["Let go","Soltado"],parked:["Parked","En espera"],promoted:["Promoted","Convertido"],
  course:["Course","Curso"],article:["Article","Artículo"],podcast:["Podcast","Podcast"],video:["Video","Video"],experience:["Experience","Experiencia"],conversation:["Conversation","Conversación"],certification:["Certification","Certificación"],other:["Other","Otro"]
 };
 function useWords(){const {language,t}=usePreferences();return {t,s:(en,es)=>language==="es"?es:en,label:k=>dictionary[k]?.[language==="es"?1:0]||k}}
@@ -56,7 +56,7 @@ function Restart({habit,onApply,onPause,onCancel}){const {s,label}=useWords();co
  // Resting with a reason keeps it on record without asking for anything else.
  const restToday=()=>onApply({cause},true);
  return <div className="grid gap-3">
-  <p className="font-serif text-lg">{sensitive?s(...SENSITIVE_COPY[cause]):s("Begin again. One difficult day does not define you.","Vuelve a empezar. Un día difícil no te define.")}</p>
+  <p className="font-serif text-lg">{sensitive?s(...SENSITIVE_COPY[cause]):s("Pick up from here. One difficult day does not define you.","Sigue desde aquí. Un día difícil no te define.")}</p>
   <Field label={s("What got in your way?","¿Qué se interpuso?")}><Select value={cause} disabled={busy||saved} onChange={e=>{setCause(e.target.value);setNote("")}}><option value="" disabled>{s("Choose one","Elige una")}</option>{REASONS.map(c=><option key={c} value={c}>{label(c)}</option>)}</Select></Field>
   {cause==="time"&&choice(s("Save the short version","Guardar la versión corta"),()=>onApply({cause,next:short}))}
   {cause==="energy"&&<>{choice(s("Do the minimum","Hacer el mínimo"),()=>onApply({cause,next:short}))}{choice(s("Rest today","Descansar hoy"),()=>onApply({cause,next:short},true))}</>}
