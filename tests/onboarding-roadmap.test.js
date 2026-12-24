@@ -12,7 +12,7 @@ test("onboarding has a single accessible progress indicator and uses fade motion
 });
 test("native platform announcements distinguish present beta from work in development and plans",()=>{
  const ui=source("components/landing.jsx");
- assert.match(ui,/"Web & PWA","Web y PWA","Available in beta","Disponible en beta"/);
+ assert.match(ui,/"Web","Web","Available in beta","Disponible en beta"/);
  assert.match(ui,/"Native iOS app","App nativa para iOS","In development","En desarrollo"/);
  assert.match(ui,/"Native Android app","App nativa para Android","Planned","Planeada"/);
 });
