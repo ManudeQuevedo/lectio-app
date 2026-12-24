@@ -52,6 +52,7 @@ export function LaunchFooter({home=false,local=false}){
     {sections.map(([id,label])=><a key={id} href={(home?"":base)+"#"+id}>{label}</a>)}
     <a href={base+"/manifesto"}>{s("Our manifesto","Nuestro manifiesto")}</a>
     <a href={base+"/professionals"}>{s("For psychologists and psychiatrists","Para psicólogos y psiquiatras")}</a>
+    <a href={base+"/changes"}>{s("What has improved","Qué ha mejorado")}</a>
    </nav>
    <nav className="editorial-footer-group" aria-label={s("Account","Cuenta")}>
     <h2>{s("Account","Cuenta")}</h2>
