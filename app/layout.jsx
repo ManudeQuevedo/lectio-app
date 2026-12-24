@@ -9,8 +9,9 @@ import CookieNotice from "@/components/cookie-notice";
 import {AmbientProvider} from "@/components/ambient-audio";
 import {PreferencesProvider} from "@/components/preferences";
 
-const newsreader=Newsreader({subsets:["latin"],weight:["400","500","600","700"],style:["normal","italic"],variable:"--font-newsreader",display:"swap"});
-const inter=Inter({subsets:["latin"],weight:["400","500","600","700"],variable:"--font-inter",display:"swap"});
+// Not preloaded: on phones three font files competed with the first paint. Fallback metrics keep the layout still.
+const newsreader=Newsreader({subsets:["latin"],weight:["400","500","600","700"],style:["normal","italic"],variable:"--font-newsreader",display:"swap",preload:false});
+const inter=Inter({subsets:["latin"],weight:["400","500","600","700"],variable:"--font-inter",display:"swap",preload:false});
 
 export const metadata={metadataBase:new URL(siteOrigin()),robots:isPreview()?{index:false,follow:false}:undefined,title:"Melior — The Art of Becoming",description:"Your personal life system for knowledge, habits, gratitude and reflection",manifest:"/manifest.webmanifest",appleWebApp:{capable:true,statusBarStyle:"default",title:"Melior"},icons:{icon:[{url:"/melior-icon-luminous.svg",type:"image/svg+xml",sizes:"any"},{url:"/favicon.png",type:"image/png",sizes:"64x64"},{url:"/favicon-light.png",type:"image/png",sizes:"64x64",media:"(prefers-color-scheme: light)"},{url:"/favicon-dark.png",type:"image/png",sizes:"64x64",media:"(prefers-color-scheme: dark)"}],apple:[{url:"/apple-touch-icon.png?v=9",type:"image/png",sizes:"180x180"}]}};
 export const viewport={themeColor:[{media:"(prefers-color-scheme: light)",color:"#f8f7f2"},{media:"(prefers-color-scheme: dark)",color:"#14232c"}],width:"device-width",initialScale:1};
