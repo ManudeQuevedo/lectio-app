@@ -29,3 +29,4 @@ Melior es una app de hábitos con diario privado para retomar lo que dejaste, si
 - [Manifesto](https://melior.live/en/manifesto)
 - [Privacy notice](https://melior.live/en/privacy)
 - [Terms](https://melior.live/en/terms)
+- [FAQ](https://melior.live/en/faq)

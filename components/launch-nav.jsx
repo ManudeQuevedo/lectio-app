@@ -62,7 +62,8 @@ export function LaunchFooter({home=false,local=false}){
    <nav className="editorial-footer-group" aria-label={s("Legal information","Información legal")}>
     <h2>{s("Legal","Legal")}</h2>
     <a href={base+"/terms"}>{s("Terms & Conditions","Términos y condiciones")}</a>
-    <a href={base+"/privacy"}>{s("Privacy Notice","Aviso de privacidad")}</a><button className="text-left" onClick={()=>window.dispatchEvent(new Event("melior-cookie-settings"))}>{s("Cookie preferences","Preferencias de cookies")}</button>
+    <a href={base+"/privacy"}>{s("Privacy Notice","Aviso de privacidad")}</a>
+    <a href={base+"/faq"}>{s("Frequently asked questions","Preguntas frecuentes")}</a><button className="text-left" onClick={()=>window.dispatchEvent(new Event("melior-cookie-settings"))}>{s("Cookie preferences","Preferencias de cookies")}</button>
    </nav>
   </div>
   <div className="editorial-footer-colophon">

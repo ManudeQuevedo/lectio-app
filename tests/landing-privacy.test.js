@@ -24,8 +24,8 @@ test("privacy section reflects implemented vault and optional account MFA in bot
  assert.match(security("en"),/accounts created before December 22, 2026/);
  assert.match(security("es"),/cuentas creadas antes del 22 de diciembre de 2026/);
  for(const lang of ["en","es"])assert.match(legal.privacy[lang].sections.flat().join(" "),lang==="en"?/before December 22, 2026/:/antes del 22 de diciembre de 2026/);
- assert.match(read("lib/landing-faq.js"),/December 22, 2026[^]*22 de diciembre de 2026/);
- assert.match(read("lib/landing-faq.js"),/If you lose both, we cannot decrypt/);
+ assert.match(read("lib/faq.js"),/December 22, 2026[^]*22 de diciembre de 2026/);
+ assert.match(read("lib/faq.js"),/If you lose both, we cannot decrypt/);
  assert.match(read("components/launch-nav.jsx"),/\["security",s\("Privacy & security","Privacidad y seguridad"\)\]/);
 });
 test("reminder privacy explains encrypted titles, migration and operational metadata",()=>{
