@@ -5,11 +5,7 @@ Off during the beta: without the variables below, `/api/billing/*` answers 404 a
 ## Rules (lib/billing.js)
 
 - Beta user: account created before the launch date. Free for 6 months from sign-up, and never charged before launch.
-| Monthly, MXN | Web (Stripe) | iPhone (Apple) |
-| --- | --- | --- |
-| Beta user | $79 | $99 |
-| Regular | $99 | $129 |
-
+- Same price on web and iPhone: MXN $79 a month for beta users, $99 regular.
 - The beta price is kept while subscribed. After a subscription ends, the next one is regular.
 - Accounts created after launch have no free months.
 - A lapsed account can still read and export its data. `canWrite` is false, but the app does not enforce it yet.
