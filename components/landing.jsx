@@ -7,7 +7,6 @@ import {usePreferences} from "@/components/preferences";
 import ProductFilm from "@/components/product-film";
 import {CARE_THERAPY} from "@/lib/care";
 import RestartDemo from "@/components/restart-demo";
-import Changelog from "@/components/changelog";
 import {LaunchNav,LaunchFooter} from "@/components/launch-nav";
 import {questions} from "@/lib/landing-faq";
 import {PRICE_NOTE,CARD_NOTE,RESPONSE_NOTE} from "@/lib/access";
@@ -102,7 +101,7 @@ export default function Landing({local=false,localized=false}){
  <div className="how-layout"><ol className="how-steps">{steps.map(([en,sp,bodyEn,bodySp],i)=><li key={en} data-reveal=""><span className="how-number" aria-hidden="true">{i+1}</span><div><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></div></li>)}</ol>
  <figure className="hero-shot"><RestartDemo s={s}/><figcaption>{s("Try step 3 with sample answers. Nothing is saved.","Prueba el paso 3 con respuestas de ejemplo. No se guarda nada.")}</figcaption></figure></div>
  <p className="how-away"><strong>{s("Away for a few days?","¿Dejaste de entrar unos días?")}</strong> {s("Nothing piles up. When you come back, Melior welcomes you and you can do the minimum, rest today or see what happened.","No se te acumula nada. Al volver, Melior te saluda y puedes hacer el mínimo, descansar hoy o ver qué pasó.")}</p>
- <p className="how-away"><strong>{s("Rough moment?","¿Momento difícil?")}</strong> {s("Tell Melior how you feel and it suggests one small action to steady yourself. It is not therapy or a diagnosis.","Dile a Melior cómo te sientes y te sugiere una acción pequeña para estabilizarte. No es terapia ni un diagnóstico.")} <a className="landing-text-link" href="#changes">{s("See what has improved","Ver qué ha mejorado")}</a></p>
+ <p className="how-away"><strong>{s("Rough moment?","¿Momento difícil?")}</strong> {s("Tell Melior how you feel and it suggests one small action to steady yourself. It is not therapy or a diagnosis.","Dile a Melior cómo te sientes y te sugiere una acción pequeña para estabilizarte. No es terapia ni un diagnóstico.")} <a className="landing-text-link" href={"/"+language+"/changes"}>{s("See what has improved","Ver qué ha mejorado")}</a></p>
  <p className="how-away"><strong>{s("Want a reminder?","¿Quieres un recordatorio?")}</strong> {s("It is optional. Create one whenever you like in Settings, under Profile. On iPhone, add Melior to your Home Screen first.","Es opcional. Créalo cuando quieras en Configuraciones, en Perfil. En iPhone, primero agrega Melior a la pantalla de inicio.")}</p>
  <p className="how-platforms"><a href="#platforms"><span><Laptop size={16} aria-hidden="true"/>{s("On the web today","En la web hoy")}</span><span><ApplePlatformIcon size={16}/>{s("iPhone app in development","App para iPhone en desarrollo")}</span></a></p>
  <ProductFilm/></section>
@@ -114,7 +113,6 @@ export default function Landing({local=false,localized=false}){
  </section>
  <section className="launch-section landing-section founder-note" aria-labelledby="founder-title">{FOUNDER_PHOTO&&<img src={FOUNDER_PHOTO} alt={s("Manu, founder of Melior","Manu, fundador de Melior")} width="168" height="168" loading="lazy"/>}<h2 id="founder-title">{s(...FOUNDER_TITLE)}</h2><p>{s(...FOUNDER_STORY)}</p></section>
  <section id="platforms" className="launch-section landing-section landing-platforms" aria-labelledby="platforms-title"><div className="landing-section-intro"><h2 id="platforms-title">{s("Where you can use it","Dónde puedes usarla")}</h2></div><div className="platform-grid">{platforms.map(([Icon,en,sp,statusEn,statusSp,bodyEn,bodySp,status])=><article className="platform-card" key={status}><div className="platform-card-top"><Icon size={29} strokeWidth={1.5} aria-hidden="true"/><span className="platform-status" data-status={status}>{s(statusEn,statusSp)}</span></div><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></article>)}</div></section>
- <Changelog s={s} language={language}/>
  <section id="questions" className="launch-section landing-section landing-questions" aria-labelledby="questions-title"><div className="landing-section-intro"><h2 id="questions-title">{s("Common questions about Melior","Preguntas frecuentes sobre Melior")}</h2></div><LandingFaq s={s}/></section>
  <section className="landing-cta"><div><h2>{s("Start with just one habit","Empieza con un solo hábito")}</h2><p>{s("Beta by invitation. In exchange for the free months, we ask for your honest feedback.","Beta por invitación. A cambio de los meses gratis, te pedimos tu opinión honesta.")}</p><a className="launch-primary" href="/beta">{s("Request free access","Pedir acceso gratis")}<ArrowRight size={19} aria-hidden="true"/></a><div className="cta-terms">{(([free,...later])=><><p className="cta-free">{free}.</p><p>{later.join(". ")}</p></>)(s(...PRICE_NOTE).split(". "))}<p>{s(...CARD_NOTE)}</p><p className="cta-reply">{s(...RESPONSE_NOTE)}</p></div></div></section>
  </main><LaunchFooter home local={local}/>
