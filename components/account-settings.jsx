@@ -1,4 +1,5 @@
 "use client";
+import {CARE_LIMIT,CARE_THERAPY} from "@/lib/care";
 import {cloneElement,useEffect,useId,useRef,useState} from "react";
 import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} from "@/components/icons";
 import {Button} from "@/components/ui/button";
@@ -35,6 +36,7 @@ export function SettingsTabs({account,appearance,reading,data,onSignOut}){
  {panel("appearance",tab==="appearance",appearance)}
  {panel("reading",tab==="reading",reading)}
  {panel("data",tab==="data",data)}</div>
+ <p className="text-xs leading-relaxed text-muted-foreground"><strong>{txt(...CARE_LIMIT)}</strong> {txt(...CARE_THERAPY)}</p>
  {onSignOut&&<div className="settings-mobile-signout border-t border-border pt-3 lg:hidden"><Button variant="ghost" className="w-full justify-start" onClick={onSignOut}><LogOut/>{txt("Sign out","Cerrar sesión")}</Button></div>}</div>
 }
 export function AccountSettings({client,user,features,section}){

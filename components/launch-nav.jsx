@@ -5,6 +5,7 @@ import {Modal} from "@/components/ui/modal";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
 import {HELP_LINES} from "@/lib/help-lines";
+import {CARE_LIMIT,CARE_THERAPY} from "@/lib/care";
 export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
  const {language,theme,setLanguage,setTheme}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a;
  const [open,setOpen]=useState(false),headerRef=useRef(null),triggerRef=useRef(null),menuId=useId();
@@ -36,6 +37,7 @@ export function LaunchFooter({home=false,local=false}){
  const {language}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en;
  const base="/"+language;
  const [help,setHelp]=useState(false);
+ useEffect(()=>{const open=()=>{if(window.location.hash==="#help")setHelp(true)},click=e=>{if(e.target.closest?.('a[href="#help"]')){e.preventDefault();setHelp(true)}};open();document.addEventListener("click",click);window.addEventListener("hashchange",open);return()=>{document.removeEventListener("click",click);window.removeEventListener("hashchange",open)}},[]);
  const sections=[["how",s("How it works","Cómo funciona")],["what",s("Why it is different","Por qué es distinta")],["security",s("Privacy & security","Privacidad y seguridad")]];
  return <footer className="launch-footer landing-footer editorial-footer">
   <div className="editorial-footer-main">
@@ -68,6 +70,7 @@ export function LaunchFooter({home=false,local=false}){
   </div>
   <Modal open={help} title={s("Free help, right now","Ayuda gratuita, ahora mismo")} onClose={()=>setHelp(false)} closeLabel={s("Close","Cerrar")}><div className="footer-help">
    <p>{s("If you or someone near you is in danger, call 911. Melior is not an emergency service.","Si tú o alguien cerca está en peligro, llama al 911. Melior no es un servicio de emergencia.")}</p>
+   <p><strong>{s(...CARE_LIMIT)}</strong> {s(...CARE_THERAPY)}</p>
    <div className="footer-help-grid">{HELP_LINES.map(c=><div key={c.country[0]}><h3>{s(...c.country)}</h3><ul>{c.lines.map(l=><li key={l.name[0]}><span>{s(...l.name)}</span><a href={l.href} {...(l.href.startsWith("https")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{l.label}</a></li>)}</ul></div>)}</div>
   </div></Modal>
  </footer>

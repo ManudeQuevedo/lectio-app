@@ -49,6 +49,8 @@ test("the landing says Melior is no substitute for care, and the footer lists fr
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
  assert.match(read("components/landing.jsx"),/Melior no sustituye a un psicólogo ni a un psiquiatra\./);
  assert.match(read("components/launch-nav.jsx"),/HELP_LINES\.map/);
+ // The care limit and the therapy invitation show on the landing, in the help dialog and in the app.
+ for(const file of ["landing","launch-nav","vent","account-settings"])assert.match(read("components/"+file+".jsx"),/CARE_THERAPY\)/,file);
  const numbers=HELP_LINES.map(c=>c.lines.map(l=>l.label));
  assert.deepEqual(numbers,[["911","800 911 2000"],["911","988","1-800-662-4357"],["911","988","ccsa.ca"]]);
 });
