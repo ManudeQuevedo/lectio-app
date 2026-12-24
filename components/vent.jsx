@@ -3,6 +3,7 @@ import {useState} from "react";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Textarea} from "@/components/ui/input";
+import {PaperGuide} from "@/components/paper-guide";
 import {usePreferences} from "@/components/preferences";
 import {HELP_LINES} from "@/lib/help-lines";
 import {CARE_THERAPY} from "@/lib/care";
@@ -17,6 +18,7 @@ export function VentSpace({state,onChange,date}){
    <p className="text-sm leading-relaxed text-muted-foreground">{s("Write whatever you need: a craving, a relapse, anger, anything. No one here judges it, scores it or counts days.","Escribe lo que necesites: unas ganas fuertes, una recaída, coraje, lo que sea. Aquí nadie lo juzga, lo califica ni cuenta días.")}</p>
    <p className="text-sm leading-relaxed"><strong>{s("This does not replace a psychologist or psychiatrist.","Esto no sustituye a un psicólogo ni a un psiquiatra.")}</strong> {s("Stopping alcohol or sedatives suddenly can be dangerous: talk to a doctor first.","Dejar de golpe el alcohol o los tranquilizantes puede ser peligroso: habla antes con un médico.")}</p>
    <p className="text-sm leading-relaxed text-muted-foreground">{s(...CARE_THERAPY)}</p>
+   <PaperGuide kind="release"/>
    {consent?<form className="grid gap-3" onSubmit={e=>{e.preventDefault();if(!text.trim())return;onChange(saveVent(state,text,date),s("Saved","Guardado"));setText("")}}>
     <Textarea aria-label={s("What you want to let out","Lo que quieres sacar")} rows={7} maxLength={VENT_MAX} value={text} onChange={e=>setText(e.target.value)} placeholder={s("Start anywhere…","Empieza por donde sea…")}/>
     <Button type="submit" size="lg" disabled={!text.trim()}>{s("Save and let go","Guardar y soltar")}</Button>
