@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Play,Pause,Volume2,VolumeX,Download,RotateCcw,ArrowRight,ChevronDown} from "lucide-react";
+import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight,ChevronDown} from "lucide-react";
 import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
 import {usePreferences} from "@/components/preferences";
 
@@ -27,15 +27,10 @@ function brandFonts(element){
  const style=element&&getComputedStyle(element),read=(name,fallback)=>style?.getPropertyValue(name).trim()||fallback;
  return {serif:read("--font-newsreader","Georgia"),sans:read("--font-inter","sans-serif")};
 }
-const loaded=media=>new Promise(resolve=>{
- if(media.complete||media.readyState>=2){resolve();return}
- const done=()=>resolve();media.addEventListener(media.tagName==="VIDEO"?"loadeddata":"load",done,{once:true});media.addEventListener("error",done,{once:true});setTimeout(done,15000);
-});
-
 export default function ProductFilm(){
  const {language}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a,l=es?1:0;
- const canvas=useRef(null),voice=useRef(null),media=useRef({images:{},videos:{}}),at=useRef(0),silent=useRef(false),exporting=useRef(null),downloadUrl=useRef(null),spoken=useRef(language);
- const [playing,setPlaying]=useState(false),[position,setPosition]=useState(0),[muted,setMuted]=useState(false),[rendering,setRendering]=useState(false),[exportState,setExportState]=useState(""),[canExport,setCanExport]=useState(false);
+ const canvas=useRef(null),voice=useRef(null),media=useRef({images:{},videos:{}}),at=useRef(0),silent=useRef(false),spoken=useRef(language);
+ const [playing,setPlaying]=useState(false),[position,setPosition]=useState(0),[muted,setMuted]=useState(false);
  const {scene}=sceneAt(position,language),finished=position>=FILM_SECONDS;
  const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  function paint(){
@@ -63,11 +58,10 @@ export default function ProductFilm(){
   syncVideos(media.current.videos,at.current,spoken.current,false);paint();
  }
  useEffect(()=>{
-  setCanExport(Boolean(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
   const images=loadImages();media.current.images=images;Object.values(images).forEach(i=>{i.onload=paint});paint();
   const {serif,sans}=brandFonts(canvas.current);Promise.all([document.fonts?.load("400 40px "+serif),document.fonts?.load("400 40px "+sans)]).then(paint,()=>{});
   const audio=voice.current;
-  return()=>{audio?.pause();Object.values(images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause());exporting.current?.();if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current)};
+  return()=>{audio?.pause();Object.values(images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause())};
  },[]);
  // Each language has its own recording and timing: a change starts the story again, paused.
  useEffect(()=>{
@@ -95,22 +89,6 @@ export default function ProductFilm(){
   document.addEventListener("visibilitychange",hide);
   return()=>{cancelAnimationFrame(id);document.removeEventListener("visibilitychange",hide);if(still)Object.values(media.current.videos).forEach(v=>v.pause())};
  },[playing,language]);
- async function exportUhd(){
-  if(rendering||exporting.current)return;setRendering(true);pause();setExportState(s("Rendering 4K with audio…","Renderizando 4K con audio…"));
-  let mix,stream,recorder,id,node,videos={},finished=false;
-  const cleanup=()=>{cancelAnimationFrame(id);try{node?.stop()}catch{}Object.values(videos).forEach(v=>v.pause());stream?.getTracks().forEach(t=>t.stop());mix?.close().catch(()=>{});exporting.current=null;setRendering(false)};
-  try{const c=document.createElement("canvas");c.width=3840;c.height=2160;const ctx=c.getContext("2d");
-   const Audio=window.AudioContext||window.webkitAudioContext;mix=new Audio();await mix.resume();const dest=mix.createMediaStreamDestination();
-   const response=await fetch(filmAudio(language));if(!response.ok)throw new Error("audio");node=mix.createBufferSource();node.buffer=await mix.decodeAudioData(await response.arrayBuffer());node.connect(dest);
-   videos=loadVideos();const source={images:media.current.images,videos};await Promise.all([...Object.values(source.images),...Object.values(videos)].map(loaded));
-   const render=seconds=>{syncVideos(videos,seconds,language,true);drawFilm(ctx,seconds,language,source,{captions:true,cta:true,fonts:brandFonts(canvas.current)})};render(0);
-   stream=c.captureStream(24);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:14000000,audioBitsPerSecond:128000});
-   const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onerror=()=>{cleanup();setExportState(s("Unable to render on this device.","No se pudo renderizar en este dispositivo."))};
-   recorder.onstop=()=>{if(finished){if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current);const type=recorder.mimeType||"video/webm";downloadUrl.current=URL.createObjectURL(new Blob(chunks,{type}));const a=document.createElement("a");a.href=downloadUrl.current;a.download="melior-product-4k."+(type.includes("mp4")?"mp4":"webm");a.click();setExportState(s("4K video ready.","Video 4K listo."))}cleanup()};
-   exporting.current=()=>{finished=false;if(recorder?.state==="recording")recorder.stop();cleanup()};
-   recorder.start();node.start();const start=mix.currentTime;const tick=()=>{const seconds=mix.currentTime-start;if(seconds>=FILM_SECONDS){finished=true;recorder.stop();return}render(seconds);id=requestAnimationFrame(tick)};id=requestAnimationFrame(tick);
-  }catch{cleanup();setExportState(s("4K export isn't supported on this device.","La exportación 4K no es compatible con este dispositivo."))}
- }
  const playLabel=finished?s("Replay","Repetir"):playing?s("Pause","Pausar"):s("Play","Reproducir");
  const chapters=CHAPTERS.map(([id,en,sp])=>({id,label:s(en,sp),start:SCENES.find(x=>x.id===id).at[l]}));
  chapters.forEach((chapter,i)=>{chapter.end=chapters[i+1]?.start??FILM_SECONDS});
@@ -129,12 +107,12 @@ export default function ProductFilm(){
     <input type="range" min={0} max={FILM_SECONDS} step={.1} value={position} onChange={e=>seek(Number(e.target.value))} aria-label={s("Video position","Posición del video")} aria-valuetext={s(Math.floor(position)+" of "+FILM_SECONDS+" seconds",Math.floor(position)+" de "+FILM_SECONDS+" segundos")}/>
     <span className="player-segments" aria-hidden="true">{chapters.map(c=><i key={c.id} style={{flexGrow:c.end-c.start,"--fill":Math.max(0,Math.min(1,(position-c.start)/(c.end-c.start)))*100+"%"}}/>)}</span>
    </div>
-   <span className="player-time">{clock(position)}<span> / {clock(FILM_SECONDS)}</span></span>
+   <button type="button" className="player-icon" onClick={()=>seek(0)} aria-label={s("Restart","Reiniciar")} title={s("Restart","Reiniciar")}><RotateCcw size={18}/></button>
+    <span className="player-time">{clock(position)}<span> / {clock(FILM_SECONDS)}</span></span>
    <button type="button" className="player-icon" onClick={()=>setMuted(v=>!v)} aria-label={muted?s("Turn sound on","Activar sonido"):s("Mute","Silenciar")} aria-pressed={!muted}>{muted?<VolumeX size={19}/>:<Volume2 size={19}/>}</button>
-   {canExport&&<button type="button" className="player-icon player-export" disabled={rendering} onClick={exportUhd} aria-label={s("Export UHD video with audio","Exportar video UHD con audio")} title={s("Export UHD video with audio","Exportar video UHD con audio")}><Download size={18}/><span>4K</span></button>}
   </div>
   <div className="player-chapters" role="group" aria-label={s("Parts of the story","Partes de la historia")}>{chapters.map(c=><button type="button" key={c.id} aria-current={current.id===c.id?"true":undefined} onClick={()=>seek(c.start)}>{c.label}</button>)}</div>
-  <details className="player-story"><summary>{s("Read the story","Leer la historia")}<ChevronDown size={16} aria-hidden="true"/></summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p className="player-note">{s("Voice, music and illustrations were generated with AI. The dashboard is an illustrative demo.","La voz, la música y las ilustraciones se generaron con IA. El dashboard es una demostración ilustrativa.")}</p></details>
-  <figcaption role="status">{exportState}</figcaption>
+  <p className="film-ai-note">{s("The app uses no AI. This video's voice, music and illustrations were made with AI.","La app no usa IA. La voz, la música y las ilustraciones de este video sí se hicieron con IA.")}</p>
+   <details className="player-story"><summary>{s("Read the story","Leer la historia")}<ChevronDown size={16} aria-hidden="true"/></summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p className="player-note">{s("The dashboard is an illustrative demo.","El dashboard es una demostración ilustrativa.")}</p></details>
  </figure>
 }

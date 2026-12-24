@@ -8,7 +8,7 @@ import { usePreferences } from "@/components/preferences";
 import { computeYearRecap, saveYearNote } from "@/lib/life-growth";
 import { monthAbbreviation } from "@/lib/dates";
 
-export default function YearRecap({ state, onChange, year = new Date().getFullYear(), onNotify }) {
+export default function YearRecap({ state, onChange, year = new Date().getFullYear(), onNotify, reading = true }) {
   const { language } = usePreferences();
   const say = (en, es) => (language === "es" ? es : en);
   const recap = computeYearRecap(state, year);
@@ -57,6 +57,7 @@ export default function YearRecap({ state, onChange, year = new Date().getFullYe
         </div>
       </div>
 
+      {reading && <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-[2px] bg-secondary p-3">
           <p className="text-xs text-muted-foreground">{say("Pages read", "Páginas")}</p>
@@ -122,6 +123,8 @@ export default function YearRecap({ state, onChange, year = new Date().getFullYe
           )}
         </div>
       </div>
+
+      </>}
 
       {/* User-entered gratitude & closing reflection */}
       <form onSubmit={saveNotes} className="mt-6 grid gap-3 border-t border-border pt-5">

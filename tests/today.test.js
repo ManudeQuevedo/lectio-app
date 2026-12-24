@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {seed,validState} from "../lib/reading.js";
-import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,habitStatus,stopForToday,resumeToday,setAskNext,identityLine,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {dashboardProgress} from "../lib/dashboard-progress.js";
 
 const day="2026-12-10",next="2026-12-11",later="2026-12-12";
 const start=(title="Read")=>saveHabit(seed(),{title,minimum:"One page"},day);
@@ -70,4 +71,79 @@ test("long-term commitments merge once into the single list, without touching th
  assert.equal(merged.commitments,state.commitments);
  assert.equal(validState(merged),true);
  assert.equal(mergeLegacyCommitments(merged,"2026-12-24"),merged);
+});
+
+const trio=n=>["A","B","C"].slice(0,n).reduce((s,title)=>saveHabit(s,{title,minimum:"x"},day),seed());
+
+for(const count of [1,2,3])test("with "+count+" active habits the day closes only when nothing is pending",()=>{
+ let s=trio(count),pick={};
+ for(let i=0;i<count;i++){
+  const h=todayHabit(s,day,pick);
+  assert.equal(habitLog(s,h.id,day),undefined);
+  s=markHabit(s,h.id,"minimum",{},day);pick={date:day,id:h.id};
+  const next=offerNext(s,day,pick);
+  if(i===count-1)assert.equal(next,null);
+  else{assert.ok(next);pick={date:day,id:next.id}}
+ }
+});
+
+test("stopping records nothing and undo still targets what was just done",()=>{
+ let s=trio(3);const [a,b]=activeHabits(s);
+ s=markHabit(s,a.id,"minimum",{},day);
+ const pick={date:day,id:a.id},stopped=stopForToday(s,day);
+ assert.equal(offerNext(stopped,day,pick),null);
+ assert.equal(stopped.life,s.life);
+ assert.ok(validState(stopped));
+ assert.ok(offerNext(resumeToday(stopped),day,pick));
+ const tomorrow=markHabit(stopped,a.id,"minimum",{},next);
+ assert.ok(offerNext(tomorrow,next,{}));
+ const never=setAskNext(tomorrow,false);
+ assert.equal(offerNext(never,next,{}),null);
+ assert.ok(offerNext(setAskNext(never,true),next,{}));
+ assert.ok(validState(never));
+ assert.equal(validState({...s,today:{askNext:"no"}}),false);
+ s=markHabit(s,b.id,"minimum",{},day);
+ assert.equal(todayHabit(s,day).id,b.id);
+ assert.equal(habitLog(undoHabit(s,b.id,day),a.id,day).status,"minimum");
+});
+
+test("rest closes a habit for the day; reflecting leaves it open, behind the untouched ones",()=>{
+ let s=trio(3);const [a,b,c]=activeHabits(s);
+ s=markHabit(s,a.id,"minimum",{},day);s=markHabit(s,b.id,"rest",{},day);
+ assert.equal(nextPending(s,day,a.id).id,c.id);
+ s=markHabit(s,c.id,"missed",{next:"Smaller"},day);
+ assert.equal(offerNext(s,day,{date:day,id:a.id}).id,c.id);
+ let fresh=trio(2);const [x,y]=activeHabits(fresh);
+ fresh=markHabit(fresh,x.id,"missed",{next:"Smaller"},day);
+ assert.equal(todayHabit(fresh,day).id,y.id);
+ fresh=markHabit(fresh,y.id,"minimum",{},day);
+ assert.equal(offerNext(fresh,day,{date:day,id:y.id}).id,x.id);
+ fresh=markHabit(fresh,x.id,"minimum",{},day);
+ assert.equal(offerNext(fresh,day,{date:day,id:x.id}),null);
+});
+
+test("a habit saved with only a name shows no identity phrase, new or old",()=>{
+ const h=only(start("Read"));
+ assert.equal(identityLine(h),"");
+ assert.equal(identityLine({...h,identityText:" read "}),"");
+ assert.equal(identityLine({...h,identityText:"I learn every day"}),"I learn every day");
+});
+
+test("coming back counts after a silent gap or a reflection, never after rest or a pause",()=>{
+ const count=s=>lifeStats(s,"2026-12-20").recoveryCount,d=n=>"2026-12-"+n;
+ const base=start(),id=only(base).id,done=(s,n)=>markHabit(s,id,"minimum",{},d(n));
+ const steady=done(done(base,10),11);
+ assert.equal(habitLog(steady,id,d(11)).returned,false);
+ const silent=done(done(base,10),14);
+ assert.equal(habitLog(silent,id,d(14)).returned,true);assert.equal(count(silent),1);assert.equal(lifeStats(silent,d(14)).recoveryTime,3);
+ const rested=done(markHabit(done(base,10),id,"rest",{},d(11)),12);
+ assert.equal(habitLog(rested,id,d(12)).returned,false);
+ const paused=done(habitStatus(habitStatus(done(base,10),id,"paused",d(11)),id,"active",d(15)),15);
+ assert.equal(habitLog(paused,id,d(15)).returned,false);
+ const sameDay=done(markHabit(done(base,10),id,"missed",{next:"Smaller",cause:"energy"},d(11)),11);
+ assert.equal(habitLog(sameDay,id,d(11)).returned,true);assert.equal(lifeStats(sameDay,d(11)).causes.energy,1);
+ assert.equal(dashboardProgress(sameDay,d(11),7).total.setbacks,1);
+ const old={...silent,life:{...silent.life,logs:silent.life.logs.map(x=>({...x,returned:false}))}};
+ assert.equal(dashboardProgress(old,d(14),7).total.returns,1);
+ assert.ok(validState(silent));
 });

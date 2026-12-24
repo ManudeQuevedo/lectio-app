@@ -3,6 +3,7 @@ import AmbientToggle from "@/components/ambient-audio";
 import {Moon,Sun,ArrowUpRight,ArrowUp} from "lucide-react";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
+import {HELP_LINES} from "@/lib/help-lines";
 export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
  const {language,theme,setLanguage,setTheme}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a;
  const [open,setOpen]=useState(false),headerRef=useRef(null),triggerRef=useRef(null),menuId=useId();
@@ -18,16 +19,16 @@ export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
  },[open]);
  const base="/"+language,other="/"+(es?"en":"es"),otherPage=other+(kind==="home"?"":"/"+kind);
  const links=[["what",s("What","Qué")],["how",s("How","Cómo")],["why",s("Manifesto","Manifiesto")]];
- return <header ref={headerRef} className="landing-fixed-nav" data-menu-open={open}><div className="landing-nav-inner">
+ return <header ref={headerRef} className="landing-fixed-nav" data-menu-open={open} data-home={home||undefined}><div className="landing-nav-inner">
  <a className="landing-brand" href={base} aria-label="Melior"><span className="melior-vector melior-vector-full launch-logo"/></a>
  <nav className="landing-desktop-links" aria-label={s("Main navigation","Navegación principal")}>{links.map(([id,label])=><a key={id} href={(home?"":base)+"#"+id}>{label}</a>)}</nav>
  <div className="landing-nav-actions">
  <button ref={triggerRef} type="button" className="landing-menu-trigger" aria-label={open?s("Close navigation","Cerrar navegación"):s("Open navigation","Abrir navegación")} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(v=>!v)}><span className="landing-menu-glyph" aria-hidden="true"><i/><i/></span></button>
  {home||localized?<a className="landing-language" href={otherPage} hrefLang={es?"en":"es"} aria-label={s("English selected. Switch to Spanish","Español activo. Cambiar a inglés")}>{language.toUpperCase()}</a>:<button type="button" aria-label={s("English selected. Switch to Spanish","Español activo. Cambiar a inglés")} onClick={()=>setLanguage(es?"en":"es")}>{language.toUpperCase()}</button>}
- <AmbientToggle className="landing-ambient-desktop"/><button type="button" aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19} aria-hidden="true"/>:<Moon size={19} aria-hidden="true"/>}</button>
+ {home&&<AmbientToggle className="landing-ambient-desktop"/>}<button type="button" aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19} aria-hidden="true"/>:<Moon size={19} aria-hidden="true"/>}</button>
  <a className="launch-secondary landing-signin" href="/?auth=signin">{local?s("Open app","Abrir app"):s("Sign in","Iniciar sesión")}</a></div>
  </div>
- <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>{setOpen(false);if(home)requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:true}))}} href={(home?"":base)+"#"+id}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}<AmbientToggle className="landing-ambient-mobile" label/></div></nav>
+ <nav id={menuId} className="landing-mobile-menu" data-open={open} inert={!open} aria-hidden={!open} aria-label={s("Main navigation","Navegación principal")}><div className="landing-menu-content">{links.map(([id,label])=><a key={id} onClick={()=>{setOpen(false);if(home)requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:true}))}} href={(home?"":base)+"#"+id}><span>{label}</span><ArrowUpRight size={19} aria-hidden="true"/></a>)}{home&&<AmbientToggle className="landing-ambient-mobile" label/>}</div></nav>
  </header>
 }
 export function LaunchFooter({home=false,local=false}){
@@ -56,6 +57,11 @@ export function LaunchFooter({home=false,local=false}){
     <a href={base+"/privacy"}>{s("Privacy Notice","Aviso de privacidad")}</a><button className="text-left" onClick={()=>window.dispatchEvent(new Event("melior-cookie-settings"))}>{s("Cookie preferences","Preferencias de cookies")}</button>
    </nav>
   </div>
+  <section id="help" className="footer-help" aria-labelledby="help-title">
+   <h2 id="help-title">{s("Free help, right now","Ayuda gratuita, ahora mismo")}</h2>
+   <p>{s("If you or someone near you is in danger, call 911. Melior is not an emergency service.","Si tú o alguien cerca está en peligro, llama al 911. Melior no es un servicio de emergencia.")}</p>
+   <div className="footer-help-grid">{HELP_LINES.map(c=><div key={c.country[0]}><h3>{s(...c.country)}</h3><ul>{c.lines.map(l=><li key={l.name[0]}><span>{s(...l.name)}</span><a href={l.href} {...(l.href.startsWith("https")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{l.label}</a></li>)}</ul></div>)}</div>
+  </section>
   <div className="editorial-footer-colophon">
    <p className="editorial-footer-copyright">© Melior {new Date().getFullYear()} · {s("All rights reserved","Todos los derechos reservados")}</p>
    <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>{s("A project of","Un proyecto de")}</span><img src="/noctra-navbar-dark.svg" alt="Noctra Studio" width="118" height="31"/></a>

@@ -1,5 +1,4 @@
 "use client";
-import AmbientToggle from "@/components/ambient-audio";
 import {purgeLegacyCalendarConnections} from "@/lib/calendar-client";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Script from "next/script";
@@ -46,7 +45,7 @@ function Frame({children}){
  return <main className="auth-frame">
   <div className="auth-preferences" role="group" aria-label={language==="en"?"Display preferences":"Preferencias de pantalla"}>
    <button type="button" aria-label={languageLabel} title={languageLabel} onClick={()=>setLanguage(language==="en"?"es":"en")}>{language.toUpperCase()}</button>
-   <AmbientToggle/><button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
+   <button type="button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
   </div>
   <section className="auth-panel">
    <a className="auth-home-link" href="/"><ArrowLeft size={15} aria-hidden="true"/>{language==="es"?"Volver al inicio":"Back to home"}</a>
