@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const ui=read("components/landing.jsx");
 test("the hero says what Melior is, with one action, in both languages",()=>{
  const hero=ui.slice(ui.indexOf('className="launch-hero'),ui.indexOf('id="who"'));
- assert.match(hero,/<h1>\{s\("For the days life gets in the way","Para los días en que la vida no te deja"\)\}<\/h1>/);
+ assert.match(hero,/<h1>\{s\("Pick your habits back up when life gets in the way","Retoma tus hábitos cuando la vida se atraviesa"\)\}<\/h1>/);
  assert.equal((hero.match(/<a /g)||[]).length,1);
  assert.match(hero,/href="\/beta"/);
  assert.doesNotMatch(hero,/art of becoming|hero-chips/i);
@@ -23,8 +23,8 @@ test("the manifesto has its own page and no link points to the old anchor",()=>{
  assert.doesNotMatch(read("components/launch-nav.jsx"),/"why"/);
 });
 test("the first screen and the next section say who Melior is for, in both languages",()=>{
- assert.match(ui,/Familia, estrés, una pérdida o un mal día/);
- assert.match(ui,/Family, stress, a loss or a bad day/);
+ assert.match(ui,/Elige uno pequeño\. Si lo dejas, vuelves sin empezar de cero\./);
+ assert.match(ui,/Choose a small one\. If you stop, come back without starting over\./);
  assert.match(ui,/¿Es para ti\?/);
  assert.match(ui,/Probablemente no es para ti/);
 });
@@ -50,15 +50,29 @@ test("price and response time show with the access buttons, and the sample shows
 test("step 3 is a working sample of the real restart form, in both languages, that saves nothing",()=>{
  const demo=read("components/restart-demo.jsx"),app=read("components/life.jsx");
  assert.match(ui,/<RestartDemo s=\{s\}\/>/);
- for(const text of ["¿Qué se interpuso?","¿Qué dependía de ti?","Un pequeño paso en la próxima oportunidad","Guardar regreso"])assert.ok(demo.includes(text)&&app.includes(text),text);
+ for(const text of ["¿Qué se interpuso?","Un pequeño paso en la próxima oportunidad","Guardar regreso"])assert.ok(demo.includes(text)&&app.includes(text),text);
  assert.doesNotMatch(demo,/fetch\(|localStorage|sessionStorage/);
 });
 test("the reasons shown on the landing exist in the app, and old copies can still read them",async()=>{
  const {CAUSES,FEELINGS,emptyLife,saveHabit,markHabit,validLife,lifeStats}=await import("../lib/life.js");
  const demo=read("components/restart-demo.jsx"),app=read("components/life.jsx");
- for(const id of FEELINGS){const label=app.match(new RegExp(id+':\\["[^"]+","([^"]+)"\\]'))?.[1];assert.ok(label&&demo.includes(label),id)}
+// "anger" stays readable in old records but is no longer offered on its own.
+ for(const id of FEELINGS.filter(x=>x!=="anger")){const label=app.match(new RegExp(id+':\\["[^"]+","([^"]+)"\\]'))?.[1];assert.ok(label&&demo.includes(label),id)}
  const date="2026-12-20",state=saveHabit({life:emptyLife()},{title:"Leer",minimum:"Una página"},date);
  const next=markHabit(state,state.life.habits[0].id,"missed",{cause:"grief",next:"Abrir el libro"},date),log=next.life.logs[0];
  assert.equal(log.feeling,"grief");assert.ok(CAUSES.includes(log.cause));assert.ok(validLife(next.life));
- assert.deepEqual(lifeStats(next,date,30).causes,{grief:1});
+ assert.deepEqual(lifeStats(next,date,30).causes,{});
+});
+test("grief, loneliness and feeling lost are never framed as a failure",async()=>{
+ const {SENSITIVE,SENSITIVE_COPY,ownStep}=await import("../lib/restart.js");
+ const {emptyLife,saveHabit,markHabit,lifeStats,stumbles}=await import("../lib/life.js");
+ for(const id of SENSITIVE)for(const text of SENSITIVE_COPY[id])assert.doesNotMatch(text,/fail|guilt|control|fall|culpa|depend/i);
+ const state=saveHabit({life:emptyLife()},{title:"Leer",minimum:"Una página"},"2026-12-19"),id=state.life.habits[0].id;
+ const next=markHabit(state,id,"rest",{cause:"grief"},"2026-12-20");
+ assert.equal(next.life.logs[0].feeling,"grief");
+ assert.equal(stumbles(next.life.habits[0],next.life.logs,"2026-12-20").length,0);
+ assert.deepEqual(lifeStats(next,"2026-12-20",30).causes,{});
+ assert.equal(ownStep({status:"missed",next:"Abrir el libro"}),"Abrir el libro");
+ assert.equal(ownStep({status:"missed",next:"Aviso a las 08:00"}),"");
+ assert.equal(ownStep({status:"missed",next:"Versión corta: Una página"}),"");
 });
