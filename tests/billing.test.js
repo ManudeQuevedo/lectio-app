@@ -53,7 +53,7 @@ test("account deletion does not touch billing while Stripe is not configured",as
  await cancelBeforeDeletion({from(){throw Error("queried")}},"u",{});
 });
 test("one subscription covers web and iPhone, so nobody is sold a second one",()=>{
- assert.deepEqual(PRICES,{beta:7900,regular:9900});
+ assert.deepEqual(PRICES,{beta:9900,regular:12900});
  for(const provider of ["stripe","apple"]){
   const subscription={provider,status:"active"};
   assert.equal(entitlement({createdAt:late,launch,subscription,now:new Date("2027-05-01")}).provider,provider);
