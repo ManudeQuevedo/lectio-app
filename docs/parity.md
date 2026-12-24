@@ -21,6 +21,12 @@ If sign-up is added to iOS, account deletion must ship with it (App Store guidel
 - [x] 8. Per-book daily reading goal with countdown timer
 - [x] 9. Profile photo
 
+## Added after the gap list
+
+- [x] 10. "How are you feeling?" check-in with consented mood history (`lib/checkin.js`, `Core/CheckIn.swift`)
+
+iOS adds an optional daily reminder (off by default). On the web the same can be done with a reminder of your own.
+
 ## Platform features, no mirror planned
 
 Apple Calendar and Reminders (EventKit), Face ID, automatic step count from Motion & Fitness. The web keeps external calendars deferred and has its own step tracker.
