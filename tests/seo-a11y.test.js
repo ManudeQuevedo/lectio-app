@@ -37,7 +37,7 @@ test("structured data describes the free invitation beta, not invented reviews",
  assert.equal(graph.find(x=>x["@type"]==="WebPage").inLanguage,"es");
  assert.equal(graph.find(x=>x["@type"]==="FAQPage"),undefined);
  const faq=faqSchema("es");
- assert.equal(faq.mainEntity[0].name,"¿Qué es Melior?");assert.equal(faq.mainEntity.length,15);
+ assert.equal(faq.mainEntity[0].name,"¿Qué es Melior?");assert.equal(faq.mainEntity.length,16);
 });
 test("all Supabase HTML mail templates have exactly one main landmark",()=>{
  const folder=new URL("../supabase/templates/",import.meta.url);
