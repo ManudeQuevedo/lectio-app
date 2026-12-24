@@ -29,12 +29,12 @@ function brandFonts(element){
 }
 export default function ProductFilm(){
  const {language}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a,l=es?1:0;
- const canvas=useRef(null),voice=useRef(null),media=useRef({images:{},videos:{}}),at=useRef(0),silent=useRef(false),spoken=useRef(language);
+ const canvas=useRef(null),voice=useRef(null),media=useRef({images:{},videos:{}}),at=useRef(0),silent=useRef(false),spoken=useRef(language),loaded=useRef(false);
  const [playing,setPlaying]=useState(false),[position,setPosition]=useState(0),[muted,setMuted]=useState(false);
  const {scene}=sceneAt(position,language),finished=position>=FILM_SECONDS;
  const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  function paint(){
-  const ctx=canvas.current?.getContext("2d");if(!ctx)return;
+  const ctx=loaded.current&&canvas.current?.getContext("2d");if(!ctx)return;
   // Before the first play the opening illustration is the poster.
   drawFilm(ctx,at.current||.65,spoken.current,media.current,{still:reduced(),fonts:brandFonts(canvas.current)});
  }
@@ -43,9 +43,15 @@ export default function ProductFilm(){
   media.current.videos=loadVideos();
   Object.values(media.current.videos).forEach(v=>{v.onseeked=v.onloadeddata=paint});
  }
+ // The film sits far down the page: its art and first frame wait until it is close to the screen.
+ function load(){
+  if(loaded.current)return;loaded.current=true;
+  const images=loadImages();media.current.images=images;Object.values(images).forEach(i=>{i.onload=paint});paint();
+  const {serif,sans}=brandFonts(canvas.current);Promise.all([document.fonts?.load("400 40px "+serif),document.fonts?.load("400 40px "+sans)]).then(paint,()=>{});
+ }
  // Must run inside the tap itself: browsers only allow sound after a user gesture.
  function play(){
-  const audio=voice.current;if(at.current>=FILM_SECONDS)seek(0);
+  load();const audio=voice.current;if(at.current>=FILM_SECONDS)seek(0);
   prepareVideos();setPlaying(true);if(!audio)return;
   if(audio.readyState)audio.currentTime=at.current;else audio.addEventListener("loadedmetadata",()=>{audio.currentTime=at.current},{once:true});
   audio.play().then(()=>{silent.current=false}).catch(error=>{if(error?.name!=="AbortError")silent.current=true});
@@ -58,10 +64,10 @@ export default function ProductFilm(){
   syncVideos(media.current.videos,at.current,spoken.current,false);paint();
  }
  useEffect(()=>{
-  const images=loadImages();media.current.images=images;Object.values(images).forEach(i=>{i.onload=paint});paint();
-  const {serif,sans}=brandFonts(canvas.current);Promise.all([document.fonts?.load("400 40px "+serif),document.fonts?.load("400 40px "+sans)]).then(paint,()=>{});
+  let near;
+  if(window.IntersectionObserver){near=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){near.disconnect();load()}},{rootMargin:"300px"});near.observe(canvas.current)}else load();
   const audio=voice.current;
-  return()=>{audio?.pause();Object.values(images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause())};
+  return()=>{near?.disconnect();audio?.pause();Object.values(media.current.images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause());loaded.current=false};
  },[]);
  // Each language has its own recording and timing: a change starts the story again, paused.
  useEffect(()=>{
@@ -97,7 +103,7 @@ export default function ProductFilm(){
   <audio ref={voice} src={filmAudio(language)} preload="none" onError={()=>{silent.current=true}}/>
   <div className="player-screen">
    <canvas ref={canvas} width={1920} height={1080} role="img" aria-label={s("Melior story film: from feeling overwhelmed to feeling present, with the app's main features.","Historia de Melior en video: de sentirse saturado a sentirse presente, con las funciones principales de la app.")}/>
-   {!playing&&position===0&&<button type="button" className="player-start" onClick={toggle} aria-label={s("Play film with sound","Reproducir video con sonido")}><span><Play size={18} fill="currentColor" aria-hidden="true"/></span>{s("Watch the story","Ver la historia")}<small>{clock(FILM_SECONDS)}</small></button>}
+   {!playing&&position===0&&<button type="button" className="player-start" onClick={toggle}><span><Play size={18} fill="currentColor" aria-hidden="true"/></span>{s("Watch the story","Ver la historia")}<small>{clock(FILM_SECONDS)}</small></button>}
    {scene.end&&<a className="film-cta" href="/beta">{s("Try Melior","Prueba Melior")}<ArrowRight size={16} aria-hidden="true"/></a>}
   </div>
   <p className="player-caption">{position>0&&!scene.end?scene.line[l]:""}</p>

@@ -24,7 +24,7 @@ test("native roadmap explicitly prioritizes iOS and uses recognizable accessible
  assert.match(ui,/Android llegará después de iOS/);
  assert.match(ui,/Android is planned to follow iOS/);
  assert.match(ui,/href="#platforms"[^>]*>(?:(?!<\/a>).)*<ApplePlatformIcon/);
- assert.match(ui,/Ninguna de las apps nativas está disponible todavía/);
+ assert.match(source("lib/landing-faq.js"),/Ninguna de las apps nativas está disponible todavía/);
 });
 test("onboarding progress is a field of dashes that gather as steps advance, with a reduced-motion fallback",()=>{
  const ui=source("components/onboarding.jsx"),css=source("app/globals.css");
