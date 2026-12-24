@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Lock, KeyRound, ShieldCheck, Copy, Check } from "lucide-react";
+import { Lock, KeyRound, ShieldCheck, Copy, Check } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePreferences } from "@/components/preferences";

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {ArrowRight,Sun,Moon} from "lucide-react";
+import {ArrowRight,Sun,Moon} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {usePreferences} from "@/components/preferences";

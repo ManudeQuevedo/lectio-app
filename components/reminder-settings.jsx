@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Bell,BellOff,Plus,Pencil,Trash2} from "lucide-react";
+import {Bell,BellOff,Plus,Pencil,Trash2} from "@/components/icons";
 import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {BookOpen,Brain,Check,Clock,Link2,NotebookPen,Play,Pause,Sparkles,Target} from "lucide-react";
+import {BookOpen,Brain,Check,Clock,Link2,NotebookPen,Play,Pause,Sparkles,Target} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Input,Textarea,Select,Checkbox} from "@/components/ui/input";

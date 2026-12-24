@@ -1,0 +1,106 @@
+// Melior's icons as React components. The drawings live in lib/icon-set.js.
+import {ICONS} from "@/lib/icon-set";
+function make(name){
+ const {line,wash,points}=ICONS[name];
+ function MeliorGlyph({size=24,strokeWidth=1.5,fill="none",className="",...props}){
+  return <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={("melior-glyph glyph-"+name+" "+className).trim()} aria-hidden={props["aria-label"]?undefined:true} focusable="false" {...props}>
+   {wash&&<path className="glyph-wash" d={wash} fill="currentColor" fillOpacity=".14" stroke="none"/>}
+   <path className="glyph-line" d={line}/>
+   {points.map(([x,y,radius])=><circle className="glyph-point" key={x+" "+y} cx={x} cy={y} r={radius} fill="currentColor" stroke="none"/>)}
+  </svg>;
+ }
+ return MeliorGlyph;
+}
+export const Activity=make("activity");
+export const ArrowDown=make("arrow-down");
+export const ArrowLeft=make("arrow-left");
+export const ArrowRight=make("arrow-right");
+export const ArrowUp=make("arrow-up");
+export const ArrowUpRight=make("arrow-up-right");
+export const Bell=make("bell");
+export const BellOff=make("bell-off");
+export const BookCheck=make("book-check");
+export const BookHeart=make("book-heart");
+export const BookMarked=make("book-marked");
+export const BookOpen=make("book-open");
+export const BookOpenCheck=make("book-open-check");
+export const Bookmark=make("bookmark");
+export const Brain=make("brain");
+export const CalendarClock=make("calendar-clock");
+export const CalendarDays=make("calendar");
+export const Camera=make("camera");
+export const Captions=make("captions");
+export const CaptionsOff=make("captions-off");
+export const ChartNoAxesCombined=make("chart");
+export const Check=make("check");
+export const ChevronDown=make("chevron-down");
+export const ChevronLeft=make("chevron-left");
+export const ChevronRight=make("chevron-right");
+export const Clock=make("clock");
+export const Copy=make("copy");
+export const Database=make("database");
+export const Download=make("download");
+export const Droplets=make("droplets");
+export const Edit3=make("edit");
+export const Feather=make("feather");
+export const Flame=make("flame");
+export const Folder=make("folder");
+export const FolderPlus=make("folder-plus");
+export const Footprints=make("footprints");
+export const Forward=make("forward");
+export const GlassWater=make("glass-water");
+export const Heart=make("heart");
+export const HeartHandshake=make("heart-handshake");
+export const Home=make("home");
+export const KeyRound=make("key");
+export const Languages=make("languages");
+export const Laptop=make("laptop");
+export const LayoutGrid=make("layout-grid");
+export const Library=make("library");
+export const Lightbulb=make("lightbulb");
+export const Link2=make("link");
+export const List=make("list");
+export const Loader2=make("loader");
+export const Lock=make("lock");
+export const LogOut=make("log-out");
+export const Mail=make("mail");
+export const Maximize2=make("maximize");
+export const Menu=make("menu");
+export const MessageSquare=make("message");
+export const MessageSquarePlus=make("message-plus");
+export const Minimize2=make("minimize");
+export const Moon=make("moon");
+export const Music2=make("music");
+export const NotebookPen=make("notebook-pen");
+export const Pause=make("pause");
+export const PenLine=make("pen-line");
+export const Pencil=make("pencil");
+export const Play=make("play");
+export const Plus=make("plus");
+export const RefreshCw=make("refresh");
+export const RotateCcw=make("rotate-ccw");
+export const RotateCw=make("rotate-cw");
+export const ScrollText=make("scroll-text");
+export const Search=make("search");
+export const Settings=make("settings");
+export const Settings2=make("sliders");
+export const Shield=make("shield");
+export const ShieldCheck=make("shield-check");
+export const SlidersHorizontal=make("sliders");
+export const Smartphone=make("smartphone");
+export const Sparkles=make("sparkles");
+export const Sprout=make("sprout");
+export const Star=make("star");
+export const Sun=make("sun");
+export const Target=make("target");
+export const Timer=make("timer");
+export const Trash2=make("trash");
+export const TrendingUp=make("trending-up");
+export const Trophy=make("trophy");
+export const Undo2=make("undo");
+export const Upload=make("upload");
+export const UserRound=make("user");
+export const Users=make("users");
+export const Volume2=make("volume");
+export const VolumeX=make("volume-x");
+export const X=make("x");

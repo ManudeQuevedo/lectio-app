@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {BookOpen,Brain,Check,Clock,Heart,Pause,Play,Plus,RefreshCw,Target,Feather,Lightbulb,Sun,Moon,Shield,Undo2} from "lucide-react";
+import {BookOpen,Brain,Check,Clock,Heart,Pause,Play,Plus,RefreshCw,Target,Feather,Lightbulb,Sun,Moon,Shield,Undo2} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Modal} from "@/components/ui/modal";

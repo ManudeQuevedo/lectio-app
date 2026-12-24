@@ -1,4 +1,4 @@
-import {CalendarDays,ChevronDown,Clock} from "lucide-react";
+import {CalendarDays,ChevronDown,Clock} from "@/components/icons";
 import {cn} from "@/lib/utils";
 
 export function Input({className,type="text",...props}){

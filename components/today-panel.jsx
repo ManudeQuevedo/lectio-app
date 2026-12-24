@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CalendarDays, Check, Forward, CalendarClock, Plus } from "lucide-react";
+import { CalendarDays, Check, Forward, CalendarClock, Plus } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

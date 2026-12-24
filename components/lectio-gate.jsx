@@ -7,7 +7,7 @@ import {registrationIdentity} from "@/lib/welcome";
 import {isSupportEmail,verifiedSupportIdentity} from "@/lib/admin-entry";
 import {requiresMfa,normalizeUsername,validUsername} from "@/lib/account";
 import {usePreferences} from "@/components/preferences";
-import {ArrowLeft,ArrowRight,Moon,Sun,Mail} from "lucide-react";
+import {ArrowLeft,ArrowRight,Moon,Sun,Mail} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {getSupabase} from "@/lib/supabase";

@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {purgeLegacyCalendarConnections} from "@/lib/calendar-client";
-import {Download} from "lucide-react";
+import {Download} from "@/components/icons";
 import {AccountSettings} from "@/components/account-settings";
 import ReminderSettings,{disconnectDevice} from "@/components/reminder-settings";
 import {createWellbeingReminders,readPrivateReminders} from "@/lib/wellbeing";

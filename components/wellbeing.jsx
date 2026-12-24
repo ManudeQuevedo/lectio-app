@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {Bell,Clock,Footprints,Plus,X} from "lucide-react";
+import {Bell,Clock,Footprints,Plus,X} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Input,Select,Checkbox} from "@/components/ui/input";
 import {Modal} from "@/components/ui/modal";

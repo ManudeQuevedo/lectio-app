@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {Activity,ArrowRight,Droplets,Footprints,Plus,Timer,Trash2,Pencil,GlassWater} from "lucide-react";
+import {Activity,ArrowRight,Droplets,Footprints,Plus,Timer,Trash2,Pencil,GlassWater} from "@/components/icons";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Input,Select,Textarea} from "@/components/ui/input";

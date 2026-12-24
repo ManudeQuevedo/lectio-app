@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {RotateCcw,RotateCw} from "lucide-react";
+import {RotateCcw,RotateCw} from "@/components/icons";
 import {MUSCLES} from "@/lib/muscles";
 const shape=(group,x,y,z,rx,ry,rz,tilt=0)=>({group,x,y,z,rx,ry,rz,tilt});
 const bilateral=(g,x,y,z,rx,ry,rz,tilt=0)=>[shape(g,x,y,z,rx,ry,rz,tilt),shape(g,-x,y,z,rx,ry,rz,-tilt)];

@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {Check,Heart,Settings2,ArrowRight} from "lucide-react";
+import {Check,Heart,Settings2,ArrowRight} from "@/components/icons";
 import {usePreferences} from "@/components/preferences";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";

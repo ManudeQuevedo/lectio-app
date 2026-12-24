@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {Search,Plus,ArrowLeft,BookOpen,Trash2} from "lucide-react";
+import {Search,Plus,ArrowLeft,BookOpen,Trash2} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Modal} from "@/components/ui/modal";
 import {Input,Select,Textarea} from "@/components/ui/input";
