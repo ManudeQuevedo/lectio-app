@@ -43,7 +43,9 @@ test("price and response time show with the access buttons, and the sample shows
  // Each reason leads to its own answer, in the sample and in the app.
  for(const next of ['go("easier",true)','go("energy")','go("forgot")'])assert.ok(ui.includes(next),next);
  const app=read("components/life.jsx");
- for(const cause of ["distraction","time","energy"])assert.ok(app.includes('cause:"'+cause+'"'),cause);
+ // The app offers one dropdown, with its own follow-up for each of these.
+ for(const cause of ["time","energy","distraction"])assert.ok(app.includes('==="'+cause+'"')||app.includes('"'+cause+'"'),cause);
+ assert.match(app,/<Select value=\{cause\}/);
 });
 test("step 3 is a working sample of the real restart form, in both languages, that saves nothing",()=>{
  const demo=read("components/restart-demo.jsx"),app=read("components/life.jsx");
