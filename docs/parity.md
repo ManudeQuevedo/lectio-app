@@ -23,7 +23,7 @@ If sign-up is added to iOS, account deletion must ship with it (App Store guidel
 
 ## Added after the gap list
 
-- [ ] 10. "How are you feeling?" check-in with consented mood history (`lib/checkin.js`, `Core/CheckIn.swift`)
+- [x] 10. "How are you feeling?" check-in with consented mood history (`lib/checkin.js`, `Core/CheckIn.swift`)
 
 iOS adds an optional daily reminder (off by default). On the web the same can be done with a reminder of your own.
 
