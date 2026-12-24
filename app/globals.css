@@ -1118,6 +1118,11 @@ html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pe
  .landing-hero .launch-heading>p:not(.hero-beta){margin-bottom:20px}
  .landing-hero .hero-cta{width:100%}
  .landing-hero .launch-heading .hero-beta{margin-top:12px;text-align:center}
+ /* On phones the working sample comes right after the button; the beta terms follow it. */
+ .landing-hero{display:flex;flex-direction:column;gap:0;padding-top:24px}
+ .landing-hero .launch-heading{display:contents}
+ .landing-hero .launch-heading .hero-kind{align-self:flex-start}
+ .landing-hero .launch-heading .hero-beta,.landing-hero .launch-heading p.access-note{order:1}
 }
 
 /* Who it is for, the hero's working sample and the public page's micro-interactions. */
@@ -1153,6 +1158,11 @@ html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pe
 @keyframes hero-settle{from{opacity:1;translate:var(--px) var(--py);rotate:var(--pr)}to{opacity:.5;translate:0 0;rotate:var(--r)}}
 @keyframes hero-front{from{opacity:0;transform:translateY(22px) scale(.9)}}
 @media(max-width:900px) and (scripting:enabled){.hero-today:not([data-play]) :is(.hero-pile li,.hero-today-card){animation-play-state:paused}}
+@media(max-width:560px){
+ .hero-today{padding:26px 0}
+ .hero-today-card{gap:10px;padding:18px 22px}
+ .hero-today-done{min-height:52px}
+}
 
 .melior-icon{display:block;color:var(--primary);overflow:visible;margin:0 0 14px -4px}
 .platform-card-top .melior-icon{margin-bottom:0}

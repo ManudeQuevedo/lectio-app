@@ -20,13 +20,15 @@ export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape);wide.removeEventListener("change",resize)};
  },[open]);
  const base="/"+language,other="/"+(es?"en":"es"),otherPage=other+(kind==="home"?"":"/"+kind);
+ // A real link for crawlers and new tabs; a plain click only swaps the text.
+ const switchInPlace=e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setLanguage(es?"en":"es")};
  const links=[["how",s("How","Cómo")],["what",s("Why","Por qué")],["manifesto",s("Manifesto","Manifiesto")]],to=id=>id==="manifesto"?base+"/manifesto":(home?"":base)+"#"+id;
  return <header ref={headerRef} className="landing-fixed-nav" data-menu-open={open} data-home={home||undefined}><div className="landing-nav-inner">
  <a className="landing-brand" href={base} aria-label="Melior"><span className="melior-vector melior-vector-full launch-logo"/></a>
  <nav className="landing-desktop-links" aria-label={s("Main navigation","Navegación principal")}>{links.map(([id,label])=><a key={id} href={to(id)}>{label}</a>)}</nav>
  <div className="landing-nav-actions">
  <button ref={triggerRef} type="button" className="landing-menu-trigger" aria-label={open?s("Close navigation","Cerrar navegación"):s("Open navigation","Abrir navegación")} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(v=>!v)}><span className="landing-menu-glyph" aria-hidden="true"><i/><i/></span></button>
- {home||localized?<a className="landing-language" href={otherPage} hrefLang={es?"en":"es"} aria-label={s("EN, English selected. Switch to Spanish","ES, español activo. Cambiar a inglés")}>{language.toUpperCase()}</a>:<button type="button" aria-label={s("English selected. Switch to Spanish","Español activo. Cambiar a inglés")} onClick={()=>setLanguage(es?"en":"es")}>{language.toUpperCase()}</button>}
+ {home||localized?<a className="landing-language" onClick={switchInPlace} href={otherPage} hrefLang={es?"en":"es"} aria-label={s("EN, English selected. Switch to Spanish","ES, español activo. Cambiar a inglés")}>{language.toUpperCase()}</a>:<button type="button" aria-label={s("English selected. Switch to Spanish","Español activo. Cambiar a inglés")} onClick={()=>setLanguage(es?"en":"es")}>{language.toUpperCase()}</button>}
  {home&&<AmbientToggle className="landing-ambient-desktop"/>}<button type="button" aria-label={s("Change theme","Cambiar tema")} onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{theme==="dark"?<Sun size={19} aria-hidden="true"/>:<Moon size={19} aria-hidden="true"/>}</button>
  <a className="launch-secondary landing-signin" href="/?auth=signin">{local?s("Open app","Abrir app"):s("Sign in","Iniciar sesión")}</a></div>
  </div>

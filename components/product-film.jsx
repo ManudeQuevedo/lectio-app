@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight,ChevronDown} from "@/components/icons";
-import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
+import {drawFilm,sceneAt,filmPositionIn,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
 import {usePreferences} from "@/components/preferences";
 import {PRICE_NOTE,RESPONSE_NOTE} from "@/lib/access";
 
@@ -70,10 +70,10 @@ export default function ProductFilm(){
   const audio=voice.current;
   return()=>{near?.disconnect();audio?.pause();Object.values(media.current.images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause());loaded.current=false};
  },[]);
- // Each language has its own recording and timing: a change starts the story again, paused.
+ // Each language has its own recording and timing: keep the same moment of the story, paused.
  useEffect(()=>{
   if(spoken.current===language)return;
-  spoken.current=language;silent.current=false;setPlaying(false);voice.current?.pause();voice.current?.load();seek(0);
+  const next=filmPositionIn(at.current,spoken.current,language);spoken.current=language;silent.current=false;setPlaying(false);voice.current?.pause();voice.current?.load();seek(next);
  },[language]);
  useEffect(()=>{window.dispatchEvent(new CustomEvent("melior-film-audio",{detail:playing&&!muted}));return()=>window.dispatchEvent(new CustomEvent("melior-film-audio",{detail:false}))},[playing,muted]);
  useEffect(()=>{if(voice.current)voice.current.muted=muted},[muted]);

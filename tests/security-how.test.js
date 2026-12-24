@@ -24,3 +24,10 @@ test("the numbers on the landing match the encryption code",()=>{
  assert.match(crypto,/AES-GCM",length:256/);
  assert.match(crypto,/name:"PBKDF2",hash:"SHA-256"/);
 });
+
+test("the landing keeps only the promise and a link; the Security page explains it",()=>{
+ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+ assert.doesNotMatch(read("components/landing.jsx"),/SecurityHow/);
+ assert.match(read("components/landing.jsx"),/href=\{"\/"\+language\+"\/security"\}/);
+ assert.match(read("components/legal-page.jsx"),/kind==="security"&&[^]*<SecurityHow/);
+});
