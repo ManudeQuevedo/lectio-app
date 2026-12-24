@@ -26,7 +26,7 @@ test("the film keeps playback controls only, the music control lives on the land
  assert.ok(note>0&&note<film.indexOf("<details"));
  assert.match(film,/La app no usa IA\./);
  assert.doesNotMatch(film,/4K|MediaRecorder/);
- for(const control of [/"Restart"/,/"Mute"/,/"Video position"/,/film-transcript/])assert.match(film,control);
+ for(const control of [/"Restart"/,/"Mute"/,/"Video position"/,/player-story/])assert.match(film,control);
   assert.match(read("components/launch-nav.jsx"),/\{home&&<AmbientToggle className="landing-ambient-mobile"/);
  assert.doesNotMatch(read("components/lectio-gate.jsx"),/AmbientToggle/);
 });

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight} from "lucide-react";
+import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight,ChevronDown} from "lucide-react";
 import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
 import {usePreferences} from "@/components/preferences";
 
@@ -19,6 +19,14 @@ function syncVideos(videos,time,language,playing){
   if(current&&playing&&local<video.duration){if(video.paused)video.play().catch(()=>{})}else if(!video.paused)video.pause();
  }
 }
+// The story's three parts, as jump points and as the segments of the progress bar.
+const CHAPTERS=[["mom","Before","Antes"],["breathe","With Melior","Con Melior"],["better","After","Después"]];
+const clock=seconds=>Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
+// The film is drawn on a canvas, so it needs the brand typefaces by name.
+function brandFonts(element){
+ const style=element&&getComputedStyle(element),read=(name,fallback)=>style?.getPropertyValue(name).trim()||fallback;
+ return {serif:read("--font-newsreader","Georgia"),sans:read("--font-inter","sans-serif")};
+}
 export default function ProductFilm(){
  const {language}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a,l=es?1:0;
  const canvas=useRef(null),voice=useRef(null),media=useRef({images:{},videos:{}}),at=useRef(0),silent=useRef(false),spoken=useRef(language);
@@ -28,7 +36,7 @@ export default function ProductFilm(){
  function paint(){
   const ctx=canvas.current?.getContext("2d");if(!ctx)return;
   // Before the first play the opening illustration is the poster.
-  drawFilm(ctx,at.current||.65,spoken.current,media.current,{still:reduced()});
+  drawFilm(ctx,at.current||.65,spoken.current,media.current,{still:reduced(),fonts:brandFonts(canvas.current)});
  }
  function prepareVideos(){
   if(Object.keys(media.current.videos).length||reduced())return;
@@ -51,6 +59,7 @@ export default function ProductFilm(){
  }
  useEffect(()=>{
   const images=loadImages();media.current.images=images;Object.values(images).forEach(i=>{i.onload=paint});paint();
+  const {serif,sans}=brandFonts(canvas.current);Promise.all([document.fonts?.load("400 40px "+serif),document.fonts?.load("400 40px "+sans)]).then(paint,()=>{});
   const audio=voice.current;
   return()=>{audio?.pause();Object.values(images).forEach(i=>{i.onload=null});Object.values(media.current.videos).forEach(v=>v.pause())};
  },[]);
@@ -81,17 +90,29 @@ export default function ProductFilm(){
   return()=>{cancelAnimationFrame(id);document.removeEventListener("visibilitychange",hide);if(still)Object.values(media.current.videos).forEach(v=>v.pause())};
  },[playing,language]);
  const playLabel=finished?s("Replay","Repetir"):playing?s("Pause","Pausar"):s("Play","Reproducir");
- return <figure className="product-film">
+ const chapters=CHAPTERS.map(([id,en,sp])=>({id,label:s(en,sp),start:SCENES.find(x=>x.id===id).at[l]}));
+ chapters.forEach((chapter,i)=>{chapter.end=chapters[i+1]?.start??FILM_SECONDS});
+ const current=chapters.findLast(chapter=>position>=chapter.start)??chapters[0];
+ return <figure className="product-film player">
   <audio ref={voice} src={filmAudio(language)} preload="none" onError={()=>{silent.current=true}}/>
-  <div className="film-screen">
+  <div className="player-screen">
    <canvas ref={canvas} width={1920} height={1080} role="img" aria-label={s("Melior story film: from feeling overwhelmed to feeling present, with the app's main features.","Historia de Melior en video: de sentirse saturado a sentirse presente, con las funciones principales de la app.")}/>
-   {!playing&&position===0&&<button type="button" className="film-play-overlay" onClick={toggle} aria-label={s("Play film with sound","Reproducir video con sonido")}><Play size={30} fill="currentColor"/></button>}
+   {!playing&&position===0&&<button type="button" className="player-start" onClick={toggle} aria-label={s("Play film with sound","Reproducir video con sonido")}><span><Play size={18} fill="currentColor" aria-hidden="true"/></span>{s("Watch the story","Ver la historia")}<small>{clock(FILM_SECONDS)}</small></button>}
    {scene.end&&<a className="film-cta" href="/beta">{s("Try Melior","Prueba Melior")}<ArrowRight size={16} aria-hidden="true"/></a>}
   </div>
-  <p className="film-subtitle">{position>0&&!scene.end?scene.line[l]:""}</p>
-  <div className="film-controls"><button type="button" onClick={toggle} aria-label={playLabel} title={playLabel}>{finished?<RotateCcw size={18}/>:playing?<Pause size={18}/>:<Play size={18}/>}</button><button type="button" onClick={()=>seek(0)} aria-label={s("Restart","Reiniciar")}><RotateCcw size={16}/></button><input type="range" min={0} max={FILM_SECONDS} step={.1} value={position} onChange={e=>seek(Number(e.target.value))} aria-label={s("Video position","Posición del video")} aria-valuetext={s(Math.floor(position)+" of "+FILM_SECONDS+" seconds",Math.floor(position)+" de "+FILM_SECONDS+" segundos")}/><span className="film-time">{Math.floor(position).toString().padStart(2,"0")} / {FILM_SECONDS}s</span><button type="button" onClick={()=>setMuted(v=>!v)} aria-label={muted?s("Turn sound on","Activar sonido"):s("Mute","Silenciar")} aria-pressed={!muted}>{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button></div>
+  <p className="player-caption">{position>0&&!scene.end?scene.line[l]:""}</p>
+  <div className="player-bar">
+   <button type="button" className="player-main" onClick={toggle} aria-label={playLabel} title={playLabel}>{finished?<RotateCcw size={20}/>:playing?<Pause size={20} fill="currentColor"/>:<Play size={20} fill="currentColor"/>}</button>
+   <div className="player-track">
+    <input type="range" min={0} max={FILM_SECONDS} step={.1} value={position} onChange={e=>seek(Number(e.target.value))} aria-label={s("Video position","Posición del video")} aria-valuetext={s(Math.floor(position)+" of "+FILM_SECONDS+" seconds",Math.floor(position)+" de "+FILM_SECONDS+" segundos")}/>
+    <span className="player-segments" aria-hidden="true">{chapters.map(c=><i key={c.id} style={{flexGrow:c.end-c.start,"--fill":Math.max(0,Math.min(1,(position-c.start)/(c.end-c.start)))*100+"%"}}/>)}</span>
+   </div>
+   <button type="button" className="player-icon" onClick={()=>seek(0)} aria-label={s("Restart","Reiniciar")} title={s("Restart","Reiniciar")}><RotateCcw size={18}/></button>
+    <span className="player-time">{clock(position)}<span> / {clock(FILM_SECONDS)}</span></span>
+   <button type="button" className="player-icon" onClick={()=>setMuted(v=>!v)} aria-label={muted?s("Turn sound on","Activar sonido"):s("Mute","Silenciar")} aria-pressed={!muted}>{muted?<VolumeX size={19}/>:<Volume2 size={19}/>}</button>
+  </div>
+  <div className="player-chapters" role="group" aria-label={s("Parts of the story","Partes de la historia")}>{chapters.map(c=><button type="button" key={c.id} aria-current={current.id===c.id?"true":undefined} onClick={()=>seek(c.start)}>{c.label}</button>)}</div>
   <p className="film-ai-note">{s("The app uses no AI. This video's voice, music and illustrations were made with AI.","La app no usa IA. La voz, la música y las ilustraciones de este video sí se hicieron con IA.")}</p>
-  <details className="film-transcript"><summary>{s("Read the story","Leer la historia")}</summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p>{s("The dashboard is an illustrative demo.","El dashboard es una demostración ilustrativa.")}</p></details>
-  <figcaption className="film-caption">{s(`${FILM_SECONDS} seconds · With voice and music`,`${FILM_SECONDS} segundos · Con voz y música`)}</figcaption>
+   <details className="player-story"><summary>{s("Read the story","Leer la historia")}<ChevronDown size={16} aria-hidden="true"/></summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p className="player-note">{s("The dashboard is an illustrative demo.","El dashboard es una demostración ilustrativa.")}</p></details>
  </figure>
 }
