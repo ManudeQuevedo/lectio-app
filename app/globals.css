@@ -1108,6 +1108,7 @@ html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pe
 .hero-today-card{display:grid;gap:16px;padding:clamp(24px,3vw,38px);border-radius:26px;background:var(--feature);color:var(--feature-text);box-shadow:0 26px 70px -30px #216b6755,var(--lift-shadow)}
 .hero-today-label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--feature-muted)}
 .hero-today-habit{font:400 clamp(1.9rem,3vw,2.6rem)/1.1 var(--font-serif);letter-spacing:-.03em}
+.hero-today-one{margin-top:-8px;font-size:1.02rem;line-height:1.4;color:var(--feature-muted)}
 .hero-today-done{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:14px;background:#f0fcf6;color:#174940;font-size:1.2rem;font-weight:650}
 .hero-today-rest{font-size:.88rem;color:var(--feature-muted)}
 .how-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -1150,6 +1151,24 @@ html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pe
 .hero-today-note{min-height:2.9em;margin:-6px 0 0;font-size:.92rem;line-height:1.45}
 .hero-today-card[data-state=open] .hero-today-note{color:var(--feature-muted);font-size:.8rem}
 .hero-today-card:not([data-state=open]) .hero-today-note{animation:melior-step .35s ease both}
+
+/* Many pending things pile up, then step back behind the one for today. The resting styles are the end of the story. */
+.hero-today{position:relative;padding:34px 0}
+.hero-today-card{position:relative;z-index:1;animation:hero-front .7s cubic-bezier(.22,1,.36,1) 1.9s backwards}
+.hero-pile{position:absolute;inset:0;margin:0;padding:0;list-style:none;container-type:size;pointer-events:none}
+.hero-pile li{position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;gap:10px;width:min(62%,250px);padding:12px 16px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:.88rem;font-weight:550;white-space:nowrap;box-shadow:var(--lift-shadow);opacity:.5;rotate:var(--r);animation:hero-drop .45s cubic-bezier(.22,1,.36,1) var(--in) both,hero-settle .9s cubic-bezier(.65,0,.35,1) 1.9s forwards}
+.hero-pile li::before{content:"";flex:none;width:15px;height:15px;border-radius:5px;border:1.5px solid var(--muted-fg)}
+.hero-pile li:nth-child(1){--x:-6px;--y:0px;--r:-7deg;--px:16cqw;--py:12cqh;--pr:-9deg;--in:.1s}
+.hero-pile li:nth-child(2){--x:38%;--y:0px;--r:5deg;--px:-24cqw;--py:30cqh;--pr:7deg;--in:.26s}
+.hero-pile li:nth-child(3){--x:-8px;--y:44%;--r:-4deg;--px:28cqw;--py:2cqh;--pr:-3deg;--in:.42s}
+.hero-pile li:nth-child(4){--x:calc(38% + 6px);--y:27%;--r:6deg;--px:-12cqw;--py:30cqh;--pr:-8deg;--in:.56s}
+.hero-pile li:nth-child(5){--x:2%;--y:calc(100% - 46px);--r:5deg;--px:22cqw;--py:-22cqh;--pr:10deg;--in:.69s}
+.hero-pile li:nth-child(6){--x:calc(38% + 4px);--y:70%;--r:-5deg;--px:-17cqw;--py:-18cqh;--pr:4deg;--in:.81s}
+.hero-pile li:nth-child(7){--x:38%;--y:calc(100% - 44px);--r:-6deg;--px:-23cqw;--py:-35cqh;--pr:-2deg;--in:.92s}
+@keyframes hero-drop{from{opacity:0;translate:var(--px) calc(var(--py) - 36px);rotate:var(--pr);scale:1.12}to{opacity:1;translate:var(--px) var(--py);rotate:var(--pr);scale:1}}
+@keyframes hero-settle{from{opacity:1;translate:var(--px) var(--py);rotate:var(--pr)}to{opacity:.5;translate:0 0;rotate:var(--r)}}
+@keyframes hero-front{from{opacity:0;transform:translateY(22px) scale(.9)}}
+@media(max-width:900px) and (scripting:enabled){.hero-today:not([data-play]) :is(.hero-pile li,.hero-today-card){animation-play-state:paused}}
 
 .melior-icon{display:block;color:var(--primary);overflow:visible;margin:0 0 14px -4px}
 .platform-card-top .melior-icon{margin-bottom:0}
