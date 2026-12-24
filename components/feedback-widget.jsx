@@ -7,28 +7,78 @@ import { FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX, FEEDBACK_SCREENSHOT_MAX_BYTES } f
 
 const ALLOWED_UPLOADS = ["image/png", "image/jpeg", "image/webp"];
 
-/** Captures a user-selected screen/tab image natively (no extra dependency). */
-async function captureScreenBlob() {
-  if (!navigator.mediaDevices?.getDisplayMedia) {
-    throw new Error("unsupported");
-  }
-  const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-  try {
-    const video = document.createElement("video");
-    video.srcObject = stream;
-    video.muted = true;
-    await video.play();
-    const scale = Math.min(1, 1600 / (video.videoWidth || 1280));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round((video.videoWidth || 1280) * scale));
-    canvas.height = Math.max(1, Math.round((video.videoHeight || 720) * scale));
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
-    if (!blob) throw new Error("empty");
-    return new File([blob], "screenshot.jpg", { type: "image/jpeg" });
-  } finally {
-    stream.getTracks().forEach(t => t.stop());
-  }
+const IGNORE_ATTR = "data-feedback-ignore";
+
+/** Drag-to-select overlay. Resolves with a viewport rect, or null on Esc/too small. */
+function AreaSelector({ onDone, tip }) {
+  const [rect, setRect] = useState(null);
+  const start = useRef(null);
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === "Escape") onDone(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onDone]);
+
+  const compute = (x, y) => ({
+    x: Math.min(start.current.x, x),
+    y: Math.min(start.current.y, y),
+    w: Math.abs(x - start.current.x),
+    h: Math.abs(y - start.current.y)
+  });
+
+  return (
+    <div
+      data-feedback-ignore=""
+      className="fixed inset-0 z-[200] cursor-crosshair touch-none select-none"
+      // The selection's own shadow dims the page once dragging starts.
+      style={{ background: rect?.w ? "transparent" : "rgb(0 0 0 / 0.5)" }}
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start.current = { x: e.clientX, y: e.clientY };
+        setRect({ x: e.clientX, y: e.clientY, w: 0, h: 0 });
+      }}
+      onPointerMove={e => { if (start.current) setRect(compute(e.clientX, e.clientY)); }}
+      onPointerCancel={() => { start.current = null; setRect(null); }}
+      onPointerUp={e => {
+        if (!start.current) return;
+        const r = compute(e.clientX, e.clientY);
+        start.current = null;
+        onDone(r.w > 12 && r.h > 12 ? r : null);
+      }}
+    >
+      <p className="pointer-events-none absolute left-1/2 top-6 z-10 w-[min(92vw,420px)] -translate-x-1/2 rounded-lg bg-black/90 px-4 py-2 text-center text-sm text-white">
+        {tip}
+      </p>
+      {rect && rect.w > 0 && (
+        <div
+          className="pointer-events-none absolute border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]"
+          style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Renders the chosen part of this page only; no screen-sharing permission, works on phones. */
+async function captureArea(rect) {
+  const { default: html2canvas } = await import("html2canvas-pro");
+  const canvas = await html2canvas(document.documentElement, {
+    x: rect.x + window.scrollX,
+    y: rect.y + window.scrollY,
+    width: rect.w,
+    height: rect.h,
+    windowWidth: document.documentElement.clientWidth,
+    windowHeight: document.documentElement.clientHeight,
+    scale: Math.min(window.devicePixelRatio || 1, 1600 / rect.w),
+    useCORS: true,
+    logging: false,
+    backgroundColor: getComputedStyle(document.body).backgroundColor,
+    ignoreElements: el => el.hasAttribute(IGNORE_ATTR)
+  });
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+  if (!blob) throw new Error("empty");
+  return new File([blob], "screenshot.jpg", { type: "image/jpeg" });
 }
 
 /**
@@ -41,6 +91,7 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
   const say = (en, es) => (language === "es" ? es : en);
 
   const [open, setOpen] = useState(false);
+  const [selecting, setSelecting] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [status, setStatus] = useState("idle"); // idle | sending | done
   const [kind, setKind] = useState("problem");
@@ -113,21 +164,25 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
   }, [openPanel]);
 
   useEffect(() => {
-    if (open) textareaRef.current?.focus();
-  }, [open]);
+    if (open && !selecting) textareaRef.current?.focus();
+  }, [open, selecting]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || selecting || capturing) return;
     const onKey = e => { if (e.key === "Escape") closePanel(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, closePanel]);
+  }, [open, selecting, capturing, closePanel]);
 
-  async function handleCapture() {
+  const handleArea = useCallback(async rect => {
+    setSelecting(false);
+    if (!rect) return;
     setCapturing(true);
     setShotError(false);
+    // Let React unmount the overlay before painting the capture.
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
-      const file = await captureScreenBlob();
+      const file = await captureArea(rect);
       if (file.size > FEEDBACK_SCREENSHOT_MAX_BYTES) throw new Error("size");
       setShot(file);
     } catch {
@@ -135,7 +190,10 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
     } finally {
       setCapturing(false);
     }
-  }
+  }, [setShot]);
+
+  // The panel steps out of the way while the area is picked and painted.
+  const hidden = selecting || capturing ? "invisible" : "";
 
   function handleUpload(file) {
     if (!file) return;
@@ -213,6 +271,8 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
 
   return (
     <div data-feedback-ignore="">
+      {selecting && <AreaSelector onDone={handleArea} tip={say("Drag to select an area. Press Esc to cancel.", "Arrastra para seleccionar un área. Presiona Esc para cancelar.")} />}
+
       {!open && floating && (
         <button
           ref={triggerRef}
@@ -230,19 +290,19 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
 
       {open && (
         <>
-          <div aria-hidden onClick={closePanel} className="fixed inset-0 z-50 bg-black/40 sm:hidden" />
+          <div aria-hidden onClick={closePanel} className={`fixed inset-0 z-50 bg-black/40 sm:hidden ${hidden}`} />
           <div
             role="dialog"
             aria-modal="false"
             aria-labelledby="lectio-feedback-title"
-            className="fixed inset-x-4 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-5 text-foreground shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:top-auto sm:translate-y-0 sm:w-[380px]"
+            className={`${hidden} fixed inset-x-4 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] -translate-y-1/2 flex-col overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-5 text-foreground shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:top-auto sm:translate-y-0 sm:w-[380px]`}
           >
             <div className="mb-4 flex items-center gap-3">
               <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
                 <MessageSquarePlus className="h-5 w-5" aria-hidden />
               </span>
-              <h2 id="lectio-feedback-title" className="flex-1 text-base font-semibold">
-                {say("Help improve Lectio", "Ayúdame a mejorar")}
+              <h2 id="lectio-feedback-title" className="m-0! flex-1 text-base! leading-6! font-semibold">
+                {say("Help improve Melior", "Ayúdame a mejorar")}
               </h2>
               <button
                 type="button"
@@ -329,7 +389,7 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
                     <button
                       type="button"
                       disabled={capturing}
-                      onClick={handleCapture}
+                      onClick={() => setSelecting(true)}
                       className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm hover:bg-muted disabled:opacity-50"
                     >
                       {capturing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
@@ -353,6 +413,11 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
                     aria-label={say("Upload an image", "Subir una imagen")}
                     onChange={e => { handleUpload(e.target.files?.[0]); e.target.value = ""; }}
                   />
+                  {preview && (
+                    <p className="w-full text-xs text-muted-foreground">
+                      {say("Check that nothing private is visible before sending.", "Antes de enviar, revisa que no se vea nada privado.")}
+                    </p>
+                  )}
                   {shotError && (
                     <p className="w-full text-xs text-destructive" role="alert">
                       {say("Could not capture screen. Try uploading an image.", "No pude capturar la pantalla. Intenta subir una imagen.")}
@@ -362,7 +427,9 @@ export default function FeedbackWidget({ accessToken = "", floating = true }) {
 
                 <div>
                   <label htmlFor="lectio-feedback-email" className="mb-1.5 block text-sm text-muted-foreground">
-                    {say("Want a reply? Leave your email (optional)", "¿Quieres respuesta? Deja tu correo (opcional)")}
+                    {accessToken
+                      ? say("Another email for the reply (optional). If left blank, I use your account's.", "Otro correo para responderte (opcional). Si lo dejas vacío, uso el de tu cuenta.")
+                      : say("Want a reply? Leave your email (optional)", "¿Quieres respuesta? Deja tu correo (opcional)")}
                   </label>
                   <input
                     id="lectio-feedback-email"

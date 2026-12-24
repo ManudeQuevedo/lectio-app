@@ -12,6 +12,7 @@ import {
   parseFeedbackKind,
   stripHtml
 } from "@/lib/feedback";
+import { feedbackNotification } from "@/lib/feedback-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,31 +24,25 @@ const MIN_OPEN_MS = 2000;
 const fail = (error, status) => Response.json({ error }, { status, headers: HEADERS });
 const str = v => (typeof v === "string" ? v : "");
 
-async function notifyByEmail({ id, kind, message, email, pageUrl, locale }) {
+async function notifyByEmail({ user, admin, ...details }) {
   const apiKey = process.env.RESEND_API_KEY || "";
-  const to = process.env.FEEDBACK_NOTIFY_EMAIL || "";
-  const from = process.env.FEEDBACK_FROM_EMAIL || "Melior <support@melior.live>";
-  if (!apiKey || !to) return false;
+  if (!apiKey) return false;
   try {
+    const profile = user ? await admin.from("lectio_profiles").select("username").eq("user_id", user.id).maybeSingle() : null;
+    const payload = feedbackNotification({
+      ...details,
+      name: user?.user_metadata?.full_name || user?.user_metadata?.name || "",
+      username: profile?.data?.username || "",
+      accountEmail: user?.email || "",
+      origin: process.env.MELIOR_BETA_ORIGIN || "https://melior.live",
+      from: process.env.FEEDBACK_FROM_EMAIL || "Melior <support@melior.live>",
+      to: process.env.FEEDBACK_NOTIFY_EMAIL || ""
+    });
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       signal:AbortSignal.timeout(6000),
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: email || undefined,
-        subject: `[Melior Feedback · ${kind}] ${message.slice(0, 60)}`,
-        text: [
-          `ID: ${id}`,
-          `Tipo: ${kind}`,
-          `Idioma: ${locale}`,
-          `Página: ${pageUrl || "-"}`,
-          `Correo de respuesta: ${email || "No proporcionado"}`,
-          "",
-          message
-        ].join("\n")
-      })
+      body: JSON.stringify(payload)
     });
     return res.ok;
   } catch {
@@ -158,7 +153,7 @@ export async function POST(req) {
       return fail("internal_error", 500);
     }
 
-    const notified = await notifyByEmail({ id: data.id, kind, message, email, pageUrl, locale });
+    const notified = await notifyByEmail({ user, admin, id: data.id, kind, message, email, pageUrl, locale, hasScreenshot: Boolean(screenshotPath) });
     if (notified) {
       await admin.from("lectio_feedback").update({ notified: true }).eq("id", data.id);
     }
