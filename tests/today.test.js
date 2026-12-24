@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {seed,validState} from "../lib/reading.js";
-import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,identityLine,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,habitStatus,identityLine,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {dashboardProgress} from "../lib/dashboard-progress.js";
 
 const day="2026-12-10",next="2026-12-11",later="2026-12-12";
 const start=(title="Read")=>saveHabit(seed(),{title,minimum:"One page"},day);
@@ -112,4 +113,23 @@ test("a habit saved with only a name shows no identity phrase, new or old",()=>{
  assert.equal(identityLine(h),"");
  assert.equal(identityLine({...h,identityText:" read "}),"");
  assert.equal(identityLine({...h,identityText:"I learn every day"}),"I learn every day");
+});
+
+test("coming back counts after a silent gap or a reflection, never after rest or a pause",()=>{
+ const count=s=>lifeStats(s,"2026-12-20").recoveryCount,d=n=>"2026-12-"+n;
+ const base=start(),id=only(base).id,done=(s,n)=>markHabit(s,id,"minimum",{},d(n));
+ const steady=done(done(base,10),11);
+ assert.equal(habitLog(steady,id,d(11)).returned,false);
+ const silent=done(done(base,10),14);
+ assert.equal(habitLog(silent,id,d(14)).returned,true);assert.equal(count(silent),1);assert.equal(lifeStats(silent,d(14)).recoveryTime,3);
+ const rested=done(markHabit(done(base,10),id,"rest",{},d(11)),12);
+ assert.equal(habitLog(rested,id,d(12)).returned,false);
+ const paused=done(habitStatus(habitStatus(done(base,10),id,"paused",d(11)),id,"active",d(15)),15);
+ assert.equal(habitLog(paused,id,d(15)).returned,false);
+ const sameDay=done(markHabit(done(base,10),id,"missed",{next:"Smaller",cause:"energy"},d(11)),11);
+ assert.equal(habitLog(sameDay,id,d(11)).returned,true);assert.equal(lifeStats(sameDay,d(11)).causes.energy,1);
+ assert.equal(dashboardProgress(sameDay,d(11),7).total.setbacks,1);
+ const old={...silent,life:{...silent.life,logs:silent.life.logs.map(x=>({...x,returned:false}))}};
+ assert.equal(dashboardProgress(old,d(14),7).total.returns,1);
+ assert.ok(validState(silent));
 });
