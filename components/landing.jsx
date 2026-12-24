@@ -1,5 +1,5 @@
 "use client";
-import {useId,useRef,useState} from "react";
+import {useEffect,useId,useRef,useState} from "react";
 import {ChevronDown,ArrowRight,Laptop,ShieldCheck,HeartHandshake} from "@/components/icons";
 import {PickUpIcon,OpenDayIcon,NotebookIcon,ReturnIcon,ThreeIcon,LockIcon,VaultIcon,KeyIcon,ShieldIcon} from "@/components/landing-icons";
 import {useReveal} from "@/components/use-reveal";
@@ -35,12 +35,26 @@ const privacyFeatures=[
  [KeyIcon,"Your account, your access","Tu cuenta, tu acceso","Your records are tied to your account. Add a second factor with an authenticator app for an extra layer of sign-in protection.","Tus registros están vinculados a tu cuenta. Añade un segundo factor con una aplicación autenticadora para proteger tu inicio de sesión."],
  [ShieldIcon,"Protection in the background","Protección sin ruido","We use safeguards designed to limit abusive requests, prevent bots from overwhelming the service and keep private pages out of the offline web cache. Reminder titles are encrypted when saved by the app.","Incorporamos medidas diseñadas para limitar solicitudes abusivas, evitar que los bots saturen el servicio y mantener las páginas privadas fuera de la caché sin conexión de la aplicación web. Los títulos de los recordatorios se cifran al guardarlos desde la app."]
 ];
+// The pile of pending things that steps back when Today arrives. Decorative only.
+const pending=[
+ ["Answer emails","Responder correos"],["Pay the electricity","Pagar la luz"],["Go to the gym","Ir al gym"],["Call mom","Llamar a mamá"],
+ ["Study English","Estudiar inglés"],["Tidy the closet","Ordenar el clóset"],["Sleep earlier","Dormir temprano"]
+];
 // A cropped, working sample of Today: tapping it shows what the app asks of you. Nothing is saved.
 function TodayPreview({s}){
  const [state,setState]=useState("open"),done=state==="done",rest=state==="rest";
- return <div className="hero-today" role="group" aria-label={s("Try the Today screen: a sample habit, nothing is saved.","Prueba la pantalla Hoy: un hábito de ejemplo, no se guarda nada.")}><div className="hero-today-card" data-state={state}>
+ const root=useRef(null),[play,setPlay]=useState(false);
+ // On small screens the sample sits below the fold, so the entrance waits until it is seen.
+ useEffect(()=>{
+  if(!window.IntersectionObserver){setPlay(true);return}
+  const seen=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setPlay(true);seen.disconnect()}},{threshold:.35});
+  seen.observe(root.current);
+  return()=>seen.disconnect();
+ },[]);
+ return <div ref={root} data-play={play?"":undefined} className="hero-today" role="group" aria-label={s("Try the Today screen: a sample habit, nothing is saved.","Prueba la pantalla Hoy: un hábito de ejemplo, no se guarda nada.")}><ul className="hero-pile" aria-hidden="true">{pending.map(([en,sp])=><li key={en}>{s(en,sp)}</li>)}</ul><div className="hero-today-card" data-state={state}>
   <span className="hero-today-label">{s("Today","Hoy")}</span>
   <span className="hero-today-habit">{s("Read one page","Leer una página")}</span>
+  <span className="hero-today-one">{s("Start with just one. The rest can wait.","Empieza con uno. Lo demás puede esperar.")}</span>
   <button type="button" className="hero-today-done" aria-pressed={done} onClick={()=>setState(done?"open":"done")}><svg className="hero-today-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path pathLength="1" d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>{done?s("Done for today","Listo por hoy"):s("Done","Hecho")}</button>
   <button type="button" className="hero-today-rest" onClick={()=>setState(state==="open"?"rest":"open")}>{state==="open"?s("Not today?","¿Hoy no?"):s("Undo","Deshacer")}</button>
   <p className="hero-today-note" role="status">{done?s("That was it. Close the app and go on.","Eso era todo. Cierra la app y sigue con tu día."):rest?s("Resting counts too. See you tomorrow.","Descansar también cuenta. Mañana seguimos."):s("Try it: tap “Done”. Nothing is saved.","Pruébalo: toca “Hecho”. No se guarda nada.")}</p>

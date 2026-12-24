@@ -28,3 +28,11 @@ test("the first screen and the next section say who Melior is for, in both langu
  assert.match(ui,/¿Es para ti\?/);
  assert.match(ui,/Probablemente no es para ti/);
 });
+test("the pile of pending things is decorative and rests behind one habit without motion",()=>{
+ assert.match(ui,/<ul className="hero-pile" aria-hidden="true">/);
+ assert.match(ui,/Empieza con uno\. Lo demás puede esperar\./);
+ assert.match(ui,/Start with just one\. The rest can wait\./);
+ const css=read("app/globals.css");
+ assert.match(css,/\.hero-pile li\{[^}]*opacity:\.5/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\n \.landing-page \*[^}]*animation:none!important/);
+});
