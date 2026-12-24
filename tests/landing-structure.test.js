@@ -41,3 +41,9 @@ test("price and response time show with the access buttons, and the sample shows
  assert.equal((ui.match(/s\(\.\.\.RESPONSE_NOTE\)/g)||[]).length,2);
  for(const text of ["Descansar hoy","¿Qué se interpuso?","Leer un párrafo"])assert.ok(ui.includes(text),text);
 });
+test("step 3 is a working sample of the real restart form, in both languages, that saves nothing",()=>{
+ const demo=read("components/restart-demo.jsx"),app=read("components/life.jsx");
+ assert.match(ui,/<RestartDemo s=\{s\}\/>/);
+ for(const text of ["¿Qué se interpuso?","¿Qué dependía de ti?","Un pequeño paso en la próxima oportunidad","Guardar regreso"])assert.ok(demo.includes(text)&&app.includes(text),text);
+ assert.doesNotMatch(demo,/fetch\(|localStorage|sessionStorage/);
+});
