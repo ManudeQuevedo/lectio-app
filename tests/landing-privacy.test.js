@@ -17,7 +17,7 @@ test("privacy section reflects implemented vault and optional account MFA in bot
   assert.match(body,lang==="en"?/we cannot encrypt them for you/:/no podemos cifrarlos por ti/);
   assert.match(body,lang==="en"?/Database backups/:/respaldos de la base de datos/);
  }
- assert.match(ui,/If you lose both, we cannot decrypt/);
+ assert.match(read("lib/landing-faq.js"),/If you lose both, we cannot decrypt/);
  assert.match(ui,/href=\{"\/"\+language\+"\/privacy"\}/);
  assert.match(read("components/launch-nav.jsx"),/\["security",s\("Privacy & security","Privacidad y seguridad"\)\]/);
 });

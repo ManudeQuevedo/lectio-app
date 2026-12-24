@@ -13,7 +13,8 @@ test("the hero says what Melior is, with one action, in both languages",()=>{
 test("sections go from who it is for to how it works to why, safety, privacy and questions",()=>{
  const order=['className="launch-hero','id="who"','id="how"','<ProductFilm/>','id="what"','className="care-note"','id="security"','id="platforms"','id="questions"','className="landing-cta"'].map(x=>ui.indexOf(x));
  assert.ok(order.every((v,i)=>v>0&&(i===0||v>order[i-1])),order.join());
- const questions=ui.slice(ui.indexOf("const questions=["),ui.indexOf("];",ui.indexOf("const questions=[")));
+ const faq=readFileSync(new URL("../lib/landing-faq.js",import.meta.url),"utf8");
+ const questions=faq.slice(faq.indexOf("const questions=["),faq.indexOf("];",faq.indexOf("const questions=[")));
  assert.equal((questions.match(/^ \[/gm)||[]).length,5);
 });
 test("the manifesto has its own page and no link points to the old anchor",()=>{

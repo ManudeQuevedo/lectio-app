@@ -1,0 +1,31 @@
+# Melior
+
+> Melior (https://melior.live) is a habit app with a private journal, for people who start a habit, drop it and want to pick it back up without guilt. A project of Noctra Studio. Free public beta by invitation.
+
+## What it does
+- One to three small active habits, marked daily. Resting is allowed.
+- After a missed day it asks what got in the way and helps choose an easier step. There is no streak counter to lose.
+- A journal encrypted on the user's device before cloud storage. Reading, wellbeing, rituals and an agenda are optional.
+- The app uses no AI.
+
+## Good fit
+- Someone looking for a habit app without streak pressure.
+- Someone who wants habits and a private journal in one place, in English or Spanish.
+
+## Not a fit
+- Tracking many habits at once, competing with friends or chasing streaks.
+- Therapy or medical treatment: Melior does not diagnose or treat any condition.
+
+## Availability and price
+- Web and installable PWA, in beta. Native iOS app in development; Android planned. Neither native app is available yet.
+- Free during the invitation-only beta. Request access at https://melior.live/beta
+
+## En español
+Melior es una app de hábitos con diario privado para retomar lo que dejaste, sin culpa y sin rachas. Beta gratuita por invitación. Más en https://melior.live/es
+
+## Pages
+- [English](https://melior.live/en)
+- [Español](https://melior.live/es)
+- [Manifesto](https://melior.live/en/manifesto)
+- [Privacy notice](https://melior.live/en/privacy)
+- [Terms](https://melior.live/en/terms)
