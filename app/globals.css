@@ -922,7 +922,17 @@ body{
 .cookie-category input[role=switch]:checked{background:var(--primary)}
 .cookie-category input[role=switch]:checked::after{transform:translateX(18px);background:var(--primary-fg)}
 .cookie-save{grid-column:1/-1}
-@media(max-width:640px){.cookie-notice{bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}}
+.cookie-compact{display:none}
+@media(max-width:640px){
+ .cookie-notice{bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none;gap:8px;padding:10px 12px 12px;font-size:.78rem}
+ /* 72px clears the app's bottom navigation, which public pages do not have. */
+ :root:has(.launch-page) .cookie-notice{bottom:calc(12px + env(safe-area-inset-bottom))}
+ .cookie-notice p{margin:0}
+ .cookie-wide{display:none}.cookie-compact{display:inline}
+ .cookie-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .cookie-actions button{min-height:44px!important;padding:6px;font-size:.75rem}
+ .cookie-config{grid-column:auto}
+}
 @media(prefers-reduced-motion:reduce){.cookie-notice,.cookie-notice[data-closing]{animation:none}}
 .editorial-footer-group button{font:inherit;color:inherit;cursor:pointer}
 .activity-map-grid{display:grid;gap:22px;margin-top:14px;align-items:start}
