@@ -107,12 +107,19 @@ test("stopping records nothing and undo still targets what was just done",()=>{
  assert.equal(habitLog(undoHabit(s,b.id,day),a.id,day).status,"minimum");
 });
 
-test("a rested or reflected habit is not pending",()=>{
+test("rest closes a habit for the day; reflecting leaves it open, behind the untouched ones",()=>{
  let s=trio(3);const [a,b,c]=activeHabits(s);
  s=markHabit(s,a.id,"minimum",{},day);s=markHabit(s,b.id,"rest",{},day);
  assert.equal(nextPending(s,day,a.id).id,c.id);
  s=markHabit(s,c.id,"missed",{next:"Smaller"},day);
- assert.equal(offerNext(s,day,{date:day,id:a.id}),null);
+ assert.equal(offerNext(s,day,{date:day,id:a.id}).id,c.id);
+ let fresh=trio(2);const [x,y]=activeHabits(fresh);
+ fresh=markHabit(fresh,x.id,"missed",{next:"Smaller"},day);
+ assert.equal(todayHabit(fresh,day).id,y.id);
+ fresh=markHabit(fresh,y.id,"minimum",{},day);
+ assert.equal(offerNext(fresh,day,{date:day,id:y.id}).id,x.id);
+ fresh=markHabit(fresh,x.id,"minimum",{},day);
+ assert.equal(offerNext(fresh,day,{date:day,id:x.id}),null);
 });
 
 test("a habit saved with only a name shows no identity phrase, new or old",()=>{
