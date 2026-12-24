@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const ui=read("components/landing.jsx");
 test("the hero says what Melior is, with one action, in both languages",()=>{
  const hero=ui.slice(ui.indexOf('className="launch-hero'),ui.indexOf('id="who"'));
- assert.match(hero,/<h1>\{s\("The app for picking your habits back up","La app para retomar tus hábitos"\)\}<\/h1>/);
+ assert.match(hero,/<h1>\{s\("For the days life gets in the way","Para los días en que la vida no te deja"\)\}<\/h1>/);
  assert.equal((hero.match(/<a /g)||[]).length,1);
  assert.match(hero,/href="\/beta"/);
  assert.doesNotMatch(hero,/art of becoming|hero-chips/i);
@@ -23,8 +23,8 @@ test("the manifesto has its own page and no link points to the old anchor",()=>{
  assert.doesNotMatch(read("components/launch-nav.jsx"),/"why"/);
 });
 test("the first screen and the next section say who Melior is for, in both languages",()=>{
- assert.match(ui,/Para quien empieza con ganas y lo deja a los pocos días/);
- assert.match(ui,/For people who start strong/);
+ assert.match(ui,/Familia, estrés, una pérdida o un mal día/);
+ assert.match(ui,/Family, stress, a loss or a bad day/);
  assert.match(ui,/¿Es para ti\?/);
  assert.match(ui,/Probablemente no es para ti/);
 });
