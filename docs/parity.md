@@ -5,8 +5,8 @@ Checked against the code of `lectio-app` and `melior-ios` on 2026-12-24. Tick a 
 ## Missing on iOS
 
 - [x] 1. Library: edit and delete books, categories, category/rating filters, sorting, editing reflections
-- [ ] 2. Journal and daily life: private venting space (`vents`), rituals
-- [ ] 3. Knowledge: idea connections, review of other learning sources, yearly goal editing
+- [x] 2. Journal and daily life: private venting space (`vents`), rituals
+- [ ] 3. Knowledge: idea connections, review of other learning sources
 - [ ] 4. Wellbeing: medications, meals, exercise catalogue, life context
 - [ ] 5. Account: sign-up, create vault, password recovery, MFA enrolment, change email/password, delete account
 - [ ] 6. Data and support: export/import backup, feedback
