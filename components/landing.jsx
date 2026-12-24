@@ -82,7 +82,7 @@ export default function Landing({local=false,localized=false}){
  <main id="main-content" tabIndex={-1}>
  <section className="launch-hero landing-hero"><div className="launch-heading">
  <p className="hero-kind">{s("Habit app with a private journal","App de hábitos con diario privado")}</p>
- <h1>{s("The habit app for after you’ve dropped them","La app de hábitos para cuando ya los dejaste")}</h1>
+ <h1>{s("The app for picking your habits back up","La app para retomar tus hábitos")}</h1>
  <p>{s("For people who start strong and drop it a few days later. Choose one small habit; miss a day and pick it back up, no guilt.","Para quien empieza con ganas y lo deja a los pocos días. Elige un hábito pequeño; si fallas, lo retomas sin culpa.")}</p>
  <a className="launch-primary hero-cta" href="/beta">{s("Request free access","Pedir acceso gratis")}<ArrowRight size={19} aria-hidden="true"/></a>
  <p className="hero-beta">{s("Invite-only beta","Beta por invitación")} · {s(...RESPONSE_NOTE)}</p>

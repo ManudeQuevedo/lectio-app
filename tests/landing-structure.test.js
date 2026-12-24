@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const ui=read("components/landing.jsx");
 test("the hero says what Melior is, with one action, in both languages",()=>{
  const hero=ui.slice(ui.indexOf('className="launch-hero'),ui.indexOf('id="who"'));
- assert.match(hero,/<h1>\{s\("The habit app for after you’ve dropped them","La app de hábitos para cuando ya los dejaste"\)\}<\/h1>/);
+ assert.match(hero,/<h1>\{s\("The app for picking your habits back up","La app para retomar tus hábitos"\)\}<\/h1>/);
  assert.equal((hero.match(/<a /g)||[]).length,1);
  assert.match(hero,/href="\/beta"/);
  assert.doesNotMatch(hero,/art of becoming|hero-chips/i);
