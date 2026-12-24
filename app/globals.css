@@ -1250,3 +1250,4 @@ html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pe
 .atlas-exercises li[data-match]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent)}
 .atlas-exercises small{display:block;color:var(--muted-fg);font-size:.7rem}.atlas-exercises p{font-size:.8rem;margin-top:4px;line-height:1.45}
 .atlas-exercises button{flex-shrink:0;display:grid;place-items:center;width:36px;padding:0}
+.atlas-focus{display:inline-block;margin-top:6px;padding:3px 9px;border:1px solid var(--primary);border-radius:8px;font-size:.72rem;color:var(--primary)}

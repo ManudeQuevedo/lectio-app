@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PARTS,GROUP_PART,TRAINING,partOfMesh,recommendations,startingLevel} from "../lib/anatomy.js";
+import {PARTS,GROUP_PART,FOCUS,TRAINING,partOfMesh,recommendations,startingLevel} from "../lib/anatomy.js";
 import {MUSCLES} from "../lib/muscles.js";
 test("every atlas part maps to a saved muscle group and offers both training types",()=>{
  for(const [id,part] of Object.entries(PARTS)){
@@ -26,4 +26,7 @@ test("both body models contain a mesh for every selectable part",()=>{
   const found=new Set(gltf.nodes.filter(n=>n.mesh!==undefined).map(n=>partOfMesh(n.name)));
   for(const id of Object.keys(PARTS))assert.ok(found.has(id),sex+" "+id);
  }
+});
+test("each body has a focus list made of real parts",()=>{
+ for(const sex of ["male","female"]){assert.ok(FOCUS[sex].length);for(const id of FOCUS[sex])assert.ok(PARTS[id],id)}
 });

@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {RotateCcw,RotateCw,Plus} from "@/components/icons";
-import {PARTS,GROUP_PART,LEVELS,recommendations,startingLevel} from "@/lib/anatomy";
+import {PARTS,GROUP_PART,LEVELS,FOCUS,recommendations,startingLevel} from "@/lib/anatomy";
 
 const SEX_KEY="melior-atlas-body";
 export default function AnatomyAtlas({group,onGroup,language,gender,onLog}){
@@ -32,6 +32,7 @@ export default function AnatomyAtlas({group,onGroup,language,gender,onLog}){
  function body(next){if(next===sex)return;setStatus("loading");setSex(next);setLevel(null);try{localStorage.setItem(SEX_KEY,next)}catch{}}
  const chip=(on,label,action,key)=><button key={key??label} type="button" aria-pressed={on} onClick={action}>{label}</button>;
  const list=recommendations(part,mode,activeLevel);
+ const focus=FOCUS[sex],focusLabel=sex==="female"?s("Common focus for women","Enfoque frecuente en mujeres"):s("Common focus for men","Enfoque frecuente en hombres");
 
  return <div className="atlas">
   <div className="atlas-stage-column">
@@ -54,12 +55,14 @@ export default function AnatomyAtlas({group,onGroup,language,gender,onLog}){
     </div>
    </div>
    <p className="atlas-hint">{s("Drag to rotate · pinch or scroll to zoom · two fingers or right-drag to move","Arrastra para girar · pellizca o usa la rueda para zoom · dos dedos o clic derecho para mover")}</p>
-   <div className="atlas-parts">{Object.entries(PARTS).map(([id,m])=>chip(part===id,m.name[i],()=>choose(id),id))}</div>
+   <p className="atlas-hint">★ {focusLabel}. {s("Based on common goals, not anatomy: every muscle is for everyone.","Por objetivos comunes, no por anatomía: todos los músculos son para todos.")}</p>
+   <div className="atlas-parts">{[...focus,...Object.keys(PARTS).filter(id=>!focus.includes(id))].map(id=>chip(part===id,(focus.includes(id)?"★ ":"")+PARTS[id].name[i],()=>choose(id),id))}</div>
    <p className="atlas-credit">{s("Anatomy","Anatomía")}: <a href="/models/ATTRIBUTION.md" target="_blank" rel="noreferrer">BodyParts3D © DBCLS, HuBMAP, MakeHuman, open-anatomy-3d (CC BY 4.0), {s("modified","modificado")}</a>. {s("Educational, not for diagnosis.","Educativo, no para diagnóstico.")}</p>
   </div>
   <section className="atlas-training" aria-live="polite">
    <h3 className="editorial-title text-3xl">{PARTS[part].name[i]}</h3>
    <p className="font-medium text-primary italic">{PARTS[part].latin}</p>
+   {focus.includes(part)&&<p className="atlas-focus">★ {focusLabel}</p>}
    <div className="atlas-options" role="group" aria-label={s("Training type","Tipo de entrenamiento")}>{chip(mode==="calisthenics",s("Calisthenics","Calistenia"),()=>setMode("calisthenics"))}{chip(mode==="gym",s("Gym","Gimnasio"),()=>setMode("gym"))}</div>
    <div className="atlas-options" role="group" aria-label={s("Level","Nivel")}>{LEVELS.map((name,n)=>chip(activeLevel===n+1,name[i],()=>setLevel(n+1),n))}</div>
    <ol className="atlas-exercises">{list.map((x,n)=><li key={x.name[0]} data-match={n===0||undefined}><div className="min-w-0"><strong>{x.name[i]}</strong><small>{LEVELS[x.level-1][i]}{n===0?" · "+s("suggested for you","sugerido para ti"):""}</small><p>{x.cue[i]}</p></div><button type="button" aria-label={s("Log ","Registrar ")+x.name[i]} onClick={()=>onLog(x.name[i])}><Plus size={16}/></button></li>)}</ol>
