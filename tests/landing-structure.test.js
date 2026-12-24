@@ -10,12 +10,18 @@ test("the hero says what Melior is, with one action, in both languages",()=>{
  assert.match(hero,/href="\/beta"/);
  assert.doesNotMatch(hero,/art of becoming|hero-chips/i);
 });
-test("sections go from who it is for to how it works to why, safety, privacy and questions",()=>{
- const order=['className="launch-hero','id="who"','id="how"','<ProductFilm/>','id="what"','className="care-note"','id="security"','id="platforms"','id="questions"','className="landing-cta"'].map(x=>ui.indexOf(x));
+test("sections go from who it is for to how it works to why, safety, privacy, with the FAQ on its own page",()=>{
+ const order=['className="launch-hero','id="who"','id="how"','<ProductFilm/>','id="what"','className="care-note"','id="security"','id="platforms"','className="landing-cta"'].map(x=>ui.indexOf(x));
  assert.ok(order.every((v,i)=>v>0&&(i===0||v>order[i-1])),order.join());
- const faq=readFileSync(new URL("../lib/landing-faq.js",import.meta.url),"utf8");
- const questions=faq.slice(faq.indexOf("const questions=["),faq.indexOf("];",faq.indexOf("const questions=[")));
- assert.equal((questions.match(/^ \[/gm)||[]).length,5);
+ assert.doesNotMatch(ui,/id="questions"|landing-faq-item/);
+ assert.match(ui,/href=\{"\/"\+language\+"\/faq"\}/);
+});
+test("the FAQ covers each topic and is linked from the footer's legal column",async()=>{
+ const {FAQ_TOPICS}=await import("../lib/faq.js");
+ assert.deepEqual(FAQ_TOPICS.map(t=>t.id),["about","account","billing","security","data"]);
+ for(const topic of FAQ_TOPICS)for(const q of topic.questions)assert.ok(q.length===4&&q.every(Boolean),q[0]);
+ assert.match(read("components/launch-nav.jsx"),/base\+"\/faq"/);
+ assert.match(read("app/[locale]/[kind]/page.jsx"),/kind==="faq"/);
 });
 test("the manifesto has its own page and no link points to the old anchor",()=>{
  assert.match(read("app/[locale]/[kind]/page.jsx"),/kind==="manifesto"\?<Manifesto\/>/);

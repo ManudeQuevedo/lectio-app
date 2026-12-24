@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
-import {siteOrigin,publicMetadata,publicSitemap,productSchema,DEFAULT_ORIGIN} from "../lib/seo.js";
+import {faqSchema,siteOrigin,publicMetadata,publicSitemap,productSchema,DEFAULT_ORIGIN} from "../lib/seo.js";
 test("localized canonical and hreflang are reciprocal, with a stable default",()=>{
- for(const kind of ["home","privacy","terms","manifesto","professionals","changes"]){
+ for(const kind of ["home","privacy","terms","manifesto","professionals","changes","faq"]){
   const en=publicMetadata("en",kind,DEFAULT_ORIGIN,false);
   const es=publicMetadata("es",kind,DEFAULT_ORIGIN,false);
   assert.deepEqual(en.alternates.languages,es.alternates.languages);
@@ -14,9 +14,9 @@ test("localized canonical and hreflang are reciprocal, with a stable default",()
   assert.equal(es.openGraph.locale,"es_MX");
  }
 });
-test("only the twelve public bilingual pages are indexable in sitemap",()=>{
+test("only the sixteen public bilingual pages are indexable in sitemap",()=>{
  const paths=publicSitemap().map(item=>new URL(item.url).pathname).sort();
- assert.deepEqual(paths,["/en","/en/changes","/en/manifesto","/en/privacy","/en/professionals","/en/security","/en/terms","/es","/es/changes","/es/manifesto","/es/privacy","/es/professionals","/es/security","/es/terms"]);
+ assert.deepEqual(paths,["/en","/en/changes","/en/faq","/en/manifesto","/en/privacy","/en/professionals","/en/security","/en/terms","/es","/es/changes","/es/faq","/es/manifesto","/es/privacy","/es/professionals","/es/security","/es/terms"]);
  assert.deepEqual(publicMetadata("en","home",DEFAULT_ORIGIN,true).robots,{index:false,follow:false});
 });
 test("canonical origin is restricted to Melior HTTPS domains",()=>{
@@ -35,8 +35,9 @@ test("structured data describes the free invitation beta, not invented reviews",
  const en=productSchema("en")["@graph"].find(x=>x["@type"]==="WebApplication");
  assert.match(en.description,/life areas/);assert.match(en.description,/personal reset/);
  assert.equal(graph.find(x=>x["@type"]==="WebPage").inLanguage,"es");
- const faq=graph.find(x=>x["@type"]==="FAQPage");
- assert.equal(faq.mainEntity[0].name,"¿Qué es Melior?");assert.equal(faq.mainEntity.length,5);
+ assert.equal(graph.find(x=>x["@type"]==="FAQPage"),undefined);
+ const faq=faqSchema("es");
+ assert.equal(faq.mainEntity[0].name,"¿Qué es Melior?");assert.equal(faq.mainEntity.length,15);
 });
 test("all Supabase HTML mail templates have exactly one main landmark",()=>{
  const folder=new URL("../supabase/templates/",import.meta.url);
