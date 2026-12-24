@@ -5,6 +5,7 @@ import {PickUpIcon,OpenDayIcon,NotebookIcon,ReturnIcon,ThreeIcon,LockIcon} from 
 import {useReveal} from "@/components/use-reveal";
 import {usePreferences} from "@/components/preferences";
 import ProductFilm from "@/components/product-film";
+import RestartDemo from "@/components/restart-demo";
 import {LaunchNav,LaunchFooter} from "@/components/launch-nav";
 import {questions} from "@/lib/landing-faq";
 import {PRICE_NOTE,RESPONSE_NOTE} from "@/lib/access";
@@ -87,7 +88,7 @@ export default function Landing({local=false,localized=false}){
  <main id="main-content" tabIndex={-1}>
  <section className="launch-hero landing-hero"><div className="launch-heading">
  <p className="hero-kind">{s("Habit app with a private journal","App de hábitos con diario privado")}</p>
- <h1>{s("The habit app for after you’ve dropped them","La app de hábitos para cuando ya los dejaste")}</h1>
+ <h1>{s("The app for picking your habits back up","La app para retomar tus hábitos")}</h1>
  <p>{s("For people who start strong and drop it a few days later. Choose one small habit; miss a day and pick it back up, no guilt.","Para quien empieza con ganas y lo deja a los pocos días. Elige un hábito pequeño; si fallas, lo retomas sin culpa.")}</p>
  <a className="launch-primary hero-cta" href="/beta">{s("Request free access","Pedir acceso gratis")}<ArrowRight size={19} aria-hidden="true"/></a>
  <p className="hero-beta">{s("Invite-only beta","Beta por invitación")} · {s(...RESPONSE_NOTE)}</p>
@@ -97,7 +98,7 @@ export default function Landing({local=false,localized=false}){
  <p className="who-not">{s("It is probably not for you if you want to track fifteen habits at once, compete with friends or chase a perfect streak.","Probablemente no es para ti si quieres seguir quince hábitos a la vez, competir con amigos o presumir una racha perfecta.")}</p></section>
  <section tabIndex={-1} id="how" className="launch-section landing-section landing-how"><div className="landing-section-intro"><h2>{s("How it works","Cómo funciona")}</h2></div>
  <div className="how-layout"><ol className="how-steps">{steps.map(([en,sp,bodyEn,bodySp],i)=><li key={en} data-reveal=""><span className="how-number" aria-hidden="true">{i+1}</span><div><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></div></li>)}</ol>
- <figure className="hero-shot"><img src={"/landing/restart-"+(es?"es":"en")+".webp"} width={780} height={1184} loading="lazy" alt={s("The Reflect and restart screen in Melior: what got in the way, what was within your control and one small next step.","La pantalla Reflexiona y retoma de Melior: qué se interpuso, qué dependía de ti y un pequeño paso siguiente.")}/><figcaption>{s("Step 3 in the app, with sample answers.","El paso 3 en la app, con respuestas de ejemplo.")}</figcaption></figure></div>
+ <figure className="hero-shot"><RestartDemo s={s}/><figcaption>{s("Try step 3 with sample answers. Nothing is saved.","Prueba el paso 3 con respuestas de ejemplo. No se guarda nada.")}</figcaption></figure></div>
  <p className="how-away"><strong>{s("Away for a few days?","¿Dejaste de entrar unos días?")}</strong> {s("Nothing piles up. When you come back, Melior welcomes you and you can do the minimum, rest today or see what happened.","No se te acumula nada. Al volver, Melior te saluda y puedes hacer el mínimo, descansar hoy o ver qué pasó.")}</p>
  <p className="how-platforms"><a href="#platforms"><span><Laptop size={16} aria-hidden="true"/>{s("On the web today","En la web hoy")}</span><span><ApplePlatformIcon size={16}/>{s("iPhone app in development","App para iPhone en desarrollo")}</span></a></p>
  <ProductFilm/></section>

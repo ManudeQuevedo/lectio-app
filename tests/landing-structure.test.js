@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const ui=read("components/landing.jsx");
 test("the hero says what Melior is, with one action, in both languages",()=>{
  const hero=ui.slice(ui.indexOf('className="launch-hero'),ui.indexOf('id="who"'));
- assert.match(hero,/<h1>\{s\("The habit app for after you’ve dropped them","La app de hábitos para cuando ya los dejaste"\)\}<\/h1>/);
+ assert.match(hero,/<h1>\{s\("The app for picking your habits back up","La app para retomar tus hábitos"\)\}<\/h1>/);
  assert.equal((hero.match(/<a /g)||[]).length,1);
  assert.match(hero,/href="\/beta"/);
  assert.doesNotMatch(hero,/art of becoming|hero-chips/i);
@@ -44,4 +44,19 @@ test("price and response time show with the access buttons, and the sample shows
  for(const next of ['go("easier",true)','go("energy")','go("forgot")'])assert.ok(ui.includes(next),next);
  const app=read("components/life.jsx");
  for(const cause of ["distraction","time","energy"])assert.ok(app.includes('cause:"'+cause+'"'),cause);
+});
+test("step 3 is a working sample of the real restart form, in both languages, that saves nothing",()=>{
+ const demo=read("components/restart-demo.jsx"),app=read("components/life.jsx");
+ assert.match(ui,/<RestartDemo s=\{s\}\/>/);
+ for(const text of ["¿Qué se interpuso?","¿Qué dependía de ti?","Un pequeño paso en la próxima oportunidad","Guardar regreso"])assert.ok(demo.includes(text)&&app.includes(text),text);
+ assert.doesNotMatch(demo,/fetch\(|localStorage|sessionStorage/);
+});
+test("the reasons shown on the landing exist in the app, and old copies can still read them",async()=>{
+ const {CAUSES,FEELINGS,emptyLife,saveHabit,markHabit,validLife,lifeStats}=await import("../lib/life.js");
+ const demo=read("components/restart-demo.jsx"),app=read("components/life.jsx");
+ for(const id of FEELINGS){const label=app.match(new RegExp(id+':\\["[^"]+","([^"]+)"\\]'))?.[1];assert.ok(label&&demo.includes(label),id)}
+ const date="2026-12-20",state=saveHabit({life:emptyLife()},{title:"Leer",minimum:"Una página"},date);
+ const next=markHabit(state,state.life.habits[0].id,"missed",{cause:"grief",next:"Abrir el libro"},date),log=next.life.logs[0];
+ assert.equal(log.feeling,"grief");assert.ok(CAUSES.includes(log.cause));assert.ok(validLife(next.life));
+ assert.deepEqual(lifeStats(next,date,30).causes,{grief:1});
 });
