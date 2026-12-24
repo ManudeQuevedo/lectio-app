@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {seed,validState} from "../lib/reading.js";
-import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,habitStatus,identityLine,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
+import {saveHabit,markHabit,undoHabit,habitLog,activeHabits,needsReturn,todayHabit,nextPending,offerNext,habitStatus,stopForToday,resumeToday,setAskNext,identityLine,lifeStats,lifeXP,mergeLegacyCommitments} from "../lib/life.js";
 import {dashboardProgress} from "../lib/dashboard-progress.js";
 
 const day="2026-12-10",next="2026-12-11",later="2026-12-12";
@@ -90,11 +90,18 @@ for(const count of [1,2,3])test("with "+count+" active habits the day closes onl
 test("stopping records nothing and undo still targets what was just done",()=>{
  let s=trio(3);const [a,b]=activeHabits(s);
  s=markHabit(s,a.id,"minimum",{},day);
- const stopped={date:day,id:a.id,stopped:true};
- assert.equal(offerNext(s,day,stopped),null);
- assert.equal(s.life.logs.length,1);
- assert.equal(offerNext(s,next,stopped),null);
- assert.equal(todayHabit(s,next,stopped).id,a.id);
+ const pick={date:day,id:a.id},stopped=stopForToday(s,day);
+ assert.equal(offerNext(stopped,day,pick),null);
+ assert.equal(stopped.life,s.life);
+ assert.ok(validState(stopped));
+ assert.ok(offerNext(resumeToday(stopped),day,pick));
+ const tomorrow=markHabit(stopped,a.id,"minimum",{},next);
+ assert.ok(offerNext(tomorrow,next,{}));
+ const never=setAskNext(tomorrow,false);
+ assert.equal(offerNext(never,next,{}),null);
+ assert.ok(offerNext(setAskNext(never,true),next,{}));
+ assert.ok(validState(never));
+ assert.equal(validState({...s,today:{askNext:"no"}}),false);
  s=markHabit(s,b.id,"minimum",{},day);
  assert.equal(todayHabit(s,day).id,b.id);
  assert.equal(habitLog(undoHabit(s,b.id,day),a.id,day).status,"minimum");
