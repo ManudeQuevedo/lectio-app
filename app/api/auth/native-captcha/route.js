@@ -9,6 +9,8 @@ export function GET(request) {
   const query = new URL(request.url).searchParams;
   const lang = query.get("lang") === "es" ? "es" : "en";
   const theme = query.get("theme") === "dark" ? "dark" : "light";
+  // The feedback endpoint only accepts challenges issued with its own action.
+  const action = query.get("action") === "feedback" ? "feedback" : "";
   const key = process.env.LECTIO_TURNSTILE_SITE_KEY || "";
   const configured = /^0x[A-Za-z0-9_-]{10,100}$/.test(key);
   const nonce = randomBytes(18).toString("base64");
@@ -40,7 +42,7 @@ body {margin:0;padding:12px 8px;font:15px -apple-system,BlinkMacSystemFont,sans-
   window.meliorTurnstileReady = () => {
     try {
       window.turnstile.render("#challenge", {
-        sitekey: ${JSON.stringify(key)},
+        sitekey: ${JSON.stringify(key)},${action ? `\n        action: ${JSON.stringify(action)},` : ""}
         theme: ${JSON.stringify(theme)},
         language: ${JSON.stringify(lang)},
         size: "flexible",

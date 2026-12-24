@@ -7,6 +7,7 @@ import {usePreferences} from "@/components/preferences";
 import ProductFilm from "@/components/product-film";
 import {CARE_THERAPY} from "@/lib/care";
 import RestartDemo from "@/components/restart-demo";
+import Changelog from "@/components/changelog";
 import {LaunchNav,LaunchFooter} from "@/components/launch-nav";
 import {questions} from "@/lib/landing-faq";
 import {PRICE_NOTE,CARD_NOTE,RESPONSE_NOTE} from "@/lib/access";
@@ -112,6 +113,7 @@ export default function Landing({local=false,localized=false}){
  </section>
  <section className="launch-section landing-section founder-note" aria-labelledby="founder-title">{FOUNDER_PHOTO&&<img src={FOUNDER_PHOTO} alt={s("Manu, founder of Melior","Manu, fundador de Melior")} width="168" height="168" loading="lazy"/>}<h2 id="founder-title">{s(...FOUNDER_TITLE)}</h2><p>{s(...FOUNDER_STORY)}</p></section>
  <section id="platforms" className="launch-section landing-section landing-platforms" aria-labelledby="platforms-title"><div className="landing-section-intro"><h2 id="platforms-title">{s("Where you can use it","Dónde puedes usarla")}</h2></div><div className="platform-grid">{platforms.map(([Icon,en,sp,statusEn,statusSp,bodyEn,bodySp,status])=><article className="platform-card" key={status}><div className="platform-card-top"><Icon size={29} strokeWidth={1.5} aria-hidden="true"/><span className="platform-status" data-status={status}>{s(statusEn,statusSp)}</span></div><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></article>)}</div></section>
+ <Changelog s={s} language={language}/>
  <section id="questions" className="launch-section landing-section landing-questions" aria-labelledby="questions-title"><div className="landing-section-intro"><h2 id="questions-title">{s("Common questions about Melior","Preguntas frecuentes sobre Melior")}</h2></div><LandingFaq s={s}/></section>
  <section className="landing-cta"><div><h2>{s("Start with just one habit","Empieza con un solo hábito")}</h2><p>{s("Beta by invitation. In exchange for the free months, we ask for your honest feedback.","Beta por invitación. A cambio de los meses gratis, te pedimos tu opinión honesta.")}</p><a className="launch-primary" href="/beta">{s("Request free access","Pedir acceso gratis")}<ArrowRight size={19} aria-hidden="true"/></a><div className="cta-terms">{(([free,...later])=><><p className="cta-free">{free}.</p><p>{later.join(". ")}</p></>)(s(...PRICE_NOTE).split(". "))}<p>{s(...CARD_NOTE)}</p><p className="cta-reply">{s(...RESPONSE_NOTE)}</p></div></div></section>
  </main><LaunchFooter home local={local}/>
