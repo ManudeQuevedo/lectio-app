@@ -3,6 +3,7 @@ import AmbientToggle from "@/components/ambient-audio";
 import {Moon,Sun,ArrowUpRight,ArrowUp} from "lucide-react";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
+import {HELP_LINES} from "@/lib/help-lines";
 export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
  const {language,theme,setLanguage,setTheme}=usePreferences(),es=language==="es",s=(a,b)=>es?b:a;
  const [open,setOpen]=useState(false),headerRef=useRef(null),triggerRef=useRef(null),menuId=useId();
@@ -56,6 +57,11 @@ export function LaunchFooter({home=false,local=false}){
     <a href={base+"/privacy"}>{s("Privacy Notice","Aviso de privacidad")}</a><button className="text-left" onClick={()=>window.dispatchEvent(new Event("melior-cookie-settings"))}>{s("Cookie preferences","Preferencias de cookies")}</button>
    </nav>
   </div>
+  <section id="help" className="footer-help" aria-labelledby="help-title">
+   <h2 id="help-title">{s("Free help, right now","Ayuda gratuita, ahora mismo")}</h2>
+   <p>{s("If you or someone near you is in danger, call 911. Melior is not an emergency service.","Si tú o alguien cerca está en peligro, llama al 911. Melior no es un servicio de emergencia.")}</p>
+   <div className="footer-help-grid">{HELP_LINES.map(c=><div key={c.country[0]}><h3>{s(...c.country)}</h3><ul>{c.lines.map(l=><li key={l.name[0]}><span>{s(...l.name)}</span><a href={l.href} {...(l.href.startsWith("https")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{l.label}</a></li>)}</ul></div>)}</div>
+  </section>
   <div className="editorial-footer-colophon">
    <p className="editorial-footer-copyright">© Melior {new Date().getFullYear()} · {s("All rights reserved","Todos los derechos reservados")}</p>
    <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>{s("A project of","Un proyecto de")}</span><img src="/noctra-navbar-dark.svg" alt="Noctra Studio" width="118" height="31"/></a>
