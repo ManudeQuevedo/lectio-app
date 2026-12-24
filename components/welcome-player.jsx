@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Play,Pause,RotateCcw,Maximize2,Minimize2,Captions,CaptionsOff,ScrollText,Volume2,VolumeX,X} from "lucide-react";
+import {Play,Pause,RotateCcw,Maximize2,Minimize2,Captions,CaptionsOff,ScrollText,Volume2,VolumeX,X} from "@/components/icons";
 import {usePreferences} from "@/components/preferences";
 import {WELCOME_SCENES,welcomeAudio,welcomeCaption,welcomeDuration,welcomePositionIn,welcomeSceneAt} from "@/lib/welcome";
 const W=1920,H=1080,IDLE_MS=2500;

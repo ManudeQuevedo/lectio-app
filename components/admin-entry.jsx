@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {ShieldCheck} from "lucide-react";
+import {ShieldCheck} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {MfaEnrollmentDialog} from "@/components/mfa-enrollment-dialog";
 import {usePreferences} from "@/components/preferences";

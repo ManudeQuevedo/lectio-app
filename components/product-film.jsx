@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight,ChevronDown} from "lucide-react";
+import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight,ChevronDown} from "@/components/icons";
 import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
 import {usePreferences} from "@/components/preferences";
 

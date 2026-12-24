@@ -1,6 +1,6 @@
 "use client";
 import {cloneElement,useEffect,useId,useRef,useState} from "react";
-import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} from "lucide-react";
+import {ShieldCheck,Shield,UserRound,KeyRound,Mail,LogOut,BookOpen,Database} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Input,Select} from "@/components/ui/input";
 import VaultSecurity from "@/components/vault-security";

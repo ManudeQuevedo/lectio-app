@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {Users} from "lucide-react";
+import {Users} from "@/components/icons";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Badge} from "@/components/ui/badge";

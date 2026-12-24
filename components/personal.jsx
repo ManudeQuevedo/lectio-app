@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {Heart,Shield,Feather,BookHeart,Plus,Copy,Check,ChevronRight} from "lucide-react";
+import {Heart,Shield,Feather,BookHeart,Plus,Copy,Check,ChevronRight} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Modal} from "@/components/ui/modal";

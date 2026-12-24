@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {BookOpen,Target,RefreshCw,Brain,Heart,TrendingUp} from "lucide-react";
+import {BookOpen,Target,RefreshCw,Brain,Heart,TrendingUp} from "@/components/icons";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {usePreferences} from "@/components/preferences";

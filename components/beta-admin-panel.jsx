@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useId,useRef,useState} from "react";
-import {Mail,RefreshCw,ChevronLeft,ChevronRight} from "lucide-react";
+import {Mail,RefreshCw,ChevronLeft,ChevronRight} from "@/components/icons";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Select,Textarea} from "@/components/ui/input";

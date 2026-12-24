@@ -1,6 +1,6 @@
 "use client";
 import AmbientToggle from "@/components/ambient-audio";
-import {Moon,Sun,ArrowUpRight,ArrowUp} from "lucide-react";
+import {Moon,Sun,ArrowUpRight,ArrowUp} from "@/components/icons";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
 import {HELP_LINES} from "@/lib/help-lines";

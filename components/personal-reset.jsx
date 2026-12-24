@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {ArrowRight,Sparkles,Plus,Check,CalendarDays,Pause,Play,Pencil} from "lucide-react";
+import {ArrowRight,Sparkles,Plus,Check,CalendarDays,Pause,Play,Pencil} from "@/components/icons";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Input,Textarea,Select} from "@/components/ui/input";

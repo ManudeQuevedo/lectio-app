@@ -1,6 +1,6 @@
 "use client";
 import {useState,cloneElement} from "react";
-import {ArrowDown,ArrowUp,CalendarDays,Heart,Settings2,Sparkles,Plus,Check,PenLine} from "lucide-react";
+import {ArrowDown,ArrowUp,CalendarDays,Heart,Settings2,Sparkles,Plus,Check,PenLine} from "@/components/icons";
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Input,Select,Textarea,Checkbox} from "@/components/ui/input";

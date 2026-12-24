@@ -1,6 +1,6 @@
 "use client";
 import {useId,useRef,useState} from "react";
-import {ChevronDown,ArrowRight,Laptop,ShieldCheck,HeartHandshake} from "lucide-react";
+import {ChevronDown,ArrowRight,Laptop,ShieldCheck,HeartHandshake} from "@/components/icons";
 import {PickUpIcon,OpenDayIcon,NotebookIcon,ReturnIcon,ThreeIcon,LockIcon,VaultIcon,KeyIcon,ShieldIcon} from "@/components/landing-icons";
 import {useReveal} from "@/components/use-reveal";
 import {usePreferences} from "@/components/preferences";

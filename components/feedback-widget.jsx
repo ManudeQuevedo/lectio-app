@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
-import { Camera, Check, Loader2, MessageSquarePlus, X } from "lucide-react";
+import { Camera, Check, Loader2, MessageSquarePlus, X } from "@/components/icons";
 import { usePreferences } from "@/components/preferences";
 import { FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX, FEEDBACK_SCREENSHOT_MAX_BYTES } from "@/lib/feedback";
 

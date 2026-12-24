@@ -1,6 +1,6 @@
 "use client";
 import {createContext,useContext,useEffect,useRef,useState} from "react";
-import {Music2,VolumeX} from "lucide-react";
+import {Music2,VolumeX} from "@/components/icons";
 import {usePreferences} from "@/components/preferences";
 import {readOptionalPreference,writeOptionalPreference} from "@/lib/cookie-consent";
 import {afterNextPaint} from "@/lib/login-submit";

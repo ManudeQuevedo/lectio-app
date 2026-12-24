@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Sparkles, TrendingUp, Heart, Sprout } from "lucide-react";
+import { Sparkles, TrendingUp, Heart, Sprout } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";

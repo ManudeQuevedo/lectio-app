@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Shield, Search, KeyRound, Trash2, MessageSquare, ArrowLeft, LogOut, ShieldCheck } from "lucide-react";
+import { Shield, Search, KeyRound, Trash2, MessageSquare, ArrowLeft, LogOut, ShieldCheck } from "@/components/icons";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Card } from "@/components/ui/card";

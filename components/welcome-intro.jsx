@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import WelcomePlayer from "@/components/welcome-player";
-import {ArrowRight,Sun,Moon} from "lucide-react";
+import {ArrowRight,Sun,Moon} from "@/components/icons";
 import {Button} from "@/components/ui/button";
 import AmbientToggle from "@/components/ambient-audio";
 import {usePreferences} from "@/components/preferences";
