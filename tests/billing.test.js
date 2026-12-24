@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
-import {launchDate,addMonths,freeUntil,planFor,entitlement} from "../lib/billing.js";
+import {PRICES,hasOpenSubscription,launchDate,addMonths,freeUntil,planFor,entitlement} from "../lib/billing.js";
 import {stripeConfig,checkoutParams,verifyWebhook,subscriptionRow,cancelBeforeDeletion} from "../lib/stripe.js";
 
 const launch=new Date("2027-03-01T00:00:00Z"),early="2027-01-10T00:00:00Z",late="2027-04-01T00:00:00Z";
@@ -51,4 +51,12 @@ test("a canceled subscription grants no extra time and foreign ones are ignored"
 });
 test("account deletion does not touch billing while Stripe is not configured",async()=>{
  await cancelBeforeDeletion({from(){throw Error("queried")}},"u",{});
+});
+test("one subscription covers web and iPhone, so nobody is sold a second one",()=>{
+ assert.deepEqual(PRICES,{stripe:{beta:7900,regular:9900},apple:{beta:9900,regular:12900}});
+ for(const provider of ["stripe","apple"]){
+  const subscription={provider,status:"active"};
+  assert.equal(entitlement({createdAt:late,launch,subscription,now:new Date("2027-05-01")}).provider,provider);
+  assert.equal(hasOpenSubscription(subscription),true);
+ }
 });

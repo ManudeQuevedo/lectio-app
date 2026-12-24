@@ -5,9 +5,23 @@ Off during the beta: without the variables below, `/api/billing/*` answers 404 a
 ## Rules (lib/billing.js)
 
 - Beta user: account created before the launch date. Free for 6 months from sign-up, and never charged before launch.
-- Beta price MXN $79 a month, kept while subscribed. After a subscription ends, the next one is $99.
-- Everyone else: $99 a month, no free months.
+| Monthly, MXN | Web (Stripe) | iPhone (Apple) |
+| --- | --- | --- |
+| Beta user | $79 | $99 |
+| Regular | $99 | $129 |
+
+- The beta price is kept while subscribed. After a subscription ends, the next one is regular.
+- Accounts created after launch have no free months.
 - A lapsed account can still read and export its data. `canWrite` is false, but the app does not enforce it yet.
+
+## One subscription per account
+
+- Web and iPhone read the same `lectio_subscriptions` row. Whoever has `entitlement().canWrite` sees no paywall.
+- Web checkout answers 409 if a subscription is open, from either provider.
+- The iPhone app must read the account's entitlement before showing any buy button: the server cannot stop an Apple purchase.
+- Manage or cancel where it was bought. The web must send Apple subscribers to their Apple settings.
+- Apple allows access to a subscription bought on the web if the same subscription is also sold in the app (guideline 3.1.3(b)). Outside the US storefront the app must not point people to the web checkout.
+- Free months are granted by the server, so they need no Apple trial offer.
 
 ## Ready
 
