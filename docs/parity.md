@@ -29,6 +29,8 @@ iOS adds an optional daily reminder (off by default). On the web the same can be
 
 - [ ] 11. Feedback widget as on noctra.studio: floating button, drag-to-select screenshot (`components/feedback-widget.jsx`, `Views/DataViews.swift`). Tick once the iOS build passes and a report with a screenshot arrives from both apps.
 
+- [ ] 12. 3D muscle atlas with male/female body and calisthenics/gym suggestions (web: `components/anatomy-atlas.jsx`, `lib/anatomy.js`, models in `public/models`). iOS still shows the old view. Saved data is unchanged: atlas parts map to the same eight muscle groups.
+
 ## Platform features, no mirror planned
 
 Apple Calendar and Reminders (EventKit), Face ID, automatic step count from Motion & Fitness. The web keeps external calendars deferred and has its own step tracker.

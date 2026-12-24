@@ -9,7 +9,8 @@ const csp=[
  "object-src 'none'",
  "frame-ancestors 'none'",
  "form-action 'self' https://*.supabase.co",
- "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com"+(production?"":" 'unsafe-eval'"),
+ // 'wasm-unsafe-eval' only allows WebAssembly (the 3D anatomy models are meshopt-compressed), not JavaScript eval.
+ "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com"+(production?"":" 'unsafe-eval'"),
  "style-src 'self' 'unsafe-inline'",
  "img-src 'self' data: blob: https://*.googleusercontent.com",
  "font-src 'self' data:",
