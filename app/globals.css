@@ -163,20 +163,20 @@ body{
  .lectio-picker input::-webkit-calendar-picker-indicator{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;opacity:0;cursor:pointer;margin:0;padding:0}
  .lectio-picker input:disabled::-webkit-calendar-picker-indicator{cursor:not-allowed}
 }
-/* Custom dropdown surface when the browser supports native customizable select.
-   Other engines retain their accessible system picker with the same styled field. */
-@supports (appearance:base-select) and selector(::picker(select)){
- .lectio-select select,.lectio-select select::picker(select){appearance:base-select}
- .lectio-select select::picker-icon{display:none}
- .lectio-select select:open{border-color:var(--primary)}
- .lectio-select:has(select:open) .lectio-select-icon{transform:translateY(-50%) rotate(180deg)}
- .lectio-select select::picker(select){margin-block:5px;padding:5px;border:1px solid var(--control-edge);border-radius:var(--control-radius);background:var(--card);color:var(--foreground);box-shadow:0 12px 32px #17232b33;max-height:min(20rem,50dvh);overflow:auto;overscroll-behavior:contain}
- .lectio-select select option{display:flex;align-items:center;gap:8px;min-height:42px;padding:9px 10px;border-radius:6px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
- .lectio-select select option:is(:hover,:focus-visible){background:var(--muted);color:var(--foreground)}
- .lectio-select select option:checked{background:var(--secondary);color:var(--secondary-fg);font-weight:600}
- .lectio-select select option::checkmark{color:var(--primary)}
- .lectio-select select option:disabled{opacity:.55}
-}
+/* Brand dropdown (components/ui/select.jsx). */
+.lectio-select[data-custom] select{position:absolute;inset:0;opacity:0;pointer-events:none}
+.lectio-select-trigger{display:block;width:100%;text-align:start;padding-inline-end:42px;cursor:pointer}
+.lectio-select-trigger>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lectio-select-trigger[aria-expanded=true]{border-color:var(--primary);--field-ring:0 0 0 3px var(--control-focus)}
+.lectio-select:has([aria-expanded=true]) .lectio-select-icon{transform:translateY(-50%) rotate(180deg)}
+.lectio-select:has(.lectio-select-trigger:disabled) .lectio-select-icon{opacity:.55}
+.lectio-listbox{position:fixed;inset:auto;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--control-edge);border-radius:var(--control-radius);background:var(--card);color:var(--foreground);box-shadow:0 18px 44px -12px #216b6740,var(--lift-shadow);font-family:var(--font-sans);text-align:start}
+.lectio-listbox>[role=option]{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:9px 12px;border-radius:10px;font-size:.92rem;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+.lectio-listbox>[hidden]{display:none}
+.lectio-listbox>[data-active]{background:var(--muted)}
+.lectio-listbox>[aria-selected=true]{background:var(--secondary);color:var(--secondary-fg);font-weight:600}
+.lectio-listbox>[aria-disabled=true]{opacity:.55;cursor:default}
+.lectio-listbox svg{flex:none;color:var(--primary)}
 :is(.lectio-checkbox,.lectio-radio,input[type="checkbox"],input[type="radio"]):not([hidden]){
  appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;
  flex:0 0 22px;width:22px;height:22px;margin:0;border:1px solid var(--control-edge);
@@ -1063,14 +1063,13 @@ html[data-session="1"] .landing-pending,html:not([data-session="1"]) .session-pe
 .care-note{display:flex;gap:14px;align-items:flex-start;margin:0 0 40px;padding:18px 22px;border:1px solid var(--border);border-radius:18px;background:color-mix(in srgb,var(--card) 78%,transparent);line-height:1.7}
 .care-note svg{flex:none;margin-top:3px;color:var(--primary)}
 .care-note a,.footer-help a{color:var(--primary);text-decoration:underline;text-underline-offset:4px}
-.footer-help{scroll-margin-top:calc(var(--landing-nav-height) + 24px);border-top:1px solid var(--border);padding:24px 0 26px}
-.footer-help h2{font:400 1.4rem/1.2 var(--font-serif);margin:0 0 6px}
-.footer-help>p{margin:0 0 18px;font-size:.85rem;color:var(--muted-fg)}
-.footer-help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.footer-help h3{font-size:.9rem;font-weight:650;margin:0 0 6px}
-.footer-help ul{list-style:none;margin:0;padding:0;font-size:.82rem}
+.editorial-footer-help{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem;font-weight:600;color:var(--primary);cursor:pointer;scroll-margin-top:calc(var(--landing-nav-height) + 24px)}
+.footer-help>p{margin:0 0 18px;font-size:.9rem;color:var(--muted-fg)}
+.footer-help-grid{display:grid;gap:20px}
+.footer-help h3{font-size:.95rem;font-weight:650;margin:0 0 6px}
+.footer-help ul{list-style:none;margin:0;padding:0;font-size:.85rem}
 .footer-help li{display:flex;flex-direction:column;align-items:flex-start;padding:5px 0;color:var(--muted-fg)}
-.footer-help li a{display:inline-flex;align-items:center;min-height:36px;font-size:1rem;font-weight:600}
+.footer-help li a{display:inline-flex;align-items:center;min-height:44px;font-size:1.15rem;font-weight:600}
 
 /* Landing story player: one card in the brand's paper, teal and serif. */
 .player{margin:0;padding:10px;border:1px solid var(--border);border-radius:28px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 30px 70px -45px color-mix(in srgb,var(--primary) 70%,transparent);text-align:left}

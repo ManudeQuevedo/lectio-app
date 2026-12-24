@@ -1,6 +1,7 @@
 "use client";
 import AmbientToggle from "@/components/ambient-audio";
-import {Moon,Sun,ArrowUpRight,ArrowUp} from "@/components/icons";
+import {Moon,Sun,ArrowUpRight,ArrowUp,HeartHandshake} from "@/components/icons";
+import {Modal} from "@/components/ui/modal";
 import {useEffect,useId,useRef,useState} from "react";
 import {usePreferences} from "@/components/preferences";
 import {HELP_LINES} from "@/lib/help-lines";
@@ -34,6 +35,7 @@ export function LaunchNav({local=false,home=false,localized=false,kind="home"}){
 export function LaunchFooter({home=false,local=false}){
  const {language}=usePreferences(),es=language==="es",s=(en,sp)=>es?sp:en;
  const base="/"+language;
+ const [help,setHelp]=useState(false);
  const sections=[["how",s("How it works","Cómo funciona")],["what",s("Why it is different","Por qué es distinta")],["security",s("Privacy & security","Privacidad y seguridad")]];
  return <footer className="launch-footer landing-footer editorial-footer">
   <div className="editorial-footer-main">
@@ -41,6 +43,7 @@ export function LaunchFooter({home=false,local=false}){
     <a href={home?"#top":base} aria-label={s("Melior home","Inicio de Melior")} className="editorial-footer-logo"><span className="melior-vector melior-vector-full footer-melior" aria-hidden="true"/></a>
     <p className="editorial-footer-motto">{s("The art of becoming.","El arte de convertirte.")}</p>
     <a href="mailto:support@melior.live" className="editorial-footer-contact">{s("Get in touch","Contáctanos")} <ArrowUpRight size={15} aria-hidden="true"/></a>
+    <button id="help" type="button" className="editorial-footer-help" aria-haspopup="dialog" onClick={()=>setHelp(true)}><HeartHandshake size={18} aria-hidden="true"/>{s("Free help, right now","Ayuda gratuita, ahora mismo")}</button>
    </div>
    <nav className="editorial-footer-group" aria-label={s("Discover Melior","Conoce Melior")}>
     <h2>{s("Explore","Explora")}</h2>
@@ -58,15 +61,14 @@ export function LaunchFooter({home=false,local=false}){
     <a href={base+"/privacy"}>{s("Privacy Notice","Aviso de privacidad")}</a><button className="text-left" onClick={()=>window.dispatchEvent(new Event("melior-cookie-settings"))}>{s("Cookie preferences","Preferencias de cookies")}</button>
    </nav>
   </div>
-  <section id="help" className="footer-help" aria-labelledby="help-title">
-   <h2 id="help-title">{s("Free help, right now","Ayuda gratuita, ahora mismo")}</h2>
-   <p>{s("If you or someone near you is in danger, call 911. Melior is not an emergency service.","Si tú o alguien cerca está en peligro, llama al 911. Melior no es un servicio de emergencia.")}</p>
-   <div className="footer-help-grid">{HELP_LINES.map(c=><div key={c.country[0]}><h3>{s(...c.country)}</h3><ul>{c.lines.map(l=><li key={l.name[0]}><span>{s(...l.name)}</span><a href={l.href} {...(l.href.startsWith("https")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{l.label}</a></li>)}</ul></div>)}</div>
-  </section>
   <div className="editorial-footer-colophon">
    <p className="editorial-footer-copyright">© Melior {new Date().getFullYear()} · {s("All rights reserved","Todos los derechos reservados")}</p>
    <a className="noctra-credit" href="https://noctra.studio" target="_blank" rel="noopener noreferrer"><span>{s("A project of","Un proyecto de")}</span><img src="/noctra-navbar-dark.svg" alt="Noctra Studio" width="118" height="31"/></a>
    <a className="editorial-footer-top" href="#top"><span>{s("Back to top","Volver arriba")}</span><span className="editorial-footer-arrow"><ArrowUp size={17} aria-hidden="true"/></span></a>
   </div>
+  <Modal open={help} title={s("Free help, right now","Ayuda gratuita, ahora mismo")} onClose={()=>setHelp(false)} closeLabel={s("Close","Cerrar")}><div className="footer-help">
+   <p>{s("If you or someone near you is in danger, call 911. Melior is not an emergency service.","Si tú o alguien cerca está en peligro, llama al 911. Melior no es un servicio de emergencia.")}</p>
+   <div className="footer-help-grid">{HELP_LINES.map(c=><div key={c.country[0]}><h3>{s(...c.country)}</h3><ul>{c.lines.map(l=><li key={l.name[0]}><span>{s(...l.name)}</span><a href={l.href} {...(l.href.startsWith("https")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{l.label}</a></li>)}</ul></div>)}</div>
+  </div></Modal>
  </footer>
 }
