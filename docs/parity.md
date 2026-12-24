@@ -7,17 +7,19 @@ Checked against the code of `lectio-app` and `melior-ios` on 2026-12-24. Tick a 
 - [x] 1. Library: edit and delete books, categories, category/rating filters, sorting, editing reflections
 - [x] 2. Journal and daily life: private venting space (`vents`), rituals
 - [x] 3. Knowledge: idea connections, actions, recall and learning sources
-- [ ] 4. Wellbeing: medications, meals, exercise catalogue, life context
-- [ ] 5. Account: sign-up, create vault, password recovery, MFA enrolment, change email/password, delete account
-- [ ] 6. Data and support: export/import backup, feedback
-- [ ] 7. Progress and look: year recap, dashboard layout, XP and badges, palettes, ambient audio, onboarding plan
+- [x] 4. Wellbeing: medications, meals, exercise catalogue, life context
+- [x] 5. Account: sign-up, create vault, password recovery, MFA enrolment, change email/password, delete account
+- [x] 6. Data and support: export/import backup, feedback
+- [x] 7. Progress and look: year recap, dashboard layout, XP and badges, palettes, ambient audio, onboarding plan
+
+Not ported: the life context card and the wake-time/coffee card, which the web defines but never renders.
 
 If sign-up is added to iOS, account deletion must ship with it (App Store guideline 5.1.1(v)).
 
 ## Missing on the web
 
-- [ ] 8. Per-book daily reading goal with countdown timer
-- [ ] 9. Profile photo
+- [x] 8. Per-book daily reading goal with countdown timer
+- [x] 9. Profile photo
 
 ## Platform features, no mirror planned
 

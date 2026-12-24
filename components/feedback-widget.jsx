@@ -36,7 +36,7 @@ async function captureScreenBlob() {
  * Submits to `/api/feedback` with CSRF, honeypot, timing check, optional
  * screenshot (magic-byte verified server-side), and optional reply email.
  */
-export default function FeedbackWidget({ accessToken = "" }) {
+export default function FeedbackWidget({ accessToken = "", floating = true }) {
   const { language } = usePreferences();
   const say = (en, es) => (language === "es" ? es : en);
 
@@ -99,6 +99,18 @@ export default function FeedbackWidget({ accessToken = "" }) {
       setError("");
     }
   }, [status, setShot]);
+
+  // Other parts of the page can open the form as a prefilled suggestion.
+  useEffect(() => {
+    const suggest = e => {
+      setStatus("idle");
+      setKind("suggestion");
+      setMessage(current => current.trim() ? current : String(e.detail || ""));
+      openPanel();
+    };
+    window.addEventListener("melior-suggest", suggest);
+    return () => window.removeEventListener("melior-suggest", suggest);
+  }, [openPanel]);
 
   useEffect(() => {
     if (open) textareaRef.current?.focus();
@@ -201,7 +213,7 @@ export default function FeedbackWidget({ accessToken = "" }) {
 
   return (
     <div data-feedback-ignore="">
-      {!open && (
+      {!open && floating && (
         <button
           ref={triggerRef}
           type="button"

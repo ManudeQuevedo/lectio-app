@@ -9,6 +9,8 @@ import {MfaEnrollmentDialog} from "@/components/mfa-enrollment-dialog";
 import {usePreferences} from "@/components/preferences";
 import {useEntranceMotion} from "@/components/ui/motion";
 import {normalizeUsername,validUsername,validTotp} from "@/lib/account";
+import {ProfilePhotoSettings} from "@/components/profile-photo";
+import {writePhoto} from "@/lib/profile-photo";
 
 function Label({children,label}){return <label className="grid gap-1.5 text-sm">{label}{children}</label>}
 function useText(){const {language}=usePreferences();return (en,es)=>language==="es"?es:en}
@@ -57,6 +59,7 @@ export function AccountSettings({client,user,features,section}){
  const hide=group=>Boolean(section)&&section!==group;
  return <div className="grid gap-4">
  <section className="settings-section" hidden={hide("profile")}><h3 className="settings-heading"><UserRound size={18}/>{txt("Profile","Perfil")}</h3>
+ <ProfilePhotoSettings userId={user.id}/>
  <form className="grid gap-3" onSubmit={submit(async(v)=>{const name=String(v.fullName).trim();if(!name||name.length>100)throw Error();const {error}=await client.auth.updateUser({data:{full_name:name}});if(error)throw error},txt("Profile updated.","Perfil actualizado."))}>
   <Label label={txt("Full name","Nombre completo")}><Input name="fullName" autoComplete="name" maxLength={100} required defaultValue={user.user_metadata?.full_name||user.user_metadata?.name||""}/></Label><Button disabled={busy} type="submit" variant="outline">{txt("Save name","Guardar nombre")}</Button>
  </form>
@@ -91,7 +94,7 @@ export function AccountSettings({client,user,features,section}){
  <section className="danger-zone grid gap-3 rounded-[2px] border p-4" hidden={hide("account")}>
   <h3 className="danger-text text-sm font-semibold">{txt("Delete account","Eliminar mi cuenta")}</h3>
   <p className="text-xs leading-relaxed text-muted-foreground">{txt("Permanently delete your account, encrypted data, reflections and reminders. This cannot be undone.","Elimina permanentemente tu cuenta, datos cifrados, reflexiones y recordatorios. Esta acción no se puede deshacer.")}</p>
-  <Button type="button" variant="destructive" size="sm" className="w-fit" disabled={busy} onClick={()=>{const typed=prompt(txt(`Type "${user.email}" to confirm permanent deletion:`,`Escribe "${user.email}" para confirmar la eliminación permanente:`));if(typed?.trim().toLowerCase()!==String(user.email||"").toLowerCase())return;run(async()=>{const {data}=await client.auth.getSession();const token=data?.session?.access_token;if(!token)throw Error();const res=await fetch("/api/account",{method:"DELETE",headers:{Authorization:"Bearer "+token}});if(!res.ok){const result=await res.json().catch(()=>({}));if(result.error==="reauthentication_needed")throw {code:"delete_reauth"};throw Error()}await client.auth.signOut({scope:"local"});location.reload()},txt("Account deleted.","Cuenta eliminada."))}}>{txt("Delete my account","Eliminar mi cuenta")}</Button>
+  <Button type="button" variant="destructive" size="sm" className="w-fit" disabled={busy} onClick={()=>{const typed=prompt(txt(`Type "${user.email}" to confirm permanent deletion:`,`Escribe "${user.email}" para confirmar la eliminación permanente:`));if(typed?.trim().toLowerCase()!==String(user.email||"").toLowerCase())return;run(async()=>{const {data}=await client.auth.getSession();const token=data?.session?.access_token;if(!token)throw Error();const res=await fetch("/api/account",{method:"DELETE",headers:{Authorization:"Bearer "+token}});if(!res.ok){const result=await res.json().catch(()=>({}));if(result.error==="reauthentication_needed")throw {code:"delete_reauth"};throw Error()}try{writePhoto(user.id,"")}catch{}await client.auth.signOut({scope:"local"});location.reload()},txt("Account deleted.","Cuenta eliminada."))}}>{txt("Delete my account","Eliminar mi cuenta")}</Button>
  </section>
  {message&&!enrollment&&<p role={failed?"alert":"status"} className="sticky bottom-0 border border-border bg-card p-3 text-sm">{message}</p>}
  </div>
