@@ -24,7 +24,7 @@ export default function RestartDemo({s}){
  return <div ref={root} className="restart-demo" role="group" aria-label={s("Try “What happened?”: sample answers, nothing is saved.","Prueba “¿Qué pasó?”: respuestas de ejemplo, no se guarda nada.")}>
   {step==="form"?<form onSubmit={e=>{e.preventDefault();if(nextText.trim())go("saved")}}>
    <h3>{s("What happened?","¿Qué pasó?")}</h3>
-   <p className="restart-lead">{sensitive?s(...SENSITIVE_COPY[cause]):s("Begin again. One difficult day does not define you.","Vuelve a empezar. Un día difícil no te define.")}</p>
+   <p className="restart-lead">{sensitive?s(...SENSITIVE_COPY[cause]):s("Pick up from here. One difficult day does not define you.","Sigue desde aquí. Un día difícil no te define.")}</p>
    <label><span>{s("What got in your way?","¿Qué se interpuso?")}</span><Select value={cause} onChange={e=>{setCause(e.target.value);setNext(null)}}>{REASONS.map(value=><option key={value} value={value}>{s(...names[value])}</option>)}</Select></label>
    {sensitive?<>
     <Button type="button" onClick={()=>go("rest")}>{s("Rest today","Descansar hoy")}</Button>
