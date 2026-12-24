@@ -36,11 +36,12 @@ const pending=[
  ["Answer emails","Responder correos"],["Pay the electricity","Pagar la luz"],["Go to the gym","Ir al gym"],["Call mom","Llamar a mamá"],
  ["Study English","Estudiar inglés"],["Tidy the closet","Ordenar el clóset"],["Sleep earlier","Dormir temprano"]
 ];
+// Each reason gets the answer the app gives for it (see ResetForm in life.jsx). Nothing is scheduled or saved here.
+const times=["8:00","14:00","21:00"];
 // A cropped, working sample of Today: tapping it shows what the app asks of you, and how a habit is picked back up.
-const causes=[["No time","No me dio tiempo"],["No energy","Sin energía"],["I forgot","Se me olvidó"]];
 function TodayPreview({s}){
- // open -> (ask) -> rest, or stuck -> easier; "done" closes either path.
- const [state,setState]=useState("open"),[eased,setEased]=useState(false),done=state==="done",rest=state==="rest";
+ // open -> ask -> rest, or stuck -> forgot -> reminded | energy -> easier or rest | easier; "done" closes any path.
+ const [state,setState]=useState("open"),[eased,setEased]=useState(false),[time,setTime]=useState(times[0]),done=state==="done",rest=state==="rest";
  const root=useRef(null),card=useRef(null),touched=useRef(false),[play,setPlay]=useState(false);
  // On small screens the sample sits below the fold, so the entrance waits until it is seen.
  useEffect(()=>{
@@ -52,8 +53,12 @@ function TodayPreview({s}){
  // The tapped button may be gone after a step: keep keyboard users on the card.
  useEffect(()=>{if(touched.current&&!card.current.contains(document.activeElement))card.current.querySelector("button")?.focus({preventScroll:true})},[state]);
  const go=(next,easier=eased)=>{touched.current=true;setEased(easier);setState(next)};
- const choices=state==="ask"?[[["Rest today","Descansar hoy"],()=>go("rest")],[["What got in the way?","¿Qué se interpuso?"],()=>go("stuck")]]:state==="stuck"?causes.map(cause=>[cause,()=>go("easier",true)]):null;
- const note=done?(eased?s("You picked it back up. That counts.","Lo retomaste. Eso cuenta."):s("That was it. Close the app and go on.","Eso era todo. Cierra la app y sigue con tu día.")):rest?s("Resting counts too. See you tomorrow.","Descansar también cuenta. Mañana seguimos."):state==="ask"?s("Both are fine.","Las dos opciones valen."):state==="stuck"?s("What got in the way?","¿Qué se interpuso?"):state==="easier"?s("An easier step for today.","Un paso más fácil para hoy."):s("Try it: tap “Done” or “Not today?”. Nothing is saved.","Pruébalo: toca “Hecho” o “¿Hoy no?”. No se guarda nada.");
+ const choices=state==="ask"?[[["Rest today","Descansar hoy"],()=>go("rest")],[["What got in the way?","¿Qué se interpuso?"],()=>go("stuck")]]:state==="stuck"?[
+  [["No time","No me dio tiempo"],()=>go("easier",true)],
+  [["No energy","Sin energía"],()=>go("energy")],
+  [["I forgot","Se me olvidó"],()=>go("forgot")]
+ ]:state==="forgot"?times.map(hour=>[[hour,hour],()=>{setTime(hour);go("reminded")}]):state==="energy"?[[["Do the minimum","Hacer el mínimo"],()=>go("easier",true)],[["Rest today","Descansar hoy"],()=>go("rest")]]:null;
+ const note=done?(eased?s("You picked it back up. That counts.","Lo retomaste. Eso cuenta."):s("That was it. Close the app and go on.","Eso era todo. Cierra la app y sigue con tu día.")):rest?s("Resting counts too. See you tomorrow.","Descansar también cuenta. Mañana seguimos."):state==="ask"?s("Both are fine.","Las dos opciones valen."):state==="stuck"?s("What got in the way?","¿Qué se interpuso?"):state==="forgot"?s("When should we remind you?","¿A qué hora te aviso?"):state==="reminded"?s("In the app, a "+time+" reminder is set in Settings, with notifications on. Nothing is scheduled here.","En la app, el aviso de las "+time+" se pone en Configuraciones, con las notificaciones activadas. Aquí no se programa nada."):state==="energy"?s("Low energy? Do the minimum or rest today.","¿Sin energía? Haz el mínimo o descansa hoy."):state==="easier"?s("The short version counts.","La versión corta también cuenta."):s("Try it: tap “Done” or “Not today?”. Nothing is saved.","Pruébalo: toca “Hecho” o “¿Hoy no?”. No se guarda nada.");
  return <div ref={root} data-play={play?"":undefined} className="hero-today" role="group" aria-label={s("Try the Today screen: a sample habit, nothing is saved.","Prueba la pantalla Hoy: un hábito de ejemplo, no se guarda nada.")}><ul className="hero-pile" aria-hidden="true">{pending.map(([en,sp])=><li key={en}>{s(en,sp)}</li>)}</ul><div ref={card} className="hero-today-card" data-state={state}>
   <span className="hero-today-label">{s("Today","Hoy")}</span>
   <span className="hero-today-habit">{eased?s("Read one paragraph","Leer un párrafo"):s("Read one page","Leer una página")}</span>
@@ -99,7 +104,7 @@ export default function Landing({local=false,localized=false}){
  <section tabIndex={-1} id="what" className="launch-section landing-section landing-what"><div className="landing-section-intro"><h2>{s("Why it is different","Por qué es distinta")}</h2></div><div className="launch-feature-grid">{differences.map(([Icon,en,sp,bodyEn,bodySp])=><article key={en} data-reveal=""><Icon/><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></article>)}</div></section>
  <aside className="care-note" aria-label={s("What Melior is not","Lo que Melior no es")}><HeartHandshake size={22} aria-hidden="true"/><p><strong>{s("Melior does not replace a psychologist or psychiatrist.","Melior no sustituye a un psicólogo ni a un psiquiatra.")}</strong> {s("It is a personal space to write without judgment. It does not diagnose or treat addictions or any other condition.","Es un espacio personal para escribir sin juicios. No diagnostica ni trata adicciones ni ningún otro padecimiento.")} <a href="#help">{s("Free help lines","Líneas de ayuda gratuitas")}</a></p></aside>
  <section id="security" tabIndex={-1} className="launch-section landing-section landing-privacy" aria-labelledby="security-title">
- <div className="landing-section-intro"><p className="landing-section-label">{s("Privacy & security","Privacidad y seguridad")}</p><h2 id="security-title">{s("Your journal is encrypted on your device. Not even we can read it.","Tu diario se cifra en tu dispositivo. Ni nosotros podemos leerlo.")}</h2>
+ <div className="landing-section-intro"><p className="landing-section-label">{s("Privacy & security","Privacidad y seguridad")}</p><h2 id="security-title">{s("What you keep in your vault is encrypted on your device. Not even we can read it.","Lo que guardas en tu bóveda se cifra en tu dispositivo. Ni nosotros podemos leerlo.")}</h2>
  <a className="landing-text-link mt-3" href={"/"+language+"/security"}>{s("How it works, and what happens if you lose your keys","Cómo funciona, y qué pasa si pierdes tus claves")}<ArrowRight size={16} aria-hidden="true"/></a></div>
  </section>
  <section id="platforms" className="launch-section landing-section landing-platforms" aria-labelledby="platforms-title"><div className="landing-section-intro"><h2 id="platforms-title">{s("Where you can use it","Dónde puedes usarla")}</h2></div><div className="platform-grid">{platforms.map(([Icon,en,sp,statusEn,statusSp,bodyEn,bodySp,status])=><article className="platform-card" key={status}><div className="platform-card-top"><Icon size={29} strokeWidth={1.5} aria-hidden="true"/><span className="platform-status" data-status={status}>{s(statusEn,statusSp)}</span></div><h3>{s(en,sp)}</h3><p>{s(bodyEn,bodySp)}</p></article>)}</div></section>

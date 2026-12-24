@@ -20,6 +20,11 @@ test("privacy section reflects implemented vault and optional account MFA in bot
   assert.match(body,lang==="en"?/we cannot encrypt them for you/:/no podemos cifrarlos por ti/);
   assert.match(body,lang==="en"?/Database backups/:/respaldos de la base de datos/);
  }
+ // Landing, FAQ, Security and the notice give the same cut-off for readable older copies.
+ assert.match(security("en"),/accounts created before December 22, 2026/);
+ assert.match(security("es"),/cuentas creadas antes del 22 de diciembre de 2026/);
+ for(const lang of ["en","es"])assert.match(legal.privacy[lang].sections.flat().join(" "),lang==="en"?/before December 22, 2026/:/antes del 22 de diciembre de 2026/);
+ assert.match(read("lib/landing-faq.js"),/December 22, 2026[^]*22 de diciembre de 2026/);
  assert.match(read("lib/landing-faq.js"),/If you lose both, we cannot decrypt/);
  assert.match(read("components/launch-nav.jsx"),/\["security",s\("Privacy & security","Privacidad y seguridad"\)\]/);
 });
