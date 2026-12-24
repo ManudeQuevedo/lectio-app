@@ -5,38 +5,53 @@ import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
 import {PARTS,partOfMesh} from "@/lib/anatomy";
 
-const vertexShader=`varying vec3 vNormal;varying vec3 vWorld;varying vec3 vView;
-void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;vNormal=normalize(mat3(modelMatrix)*normal);vView=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
-const fragmentShader=`uniform vec3 base;uniform vec3 rim;uniform float fiberAmount;uniform vec2 fiber;uniform float opacity;uniform float glow;uniform vec4 hairline;
-varying vec3 vNormal;varying vec3 vWorld;varying vec3 vView;
-float hash(float n){return fract(sin(n)*43758.5453);}
+// _fiber is baked per vertex: occlusion, tendon amount, and coordinates across and along the muscle.
+const vertexShader=`attribute vec4 _fiber;uniform float baked;
+varying vec3 vNormal;varying vec3 vWorld;varying vec3 vView;varying vec4 vFiber;
+void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;vNormal=normalize(mat3(modelMatrix)*normal);vView=cameraPosition-w.xyz;
+ vFiber=mix(vec4(1.0,0.0,0.0,0.0),_fiber,baked);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const fragmentShader=`uniform vec3 base;uniform vec3 rim;uniform vec3 tendonColor;uniform float fiberAmount;uniform float tendonAmount;uniform float opacity;uniform float glow;uniform float shine;uniform float baked;uniform vec4 hairline;
+varying vec3 vNormal;varying vec3 vWorld;varying vec3 vView;varying vec4 vFiber;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void main(){
- // Hair: a smooth per-pixel hairline, high on the forehead and low at the nape.
+ // Hair and head: a smooth per-pixel edge, high on the forehead and low at the nape.
  if(hairline.w>0.5&&vWorld.y<mix(hairline.z,hairline.x,smoothstep(hairline.y-0.015,hairline.y+0.075,vWorld.z)))discard;
  vec3 n=normalize(vNormal);vec3 v=normalize(vView);if(dot(n,v)<0.0)n=-n;
- float key=max(dot(n,normalize(vec3(0.5,0.6,0.8))),0.0);
- float fill=max(dot(n,normalize(vec3(-0.7,0.2,-0.5))),0.0);
- float spec=pow(max(dot(reflect(-normalize(vec3(0.3,0.7,0.7)),n),v),0.0),24.0);
- // Striations run along the fibre direction, mirrored on each side of the body.
- vec2 p=vec2(abs(vWorld.x)+vWorld.z*0.5,vWorld.y);
- float across=dot(p,vec2(fiber.x,-fiber.y)/max(length(fiber),0.001));
- float wobble=sin(dot(p,fiber)*38.0)*0.9;
- float line=0.5+0.5*sin(across*1150.0+wobble+hash(floor(across*180.0))*2.0);
- float aa=clamp(1.0-fwidth(across*1150.0)*0.45,0.0,1.0);
- float stripes=mix(1.0,0.80+0.30*line,fiberAmount*aa);
- vec3 color=base*(0.30+0.78*key+0.28*fill)*stripes+spec*0.14;
- float fresnel=pow(1.0-max(dot(n,v),0.0),2.4);
- color+=rim*fresnel+base*glow;
+ // Fibre bundles of uneven width. Hair and head have no baked data, so they use world coordinates.
+ float across=mix(vWorld.x+vWorld.z*0.6,vFiber.z,baked);
+ float along=mix(vWorld.y,vFiber.w,baked);
+ float phase=across*1700.0+noise(vec2(across*160.0,along*22.0))*5.0;
+ float detail=clamp(1.0-fwidth(phase)*0.3,0.0,1.0)*fiberAmount*(1.0-vFiber.y*tendonAmount*0.7);
+ float bundle=0.5+0.5*sin(phase);
+ float grain=noise(vec2(across*520.0,along*60.0));
+ // Bump the normal from the fibre height so the grooves catch the light.
+ float height=(bundle*0.00042+grain*0.00028)*detail;
+ vec3 dpx=dFdx(vWorld),dpy=dFdy(vWorld),r1=cross(dpy,n),r2=cross(n,dpx);float det=dot(dpx,r1);
+ n=normalize(abs(det)*n-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));
+ vec3 keyDir=normalize(vec3(0.45,0.65,0.75)),fillDir=normalize(vec3(-0.75,0.15,-0.45)),backDir=normalize(vec3(0.6,0.3,-0.75));
+ float key=max(dot(n,keyDir)*0.85+0.15,0.0),fill=max(dot(n,fillDir),0.0),back=max(dot(n,backDir),0.0);
+ float sky=0.5+0.5*n.y;
+ float ao=mix(0.22,1.0,pow(clamp(vFiber.x,0.0,1.0),1.6));
+ vec3 albedo=mix(base,tendonColor,vFiber.y*tendonAmount);
+ albedo*=mix(1.0,0.78+0.3*bundle+0.14*(grain-0.5),detail);
+ vec3 color=albedo*(0.16+0.22*sky+0.92*key+0.22*fill+0.20*back)*ao;
+ vec3 h=normalize(keyDir+v);
+ color+=shine*(pow(max(dot(n,h),0.0),70.0)*0.35+pow(max(dot(n,h),0.0),12.0)*0.07)*ao;
+ float fresnel=pow(1.0-max(dot(n,v),0.0),2.6);
+ color+=rim*fresnel*ao+base*glow;
+ // Soft shoulder on highlights instead of clipping to flat white.
+ color=mix(color,vec3(1.0)-exp(-color*1.6),smoothstep(0.55,1.1,max(color.r,max(color.g,color.b))));
  gl_FragColor=vec4(color,clamp(opacity+fresnel*0.55*step(opacity,0.99),0.0,1.0));
  #include <colorspace_fragment>
 }`;
-function material(base,rim,{fiber=[1,0],fiberAmount=0,opacity=1}={}){
+function material(base,rim,{fiberAmount=0,opacity=1,tendon=0,tendonColor="#ffffff",shine=1,baked=false}={}){
  return new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:opacity<1,depthWrite:opacity>=1,
-  uniforms:{base:{value:new THREE.Color(base)},rim:{value:new THREE.Color(rim)},fiber:{value:new THREE.Vector2(...fiber)},fiberAmount:{value:fiberAmount},opacity:{value:opacity},glow:{value:0},hairline:{value:new THREE.Vector4()}}});
+  uniforms:{base:{value:new THREE.Color(base)},rim:{value:new THREE.Color(rim)},tendonColor:{value:new THREE.Color(tendonColor)},tendonAmount:{value:tendon},fiberAmount:{value:fiberAmount},shine:{value:shine},baked:{value:baked?1:0},opacity:{value:opacity},glow:{value:0},hairline:{value:new THREE.Vector4()}}});
 }
 const LOOK={
- blueprint:{muscle:"#1f6f8f",rim:"#7fe6ff",deep:"#144a63",bone:"#2b5a73",skin:"#1d5a74",head:"#2d6f8c",hair:"#0e3a52",selected:"#ffb347",hover:"#3fb3c9"},
- anatomy:{muscle:"#a8423a",rim:"#5b1c18",deep:"#7d3733",bone:"#cfc3a4",skin:"#c68d70",head:"#c48a6c",hair:"#2b1a12",selected:"#ffb02e",hover:"#d8685c"}
+ blueprint:{tendon:"#a9e4f2",muscle:"#1f6f8f",rim:"#7fe6ff",deep:"#144a63",bone:"#2b5a73",skin:"#1d5a74",head:"#2d6f8c",hair:"#0e3a52",selected:"#ffb347",hover:"#3fb3c9"},
+ anatomy:{tendon:"#e2d3b8",muscle:"#a53a33",rim:"#3d1411",deep:"#7d3733",bone:"#cfc3a4",skin:"#c68d70",head:"#c48a6c",hair:"#2b1a12",selected:"#ffb02e",hover:"#d8685c"}
 };
 
 export function createAnatomyScene(container,{onPick,onHover}){
@@ -139,12 +154,12 @@ export function createAnatomyScene(container,{onPick,onHover}){
   const s=state.style;
   for(const mesh of body.muscles){
    const {part}=mesh.userData,on=part&&part===state.selected,over=part&&part===state.hover,key=s+(on?"on":over?"over":"off");
-   set(mesh,key,()=>material(on?look.selected:over?look.hover:part?look.muscle:look.deep,look.rim,{fiber:part?PARTS[part].fiber:[1,0],fiberAmount:s==="anatomy"?1:.7}));
+   set(mesh,key,()=>material(on?look.selected:over?look.hover:part?look.muscle:look.deep,look.rim,{fiberAmount:s==="anatomy"?1:.75,tendon:on?.35:.85,tendonColor:look.tendon,baked:mesh.geometry.hasAttribute("_fiber")}));
    mesh.material.uniforms.glow.value=on?.18:0;
   }
-  for(const mesh of body.bones)set(mesh,s,()=>material(look.bone,look.rim));
-  set(body.head,s,()=>{const m=material(look.head,look.rim);m.side=THREE.DoubleSide;m.uniforms.hairline.value.copy(body.head.userData.hairline);return m});
-  body.hair.children.forEach(mesh=>set(mesh,s,()=>{const m=material(look.hair,look.rim,{fiber:[1,.15],fiberAmount:.8});m.side=THREE.DoubleSide;if(mesh.userData.hairline)m.uniforms.hairline.value.copy(mesh.userData.hairline);return m}));
+  for(const mesh of body.bones)set(mesh,s,()=>material(look.bone,look.rim,{shine:.4,baked:mesh.geometry.hasAttribute("_fiber")}));
+  set(body.head,s,()=>{const m=material(look.head,look.rim,{shine:.3});m.side=THREE.DoubleSide;m.uniforms.hairline.value.copy(body.head.userData.hairline);return m});
+  body.hair.children.forEach(mesh=>set(mesh,s,()=>{const m=material(look.hair,look.rim,{fiberAmount:.8,shine:.5});m.side=THREE.DoubleSide;if(mesh.userData.hairline)m.uniforms.hairline.value.copy(mesh.userData.hairline);return m}));
   set(body.skin,s,()=>{const m=material(look.skin,look.rim,{opacity:.2});return m});
   body.skin.visible=state.skin;
   draw();

@@ -1,7 +1,7 @@
 // Rebuilds public/models/*.glb from the open-anatomy-3d package (CC BY 4.0, see public/models/ATTRIBUTION.md).
 // Keeps skin, muscles, skeleton and eyes, and splits each upper arm into biceps (front) and triceps (back).
 // Dev-only dependencies, install them outside the app:
-//   npm i @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer open-anatomy-3d@0.1.0
+//   npm i @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer three-mesh-bvh three@0.188.0 open-anatomy-3d@0.1.0
 //   node scripts/build-anatomy-models.mjs <that node_modules dir> public/models
 import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
@@ -29,6 +29,49 @@ function components(prim){
  const groups=new Map();
  for(const [a,t] of tris){const r=find(a);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(index[t],index[t+1],index[t+2])}
  return [...groups.values()];
+}
+const THREE=await import(path.resolve(modules,"three/build/three.module.js"));
+const {MeshBVH}=await import(path.resolve(modules,"three-mesh-bvh/src/index.js"));
+const worldPoints=node=>{const scale=node.getScale(),shift=node.getTranslation(),pos=node.getMesh().listPrimitives()[0].getAttribute("POSITION"),p=[0,0,0];
+ return Array.from({length:pos.getCount()},(_,i)=>{pos.getElement(i,p);return new THREE.Vector3(p[0]*scale[0]+shift[0],p[1]*scale[1]+shift[1],p[2]*scale[2]+shift[2])})};
+// Principal axes of a point cloud, longest first (power iteration with deflation).
+function axes(points,centre){
+ const m=[0,0,0,0,0,0,0,0,0];
+ for(const q of points){const d=[q.x-centre.x,q.y-centre.y,q.z-centre.z];for(let i=0;i<3;i++)for(let j=0;j<3;j++)m[i*3+j]+=d[i]*d[j]/points.length}
+ return [0,1].map(()=>{let v=new THREE.Vector3(.3,1,.2);const M=new THREE.Matrix3().set(...m);for(let k=0;k<60;k++)v.applyMatrix3(M).normalize();
+  const value=v.dot(v.clone().applyMatrix3(M));for(let i=0;i<3;i++)for(let j=0;j<3;j++)m[i*3+j]-=value*v.getComponent(i)*v.getComponent(j);return {v,value}});
+}
+const step=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+// Cosine-weighted directions on a hemisphere, fixed so rebuilds are identical.
+const RAYS=Array.from({length:28},(_,i)=>{const r=Math.sqrt((i+.5)/28),a=i*2.399963;return new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),Math.sqrt(1-r*r))});
+
+// _FIBER per vertex: ambient occlusion, tendon amount, and the coordinates across and along the
+// fibres of that individual muscle. This is what gives each muscle its own shape and grain.
+function bake(doc,isMuscle){
+ const nodes=doc.getRoot().listNodes().filter(n=>n.getMesh()&&n.getName()!=="skin"&&!n.getName().startsWith("eye_"));
+ const data=nodes.map(node=>({node,points:worldPoints(node),prim:node.getMesh().listPrimitives()[0]}));
+ const soup=[];for(const d of data)for(const i of d.prim.getIndices().getArray())soup.push(d.points[i].x,d.points[i].y,d.points[i].z);
+ const all=new THREE.BufferGeometry();all.setAttribute("position",new THREE.Float32BufferAttribute(soup,3));
+ const bvh=new MeshBVH(all),ray=new THREE.Ray(),reach=.035,turn=new THREE.Quaternion(),up=new THREE.Vector3(0,0,1);
+ for(const {node,points,prim} of data){
+  const normals=prim.getAttribute("NORMAL"),n=new THREE.Vector3(),raw=[0,0,0],out=new Int16Array(points.length*4);
+  for(let v=0;v<points.length;v++){
+   normals.getElement(v,raw);n.fromArray(raw).normalize();turn.setFromUnitVectors(up,n);let blocked=0;
+   for(const dir of RAYS){ray.direction.copy(dir).applyQuaternion(turn);ray.origin.copy(points[v]).addScaledVector(n,.0012);const hit=bvh.raycastFirst(ray,THREE.DoubleSide);if(hit&&hit.distance<reach)blocked+=1-hit.distance/reach}
+   out[v*4]=Math.round((1-blocked/RAYS.length)*32767);
+  }
+  if(isMuscle(node.getName()))for(const ix of components(prim)){
+   const ids=[...new Set(ix)],own=ids.map(i=>points[i]),centre=own.reduce((s,q)=>s.add(q),new THREE.Vector3()).divideScalar(own.length);
+   const [long,wide]=axes(own,centre),along=own.map(q=>q.clone().sub(centre).dot(long.v));
+   const min=Math.min(...along),span=Math.max(...along)-min||1,slender=step(1.5,2.6,Math.sqrt(long.value/Math.max(wide.value,1e-12)));
+   const thin=new THREE.Vector3().crossVectors(long.v,wide.v);
+   ids.forEach((i,k)=>{const d=own[k].clone().sub(centre),t=(along[k]-min)/span;
+    out[i*4+1]=Math.round(slender*(1-step(.03,.2,Math.min(t,1-t)))*32767);
+    out[i*4+2]=Math.round(Math.max(-1,Math.min(1,d.dot(wide.v)+.6*d.dot(thin)))*32767);
+    out[i*4+3]=Math.round(Math.max(-1,Math.min(1,along[k]))*32767)});
+  }
+  prim.setAttribute("_FIBER",doc.createAccessor().setType("VEC4").setArray(out).setNormalized(true).setBuffer(doc.getRoot().listBuffers()[0]));
+ }
 }
 for(const sex of ["male","female"]){
  const doc=await io.read(path.join(root,"models",`anatomy-${sex}.glb`));
@@ -66,6 +109,10 @@ for(const sex of ["male","female"]){
  // Bones are only context behind the muscles, so they can carry far fewer triangles.
  const bones=new Set(catalog.filter(e=>e.system==="skeleton").map(e=>e.key));
  for(const node of doc.getRoot().listNodes())if(bones.has(node.getName()))for(const prim of node.getMesh().listPrimitives())simplifyPrimitive(prim,{simplifier:MeshoptSimplifier,ratio:.3,error:.002});
- await doc.transform(prune(),meshopt({encoder:MeshoptEncoder,level:"medium"}));
+ await doc.transform(prune());
+ const muscles=new Set(catalog.filter(e=>e.system==="muscles").map(e=>e.key));
+ bake(doc,name=>muscles.has(name)||/^(biceps|triceps)_/.test(name));
+ // _FIBER is already compact; leave it out of the lossy 14-bit quantization.
+ await doc.transform(meshopt({encoder:MeshoptEncoder,level:"medium",pattern:/^(POSITION|NORMAL)$/}));
  await io.write(path.join(out,`anatomy-${sex}.glb`),doc);
 }
