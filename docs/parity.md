@@ -27,6 +27,8 @@ If sign-up is added to iOS, account deletion must ship with it (App Store guidel
 
 iOS adds an optional daily reminder (off by default). On the web the same can be done with a reminder of your own.
 
+- [ ] 11. Feedback widget as on noctra.studio: floating button, drag-to-select screenshot (`components/feedback-widget.jsx`, `Views/DataViews.swift`). Tick once the iOS build passes and a report with a screenshot arrives from both apps.
+
 ## Platform features, no mirror planned
 
 Apple Calendar and Reminders (EventKit), Face ID, automatic step count from Motion & Fitness. The web keeps external calendars deferred and has its own step tracker.
