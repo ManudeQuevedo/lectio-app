@@ -29,7 +29,7 @@ export function AmbientProvider({children}){
  }
  useEffect(()=>{
   live.current=true;
-  const restore=e=>{if(!e.isTrusted||e.target?.closest?.("[data-ambient-toggle]")||document.querySelector(".landing-fixed-nav[data-home]"))return;let enabled=false;try{enabled=readOptionalPreference(KEY)==="yes"}catch{}if(enabled)void start();document.removeEventListener("click",restore);document.removeEventListener("keydown",restore)};
+  const restore=e=>{if(!e.isTrusted||e.target?.closest?.("[data-ambient-toggle]")||!document.querySelector("[data-ambient-toggle]"))return;let enabled=false;try{enabled=readOptionalPreference(KEY)==="yes"}catch{}if(enabled)void start();document.removeEventListener("click",restore);document.removeEventListener("keydown",restore)};
   const visibility=()=>{volume();const e=engine.current;if(!e)return;if(document.hidden){setTimeout(()=>{if(document.hidden&&engine.current===e)e.ctx.suspend().catch(()=>{})},500)}else if(requested.current)e.ctx.resume().catch(()=>{})};
   const filmSound=e=>{film.current=Boolean(e.detail);volume()};
   document.addEventListener("click",restore);document.addEventListener("keydown",restore);document.addEventListener("visibilitychange",visibility);window.addEventListener("melior-film-audio",filmSound);
