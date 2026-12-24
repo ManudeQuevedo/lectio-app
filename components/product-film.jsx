@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {Play,Pause,Volume2,VolumeX,RotateCcw,ArrowRight,ChevronDown} from "@/components/icons";
 import {drawFilm,sceneAt,filmAudio,FILM_LOGO,FILM_SECONDS,SCENES} from "@/lib/product-film";
 import {usePreferences} from "@/components/preferences";
+import {PRICE_NOTE,RESPONSE_NOTE} from "@/lib/access";
 
 function loadImages(){
  return Object.fromEntries([FILM_LOGO,...SCENES.flatMap(s=>s.grid||s.image||[])].map(src=>{const image=new Image();image.src=src;return [src,image]}));
@@ -118,7 +119,7 @@ export default function ProductFilm(){
    <button type="button" className="player-icon" onClick={()=>setMuted(v=>!v)} aria-label={muted?s("Turn sound on","Activar sonido"):s("Mute","Silenciar")} aria-pressed={!muted}>{muted?<VolumeX size={19}/>:<Volume2 size={19}/>}</button>
   </div>
   <div className="player-chapters" role="group" aria-label={s("Parts of the story","Partes de la historia")}>{chapters.map(c=><button type="button" key={c.id} aria-current={current.id===c.id?"true":undefined} onClick={()=>seek(c.start)}>{c.label}</button>)}</div>
-  <p className="film-ai-note">{s("The app uses no AI. This video's voice, music and illustrations were made with AI.","La app no usa IA. La voz, la música y las ilustraciones de este video sí se hicieron con IA.")}</p>
+  {scene.end&&<p className="access-note">{s(...PRICE_NOTE)}<br/>{s(...RESPONSE_NOTE)}</p>}
    <details className="player-story"><summary>{s("Read the story","Leer la historia")}<ChevronDown size={16} aria-hidden="true"/></summary>{SCENES.filter(x=>x.line[l]).map(x=><p key={x.id}>{x.line[l]}</p>)}<p className="player-note">{s("The dashboard is an illustrative demo.","El dashboard es una demostración ilustrativa.")}</p></details>
  </figure>
 }

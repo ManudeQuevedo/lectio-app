@@ -14,9 +14,9 @@ test("localized canonical and hreflang are reciprocal, with a stable default",()
   assert.equal(es.openGraph.locale,"es_MX");
  }
 });
-test("only the eight public bilingual pages are indexable in sitemap",()=>{
+test("only the ten public bilingual pages are indexable in sitemap",()=>{
  const paths=publicSitemap().map(item=>new URL(item.url).pathname).sort();
- assert.deepEqual(paths,["/en","/en/manifesto","/en/privacy","/en/terms","/es","/es/manifesto","/es/privacy","/es/terms"]);
+ assert.deepEqual(paths,["/en","/en/manifesto","/en/privacy","/en/security","/en/terms","/es","/es/manifesto","/es/privacy","/es/security","/es/terms"]);
  assert.deepEqual(publicMetadata("en","home",DEFAULT_ORIGIN,true).robots,{index:false,follow:false});
 });
 test("canonical origin is restricted to Melior HTTPS domains",()=>{

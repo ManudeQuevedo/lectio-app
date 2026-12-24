@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const ui=read("components/landing.jsx");
 test("the hero says what Melior is, with one action, in both languages",()=>{
  const hero=ui.slice(ui.indexOf('className="launch-hero'),ui.indexOf('id="who"'));
- assert.match(hero,/<h1>\{s\("The app for picking your habits back up","La app para retomar tus hábitos"\)\}<\/h1>/);
+ assert.match(hero,/<h1>\{s\("The habit app for after you’ve dropped them","La app de hábitos para cuando ya los dejaste"\)\}<\/h1>/);
  assert.equal((hero.match(/<a /g)||[]).length,1);
  assert.match(hero,/href="\/beta"/);
  assert.doesNotMatch(hero,/art of becoming|hero-chips/i);
@@ -35,4 +35,9 @@ test("the pile of pending things is decorative and rests behind one habit withou
  const css=read("app/globals.css");
  assert.match(css,/\.hero-pile li\{[^}]*opacity:\.5/);
  assert.match(css,/prefers-reduced-motion:reduce\)\{\n \.landing-page \*[^}]*animation:none!important/);
+});
+test("price and response time show with the access buttons, and the sample shows how to pick a habit back up",()=>{
+ assert.equal((ui.match(/s\(\.\.\.PRICE_NOTE\)/g)||[]).length,2);
+ assert.equal((ui.match(/s\(\.\.\.RESPONSE_NOTE\)/g)||[]).length,2);
+ for(const text of ["Descansar hoy","¿Qué se interpuso?","Leer un párrafo"])assert.ok(ui.includes(text),text);
 });
