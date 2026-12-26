@@ -6,7 +6,8 @@ import {Button} from "@/components/ui/button";
 import {Input,Select,Checkbox,Textarea} from "@/components/ui/input";
 import {Progress} from "@/components/ui/progress";
 import {usePreferences} from "@/components/preferences";
-import {fitnessOf,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,measureChanges,stepsOn,sessionsOn,loggedDays,weightDirection,fromStored,toStored,unitOf,TRACKABLE,MEASURES,GOALS,TARGETS,NOTES_MAX,MIN_WEIGH_INS,HEIGHT,bodyMassIndex} from "@/lib/fitness";
+import {fitnessOf,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,measureChanges,stepsOn,sessionsOn,loggedDays,weightDirection,fromStored,toStored,unitOf,TRACKABLE,MEASURES,GOALS,TARGETS,NOTES_MAX,MIN_WEIGH_INS,HEIGHT,bodyMassIndex,commitmentOf,saveFitnessCommitment,stopFitnessCommitment,keptDays,reviewOf,lastAdjustment,saveFitnessReview} from "@/lib/fitness";
+import {activeHabits,markHabit,habitLog,needsReturn} from "@/lib/life";
 import {weekDays} from "@/lib/activity";
 
 const NAMES={calories:["Calories","Calorías"],protein_g:["Protein","Proteína"],training:["Training","Entrenamiento"],steps:["Steps","Pasos"],sleep_hours:["Sleep","Sueño"],weight:["Weight","Peso"],measures:["Body measures","Medidas"],
@@ -38,7 +39,7 @@ const bar=(value,target,label)=>target&&value!==""&&value!==null?<Progress value
 // The quick log for one day. It holds only what the person edits, so saving never turns a blank into a zero.
 export function FitnessToday({state,date,today,onChange,onSetup,onWorkout}){
  const {s,i,f,units,has,number,shortDay}=useFitness(state),[draft,setDraft]=useState({}),[message,setMessage]=useState("");
- if(!f.consent)return <Card className="p-5"><h2 className="editorial-title text-2xl">FitnessOS</h2><p className="text-sm text-muted-foreground mt-2">{s("Log calories, protein, training, steps and sleep in one place. You choose what to track, and nothing is required.","Registra calorías, proteína, entrenamiento, pasos y sueño en un solo lugar. Tú eliges qué medir y nada es obligatorio.")}</p><Button className="mt-3" onClick={onSetup}><Plus/>{s("Set up","Configurar")}</Button></Card>;
+ if(!f.consent)return <Card className="p-5"><h2 className="editorial-title text-2xl">FitnessOS</h2><p className="text-sm text-muted-foreground mt-2">{s("Log calories, protein, training, steps and sleep in one place. You choose what to track and what you commit to.","Registra calorías, proteína, entrenamiento, pasos y sueño en un solo lugar. Tú eliges qué medir y a qué te comprometes.")}</p><Button className="mt-3" onClick={onSetup}><Plus/>{s("Set up","Configurar")}</Button></Card>;
  const log=f.daily_logs[date]||{},numeric=["calories","protein_g","steps","sleep_hours"].filter(has);
  const workouts=(state.activity?.workouts||[]).filter(x=>x.date===date).length;
  const initial={...Object.fromEntries(numeric.map(k=>[k,String(k==="steps"?stepsOn(state,date)??"":log[k]??"")])),trained:log.trained===undefined?"":String(log.trained),notes:log.notes||""};
@@ -62,6 +63,53 @@ export function FitnessToday({state,date,today,onChange,onSetup,onWorkout}){
    <div className="flex flex-wrap items-center gap-2"><Button type="submit" disabled={!dirty}>{s("Save","Guardar")}</Button>{has("training")&&<Button type="button" variant="outline" onClick={onWorkout}><Plus/>{s("Add workout details","Detallar entrenamiento")}</Button>}<span role="status" className="text-sm text-muted-foreground">{message}</span></div>
   </form></Card>;
 }
+
+// One non-negotiable, decided ahead: when, what, and the smallest version for a hard day.
+export function FitnessCommitment({state,date,onChange}){
+ const {s,f}=useFitness(state),[message,setMessage]=useState(""),[picked,setPicked]=useState("");
+ if(!f.consent)return null;
+ const habit=commitmentOf(state),habits=activeHabits(state),full=habits.length>=3;
+ const attempt=make=>{try{onChange(make());setMessage("")}catch{setMessage(failed(s))}};
+ if(!habit){
+  const create=!full&&!picked;
+  return <Card className="p-5"><h2 className="editorial-title text-2xl">{s("My commitment","Mi compromiso")}</h2><p className="text-sm text-muted-foreground">{s("Decide it once, so you don’t have to decide it every morning.","Decídelo una vez, para no decidirlo cada mañana.")}</p>
+   <form className="grid gap-3 mt-4" onSubmit={e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget));attempt(()=>saveFitnessCommitment(state,create?v:{habitId:picked||habits[0].id}))}}>
+    {habits.length>0&&<label className="grid gap-1 text-sm">{s("Use a habit you already have","Usa un hábito que ya tienes")}<Select value={full?picked||habits[0].id:picked} onChange={e=>setPicked(e.target.value)}>{!full&&<option value="">{s("No, make a new one","No, crear uno nuevo")}</option>}{habits.map(h=><option key={h.id} value={h.id}>{h.title}</option>)}</Select></label>}
+    {full&&<p className="text-xs text-muted-foreground">{s("You already have three active habits. Pick one, or pause one in Habits.","Ya tienes tres hábitos activos. Elige uno o pausa uno en Hábitos.")}</p>}
+    {create&&<><label className="grid gap-1 text-sm">{s("When","Cuándo")}<Input name="cue" required maxLength={200} placeholder={s("After I get up","Después de levantarme")}/></label>
+     <label className="grid gap-1 text-sm">{s("What I will do","Qué voy a hacer")}<Input name="title" required maxLength={100} placeholder={s("Put on gym clothes and go","Me pongo la ropa de gym y salgo")}/></label>
+     <label className="grid gap-1 text-sm">{s("On a hard day, at least","En un día malo, mínimo")}<Input name="minimum" required maxLength={200} placeholder={s("10 minutes","10 minutos")}/></label></>}
+    <div className="flex items-center gap-2"><Button type="submit">{s("I commit","Me comprometo")}</Button><span role="status" className="text-sm">{message}</span></div>
+   </form></Card>;
+ }
+ const log=habitLog(state,habit.id,date),open=habit.periods.some(p=>p.start<=date&&(p.end===null||date<=p.end));
+ const done=log?.status==="target"?s("Done. You kept your word.","Hecho. Cumpliste tu palabra."):log?.status==="minimum"?s("Minimum done. It counts.","Mínimo hecho. Cuenta."):"";
+ const adjustment=lastAdjustment(state,date);
+ return <Card className="p-5"><h2 className="editorial-title text-2xl">{s("My commitment","Mi compromiso")}</h2>
+  <p className="text-sm text-muted-foreground mt-2">{habit.cue}</p><p className="font-medium">{habit.title}</p><p className="text-sm">{s("Hard day: ","Día malo: ")}{habit.minimum}</p>
+  {adjustment&&<p className="text-sm mt-2">{s("Your adjustment: ","Tu ajuste: ")}{adjustment}</p>}
+  {open&&needsReturn(state,habit,date)&&<p className="text-sm mt-2">{s("Yesterday did not happen. Today is for coming back, even with the minimum.","Ayer no quedó. Hoy toca volver, aunque sea con el mínimo.")}</p>}
+  {done?<p role="status" className="mt-3 font-medium">{done}</p>:open&&<div className="flex flex-wrap gap-2 mt-3"><Button onClick={()=>attempt(()=>markHabit(state,habit.id,"target",{},date))}><Check/>{s("Done","Hecho")}</Button><Button variant="outline" onClick={()=>attempt(()=>markHabit(state,habit.id,"minimum",{},date))}>{s("I did the minimum","Hice el mínimo")}</Button></div>}
+  <div className="flex items-center gap-2 mt-2"><Button variant="ghost" size="sm" onClick={()=>attempt(()=>stopFitnessCommitment(state))}>{s("Change commitment","Cambiar compromiso")}</Button><span role="status" className="text-sm">{message}</span></div>
+ </Card>;
+}
+
+function WeeklyReview({state,date,onChange}){
+ const {s,f}=useFitness(state),[message,setMessage]=useState("");
+ const habit=commitmentOf(state),review=reviewOf(state,date),kept=keptDays(state,date),target=f.targets.training_sessions_per_week;
+ function save(e){
+  e.preventDefault();
+  try{onChange(saveFitnessReview(state,Object.fromEntries(new FormData(e.currentTarget)),date));setMessage(s("Saved.","Guardado."))}catch{setMessage(failed(s))}
+ }
+ return <Card className="p-5"><h2 className="editorial-title text-2xl">{s("Weekly review","Revisión de la semana")}</h2>
+  {habit&&<p className="text-sm mt-2">{s(`You kept your commitment ${kept} ${kept===1?"day":"days"} this week.`,`Cumpliste tu compromiso ${kept} ${kept===1?"día":"días"} esta semana.`)}{target?" "+s(`Your training goal is ${target}.`,`Tu meta de entrenos es ${target}.`):""}</p>}
+  <form className="grid gap-3 mt-3" onSubmit={save}>
+   <label className="grid gap-1 text-sm">{s("What got in the way?","¿Qué se atravesó?")}<Textarea name="blocker" rows={2} maxLength={NOTES_MAX} defaultValue={review?.blocker||""}/></label>
+   <label className="grid gap-1 text-sm">{s("What will you adjust?","¿Qué vas a ajustar?")}<Textarea name="adjustment" rows={2} maxLength={NOTES_MAX} defaultValue={review?.adjustment||""}/></label>
+   <div className="flex items-center gap-2"><Button type="submit">{s("Save review","Guardar revisión")}</Button><span role="status" className="text-sm">{message}</span></div>
+  </form></Card>;
+}
+export {WeeklyReview};
 
 const DIRECTION={toward:["In the direction of your goal.","Va en la dirección de tu objetivo."],steady:["Steady this week.","Estable esta semana."],away:["It moved the other way this week. One week does not set the trend.","Esta semana se movió hacia otro lado. Una semana no define la tendencia."]};
 

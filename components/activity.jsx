@@ -10,8 +10,8 @@ import {activityOf,weeklyActivity,dailySteps,drinksToday,coffeeDelay,recordSteps
 import {formatLocalDate,localeFor} from "@/lib/dates";
 import LocalizedDateInput from "@/components/localized-date";
 import ExerciseExplorer from "@/components/exercise-catalog";
-import {FitnessToday,FitnessProgress,FitnessGoals} from "@/components/fitness";
-import {fitnessOf} from "@/lib/fitness";
+import {FitnessToday,FitnessProgress,FitnessGoals,FitnessCommitment,WeeklyReview} from "@/components/fitness";
+import {fitnessOf,syncCommitment} from "@/lib/fitness";
 import {MUSCLES} from "@/lib/muscles";
 import dynamic from "next/dynamic";
 const AnatomyAtlas=dynamic(()=>import("@/components/anatomy-atlas"),{ssr:false});
@@ -38,7 +38,7 @@ export default function ActivityPage({state,date,onChange,tracker}){
  const submit=e=>{
   e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));try{
    let next;
-   if(modal.kind==="workout")next=saveWorkout(state,{id:modal.item.id,date:f.date,minutes:f.minutes,exercises:String(f.exercises).split(/\n/).map(x=>x.trim()).filter(Boolean)});
+   if(modal.kind==="workout")next=syncCommitment(saveWorkout(state,{id:modal.item.id,date:f.date,minutes:f.minutes,exercises:String(f.exercises).split(/\n/).map(x=>x.trim()).filter(Boolean)}),f.date);
    if(modal.kind==="steps")next=recordSteps(state,f.date,Number(f.count));
    if(modal.kind==="drink")next=saveDrink(state,{id:modal.item.id,date:f.date,time:f.time,type:f.type,ml:f.ml});
    if(modal.kind==="wake")next=setWake(state,f.date,f.time);
@@ -55,6 +55,7 @@ export default function ActivityPage({state,date,onChange,tracker}){
  <div role="tablist" aria-label="FitnessOS" className="flex gap-1">{tabs.map(([id,label])=><Button key={id} id={"fitness-tab-"+id} role="tab" size="sm" variant={tab===id?"secondary":"ghost"} aria-selected={tab===id} aria-controls={"fitness-panel-"+id} onClick={()=>setTab(id)}>{label}</Button>)}</div>
  {/* Today stays mounted so a half-typed log survives a look at another tab. */}
  <div role="tabpanel" id="fitness-panel-today" aria-labelledby="fitness-tab-today" hidden={tab!=="today"} className={tab==="today"?"grid gap-5":undefined}>
+  <FitnessCommitment state={state} date={selected} onChange={onChange}/>
   <FitnessToday key={selected} state={state} date={selected} today={date} onChange={onChange} onSetup={()=>setTab("goals")} onWorkout={()=>show("workout")}/>
   <Card className="p-5 activity-drink-card"><h2 className="editorial-title text-2xl flex items-center gap-2"><Droplets size={20}/>{s("Your drinks","Tus bebidas")}</h2><div className="activity-week-stats"><div><strong>{format(liquids.water,language)} ml</strong><span>{s("Plain water","Agua simple")}</span></div><div><strong>{format(liquids.ml,language)} ml</strong><span>{s("Total beverages","Bebidas registradas")}</span></div></div><div className="flex flex-wrap gap-2"><Button onClick={()=>onChange(saveDrink(state,{date:selected,time:nowTime(),type:"water",ml:250}))}><GlassWater/>{s("Water +250 ml","Agua +250 ml")}</Button><Button variant="outline" onClick={()=>show("drink")}><Plus/>{s("Other drink","Otra bebida")}</Button></div></Card>
   <Card className="p-5"><h2 className="editorial-title text-2xl mb-3">{s("Drinks history","Historial de bebidas")}</h2>{!liquids.entries.length?<p className="text-muted-foreground text-sm">{s("No drinks logged for this day.","No hay bebidas registradas para este día.")}</p>:liquids.entries.map(d=><div className="activity-list-row" key={d.id}><div className="min-w-0"><strong>{drinks[d.type][i]} · {d.ml} ml</strong><p className="text-xs text-muted-foreground">{d.time}</p>{advice[d.type]&&<p className="drink-advice">{advice[d.type][i]}</p>}</div><div className="flex"><Button variant="ghost" size="icon" aria-label={s("Edit drink","Editar bebida")} onClick={()=>show("drink",d)}><Pencil/></Button><Button variant="ghost" size="icon" aria-label={s("Remove drink","Eliminar bebida")} onClick={()=>remove("drinks",d.id)}><Trash2/></Button></div></div>)}<p className="text-xs text-muted-foreground mt-3">{s("Volume logged is not a measure of hydration status. No penalty or score for your choices.","El volumen registrado no mide tu estado de hidratación. No hay castigos ni puntuación por tus elecciones.")} <a className="underline" href="https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html" target="_blank" rel="noreferrer">CDC</a> · <a className="underline" href="https://www.cdc.gov/alcohol/about-alcohol-use/index.html" target="_blank" rel="noreferrer">{s("Alcohol risks","Riesgos del alcohol")}</a></p></Card>
@@ -62,6 +63,7 @@ export default function ActivityPage({state,date,onChange,tracker}){
  </div>
  {tab==="progress"&&<div role="tabpanel" id="fitness-panel-progress" aria-labelledby="fitness-tab-progress" className="grid gap-5">
   <FitnessProgress state={state} date={selected} onChange={onChange} onSetup={()=>setTab("goals")}/>
+  {fitness.consent&&<WeeklyReview key={selected} state={state} date={selected} onChange={onChange}/>}
   <Card className="p-5"><h2 className="editorial-title text-2xl">{s("Detailed workouts & steps","Entrenos detallados y pasos")}</h2><p className="text-sm text-muted-foreground">{periodLabel}</p><div className="activity-week-stats"><div><strong>{wk.workouts.length}</strong><span>{s("sessions","sesiones")}</span></div><div><strong>{wk.exercises}</strong><span>{s("exercises","ejercicios")}</span></div><div><strong>{wk.minutes}</strong><span>{s("minutes","minutos")}</span></div></div><div className="activity-step-chart" aria-label={s("Daily steps this week","Pasos diarios esta semana")}>{wk.days.map((day,j)=><div key={day} title={day+": "+wk.steps[j]}><span>{format(wk.steps[j],language)}</span><div className="activity-bar-track"><i style={{height:(wk.steps[j]/max*100)+"%"}}/></div><small>{new Date(day+"T12:00:00").toLocaleDateString(es?"es-MX":"en-US",{weekday:"short"})}</small></div>)}</div></Card>
   <Card className="p-5"><h2 className="editorial-title text-2xl mb-3">{s("Workout history","Historial de ejercicio")}</h2>{wk.workouts.length===0?<p className="text-muted-foreground text-sm">{s("No sessions logged for this week.","No hay sesiones registradas en esta semana.")}</p>:wk.workouts.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(w=><div className="activity-list-row" key={w.id}><div className="min-w-0"><strong className="break-words">{w.exercises.join(" · ")}</strong><p className="text-xs text-muted-foreground">{w.date} · {w.minutes} min</p></div><div className="flex"><Button variant="ghost" size="icon" aria-label={s("Edit workout","Editar sesión")} onClick={()=>show("workout",w)}><Pencil/></Button><Button variant="ghost" size="icon" aria-label={s("Remove workout","Eliminar sesión")} onClick={()=>remove("workouts",w.id)}><Trash2/></Button></div></div>)}</Card>
  </div>}

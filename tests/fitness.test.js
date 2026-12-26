@@ -4,7 +4,7 @@ import {validState} from "../lib/reading.js";
 import {recordSteps,saveWorkout} from "../lib/activity.js";
 import {saveHabit} from "../lib/life.js";
 import {moduleOn} from "../lib/modules.js";
-import {fitnessOf,validFitness,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,loggedDays,weightDirection,bodyMassIndex,measureChanges,fromStored,toStored,TRACKABLE} from "../lib/fitness.js";
+import {fitnessOf,validFitness,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,loggedDays,weightDirection,bodyMassIndex,commitmentOf,saveFitnessCommitment,stopFitnessCommitment,syncCommitment,keptDays,reviewOf,lastAdjustment,saveFitnessReview,measureChanges,fromStored,toStored,TRACKABLE} from "../lib/fitness.js";
 
 const base={version:1,books:[],entries:[],sessions:[],goal:10,yearGoal:12};
 const on=(extra={})=>setupFitness(base,{tracking:TRACKABLE,...extra},"2026-12-21");
@@ -115,4 +115,33 @@ test("body mass index uses the latest weigh-in and the WHO bands",()=>{
  assert.equal(bodyMassIndex(setupFitness(s,{tracking:["weight"],height_cm:""}),"2026-12-23"),null);
  assert.equal(bodyMassIndex(on(),"2026-12-23"),null);
  assert.throws(()=>on({height_cm:20}));
+});
+
+const commit=()=>saveFitnessCommitment(on(),{title:"Go to the gym",cue:"After I get up",minimum:"10 minutes"},"2026-12-21");
+
+test("a commitment is a real habit that logged training keeps",()=>{
+ let s=commit();
+ const habit=commitmentOf(s);
+ assert.equal(habit.cue,"After I get up");assert.equal(s.life.habits.length,1);assert.ok(validState(s));
+ s=saveDailyLog(s,"2026-12-21",{trained:false});
+ assert.equal(keptDays(s,"2026-12-23"),0);
+ s=saveDailyLog(s,"2026-12-22",{trained:true});
+ s=syncCommitment(saveWorkout(s,{id:"w",date:"2026-12-23",minutes:20,exercises:["Walk"]}),"2026-12-23");
+ assert.equal(keptDays(s,"2026-12-23"),2);
+ // A day before the habit existed is left alone instead of failing the save.
+ assert.doesNotThrow(()=>saveDailyLog(s,"2026-12-20",{trained:true}));
+ const stopped=stopFitnessCommitment(s);
+ assert.equal(commitmentOf(stopped),null);assert.equal(stopped.life.habits.length,1);
+ assert.equal(commitmentOf(saveFitnessCommitment(stopped,{habitId:habit.id})).id,habit.id);
+ assert.equal(clearFitness(s).life.habits.length,1);
+});
+
+test("the weekly review keeps one entry per week and carries the adjustment forward",()=>{
+ let s=saveFitnessReview(commit(),{blocker:"Work",adjustment:"Pack the bag the night before"},"2026-12-23");
+ s=saveFitnessReview(s,{blocker:"Late",adjustment:"Pack the bag"},"2026-12-27");
+ assert.deepEqual(s.life.fitness.reviews,[{week:"2026-12-21",blocker:"Late",adjustment:"Pack the bag"}]);
+ assert.equal(reviewOf(s,"2026-12-21").blocker,"Late");
+ assert.equal(lastAdjustment(s,"2026-12-23"),"");
+ assert.equal(lastAdjustment(s,"2026-12-29"),"Pack the bag");
+ assert.deepEqual(saveFitnessReview(s,{},"2026-12-23").life.fitness.reviews,[]);
 });
