@@ -889,6 +889,17 @@ body{
 .activity-preview-stats span,.activity-week-stats span{font-size:.75rem;color:var(--muted-foreground)}
 .activity-drink-card .activity-week-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
 .activity-big{font-size:3rem;display:block;line-height:1.15;margin:12px 0;font-variant-numeric:tabular-nums}
+.fitness-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end}
+.fitness-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 0;border-top:1px solid var(--border);font-size:.875rem}
+.fitness-row>strong{font-variant-numeric:tabular-nums;text-align:right}
+.fitness-row>[role=progressbar]{grid-column:1/-1}
+.fitness-week{display:flex;gap:10px;margin:8px 0 4px;font-size:11px;color:var(--muted-foreground)}
+.fitness-week span{display:grid;gap:3px;justify-items:center}
+.fitness-week i{width:16px;height:16px;border-radius:50%;border:1px solid var(--border)}
+.fitness-week i[data-on=true]{background:var(--primary);border-color:var(--primary)}
+.fitness-trend{width:100%;max-width:420px;height:auto;margin-top:12px}
+.fitness-trend polyline{fill:none;stroke:var(--primary);stroke-width:2;stroke-linejoin:round}
+.fitness-trend circle{fill:var(--primary)}
 .activity-step-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:20px}
 .activity-step-chart>div{display:grid;gap:4px;text-align:center;font-size:10px;overflow:hidden}
 .activity-bar-track{height:66px;border-bottom:1px solid var(--border);display:flex;align-items:end;justify-content:center}
