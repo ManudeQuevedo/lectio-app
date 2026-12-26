@@ -4,7 +4,7 @@ import {validState} from "../lib/reading.js";
 import {recordSteps,saveWorkout} from "../lib/activity.js";
 import {saveHabit} from "../lib/life.js";
 import {moduleOn} from "../lib/modules.js";
-import {fitnessOf,validFitness,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,measureChanges,fromStored,toStored,TRACKABLE} from "../lib/fitness.js";
+import {fitnessOf,validFitness,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,loggedDays,weightDirection,measureChanges,fromStored,toStored,TRACKABLE} from "../lib/fitness.js";
 
 const base={version:1,books:[],entries:[],sessions:[],goal:10,yearGoal:12};
 const on=(extra={})=>setupFitness(base,{tracking:TRACKABLE,...extra},"2026-12-21");
@@ -80,4 +80,28 @@ test("deleting keeps Movement, and logged data keeps Wellbeing visible",()=>{
  assert.equal(moduleOn({...s,activity:undefined},"wellbeing"),true);
  s=clearFitness(s);
  assert.deepEqual(fitnessOf(s).daily_logs,{});assert.equal(s.life.fitness.consent,"");assert.equal(s.activity.steps.length,1);
+});
+
+test("changing goal and targets keeps the history",()=>{
+ let s=saveDailyLog(on({goal:"lose_fat",targets:{calories:2000}}),"2026-12-21",{calories:2100});
+ s=saveBody(s,"2026-12-21",{weight:80});
+ const again=setupFitness(s,{tracking:["weight"],goal:"build_muscle",targets:{protein_g:150}});
+ assert.deepEqual(again.life.fitness.daily_logs,s.life.fitness.daily_logs);
+ assert.deepEqual(again.life.fitness.body_metrics,s.life.fitness.body_metrics);
+ assert.deepEqual(again.life.fitness.targets,{protein_g:150});
+});
+
+test("any record marks its day, and only those",()=>{
+ let s=saveDailyLog(on(),"2026-12-21",{calories:1800});
+ s=saveWorkout(s,{id:"w",date:"2026-12-23",minutes:20,exercises:["Walk"]});
+ assert.deepEqual(loggedDays(s,"2026-12-24"),[true,false,true,false,false,false,false]);
+});
+
+test("the weight direction follows the chosen goal without grading it",()=>{
+ assert.equal(weightDirection("lose_fat",-0.4),"toward");
+ assert.equal(weightDirection("build_muscle",-0.4),"away");
+ assert.equal(weightDirection("lose_fat",0),"steady");
+ assert.equal(weightDirection("maintain",0.3),"toward");
+ assert.equal(weightDirection("",1),null);
+ assert.equal(weightDirection("lose_fat",null),null);
 });

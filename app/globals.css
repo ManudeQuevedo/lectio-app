@@ -891,10 +891,12 @@ body{
 .activity-big{font-size:3rem;display:block;line-height:1.15;margin:12px 0;font-variant-numeric:tabular-nums}
 .fitness-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end}
 .fitness-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 0;border-top:1px solid var(--border);font-size:.875rem}
-.fitness-row>strong{grid-column:1/-1;font-variant-numeric:tabular-nums}
-.fitness-dots{display:flex;gap:4px}
-.fitness-dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--border)}
-.fitness-dots i[data-on=true]{background:var(--primary);border-color:var(--primary)}
+.fitness-row>strong{font-variant-numeric:tabular-nums;text-align:right}
+.fitness-row>[role=progressbar]{grid-column:1/-1}
+.fitness-week{display:flex;gap:10px;margin:8px 0 4px;font-size:11px;color:var(--muted-foreground)}
+.fitness-week span{display:grid;gap:3px;justify-items:center}
+.fitness-week i{width:16px;height:16px;border-radius:50%;border:1px solid var(--border)}
+.fitness-week i[data-on=true]{background:var(--primary);border-color:var(--primary)}
 .fitness-trend{width:100%;max-width:420px;height:auto;margin-top:12px}
 .fitness-trend polyline{fill:none;stroke:var(--primary);stroke-width:2;stroke-linejoin:round}
 .fitness-trend circle{fill:var(--primary)}
