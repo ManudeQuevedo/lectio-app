@@ -4,7 +4,7 @@ import {validState} from "../lib/reading.js";
 import {recordSteps,saveWorkout} from "../lib/activity.js";
 import {saveHabit} from "../lib/life.js";
 import {moduleOn} from "../lib/modules.js";
-import {fitnessOf,validFitness,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,loggedDays,weightDirection,measureChanges,fromStored,toStored,TRACKABLE} from "../lib/fitness.js";
+import {fitnessOf,validFitness,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,loggedDays,weightDirection,bodyMassIndex,measureChanges,fromStored,toStored,TRACKABLE} from "../lib/fitness.js";
 
 const base={version:1,books:[],entries:[],sessions:[],goal:10,yearGoal:12};
 const on=(extra={})=>setupFitness(base,{tracking:TRACKABLE,...extra},"2026-12-21");
@@ -104,4 +104,15 @@ test("the weight direction follows the chosen goal without grading it",()=>{
  assert.equal(weightDirection("maintain",0.3),"toward");
  assert.equal(weightDirection("",1),null);
  assert.equal(weightDirection("lose_fat",null),null);
+});
+
+test("body mass index uses the latest weigh-in and the WHO bands",()=>{
+ let s=saveBody(on({height_cm:175}),"2026-12-21",{weight:82.4});
+ assert.deepEqual(bodyMassIndex(s,"2026-12-23"),{value:26.9,date:"2026-12-21",band:"above"});
+ for(const [weight,band] of [[56,"low"],[56.7,"balanced"],[76.2,"balanced"],[76.6,"above"],[91.9,"high"],[107.2,"higher"]])
+  assert.equal(bodyMassIndex(saveBody(s,"2026-12-22",{weight}),"2026-12-23").band,band);
+ assert.equal(bodyMassIndex(setupFitness(s,{tracking:["weight"]}),"2026-12-23").value,26.9);
+ assert.equal(bodyMassIndex(setupFitness(s,{tracking:["weight"],height_cm:""}),"2026-12-23"),null);
+ assert.equal(bodyMassIndex(on(),"2026-12-23"),null);
+ assert.throws(()=>on({height_cm:20}));
 });

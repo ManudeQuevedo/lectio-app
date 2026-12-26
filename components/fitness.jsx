@@ -6,7 +6,7 @@ import {Button} from "@/components/ui/button";
 import {Input,Select,Checkbox,Textarea} from "@/components/ui/input";
 import {Progress} from "@/components/ui/progress";
 import {usePreferences} from "@/components/preferences";
-import {fitnessOf,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,measureChanges,stepsOn,sessionsOn,loggedDays,weightDirection,fromStored,toStored,unitOf,TRACKABLE,MEASURES,GOALS,TARGETS,NOTES_MAX,MIN_WEIGH_INS} from "@/lib/fitness";
+import {fitnessOf,setupFitness,saveDailyLog,saveBody,clearFitness,weekInputs,weightTrend,measureChanges,stepsOn,sessionsOn,loggedDays,weightDirection,fromStored,toStored,unitOf,TRACKABLE,MEASURES,GOALS,TARGETS,NOTES_MAX,MIN_WEIGH_INS,HEIGHT,bodyMassIndex} from "@/lib/fitness";
 import {weekDays} from "@/lib/activity";
 
 const NAMES={calories:["Calories","Calorías"],protein_g:["Protein","Proteína"],training:["Training","Entrenamiento"],steps:["Steps","Pasos"],sleep_hours:["Sleep","Sueño"],weight:["Weight","Peso"],measures:["Body measures","Medidas"],
@@ -65,6 +65,25 @@ export function FitnessToday({state,date,today,onChange,onSetup,onWorkout}){
 
 const DIRECTION={toward:["In the direction of your goal.","Va en la dirección de tu objetivo."],steady:["Steady this week.","Estable esta semana."],away:["It moved the other way this week. One week does not set the trend.","Esta semana se movió hacia otro lado. Una semana no define la tendencia."]};
 
+// [state, one thing to do]
+const BMI={
+ low:[["Your body may need more fuel","Tu cuerpo podría necesitar más energía"],["Check that you are eating enough, and talk it over with a health professional.","Revisa que estés comiendo suficiente y platícalo con un profesional de salud."]],
+ balanced:[["In balance","En buen equilibrio"],["Keep what already works for you.","Sostén lo que ya te está funcionando."]],
+ above:[["A good moment to move a little more","Buen momento para moverte un poco más"],["Start with one thing: a 10-minute walk today.","Empieza con una cosa: una caminata de 10 minutos hoy."]],
+ high:[["Your health would welcome a first step","Tu salud agradecería un primer paso"],["Walk 10 minutes today, and consider booking a check-up.","Camina 10 minutos hoy y considera agendar un chequeo."]],
+ higher:[["Worth doing with support","Vale la pena hacerlo acompañado"],["A doctor or dietitian can build a plan with you, at your pace.","Un médico o nutriólogo puede armar contigo un plan, a tu ritmo."]]
+};
+
+function BodyMass({state,date,onSetup}){
+ const {s,i,f,number,shortDay}=useFitness(state),bmi=bodyMassIndex(state,date);
+ return <section className="mt-5"><h3 className="font-serif text-xl">{s("Body mass index","Índice de masa corporal")}</h3>
+  {!f.height_cm?<p className="text-sm text-muted-foreground">{s("Add your height to see it.","Agrega tu estatura para verlo.")} <button type="button" className="underline" onClick={onSetup}>{s("Add height","Agregar estatura")}</button></p>
+  :!bmi?<p className="text-sm text-muted-foreground">{s("Log a weigh-in to see it.","Registra un pesaje para verlo.")}</p>
+  :<><strong className="activity-big">{number(bmi.value)}</strong><p className="font-medium">{BMI[bmi.band][0][i]}</p><p className="text-sm">{BMI[bmi.band][1][i]}</p>
+   <p className="text-xs text-muted-foreground mt-2">{s("With your weigh-in from","Con tu pesaje del")} {shortDay(bmi.date)}. {s("The WHO reference range for adults is 18.5 to 24.9. It compares weight with height, does not tell muscle from fat and is not a diagnosis. It does not apply under 20 or during pregnancy.","El rango de referencia de la OMS para adultos es de 18.5 a 24.9. Compara peso con estatura, no distingue músculo de grasa y no es un diagnóstico. No aplica a menores de 20 ni en embarazo.")} <a className="underline" href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight" target="_blank" rel="noreferrer">{s("WHO","OMS")}</a></p></>}
+ </section>;
+}
+
 function BodyForm({state,date,onChange}){
  const {s,i,f,units,has,shortDay}=useFitness(state),[message,setMessage]=useState("");
  const keys=[...(has("weight")?["weight"]:[]),...(has("measures")?MEASURES:[])];
@@ -87,7 +106,8 @@ export function FitnessProgress({state,date,onChange,onSetup}){
  const {s,i,f,units,has,number,shortDay,locale}=useFitness(state);
  if(!f.consent)return <Card className="p-5"><p className="text-sm text-muted-foreground">{s("Set up FitnessOS to see your week against your own targets.","Configura FitnessOS para ver tu semana frente a tus propias metas.")}</p><Button className="mt-3" variant="outline" onClick={onSetup}>{s("Set up","Configurar")}</Button></Card>;
  const rows=weekInputs(state,date),days=loggedDays(state,date),count=days.filter(Boolean).length,trend=weightTrend(state,date),measures=has("measures")?measureChanges(state,date):[];
- const direction=weightDirection(f.goal,trend.change);
+ // Losing weight is not praised when it is already under the reference range.
+ const direction=f.goal==="lose_fat"&&bodyMassIndex(state,date)?.band==="low"?null:weightDirection(f.goal,trend.change);
  const change=x=>(x>0?"+":"")+number(x);
  const summary=r=>{
   if(!r.logged)return s("No data","Sin datos");
@@ -101,6 +121,7 @@ export function FitnessProgress({state,date,onChange,onSetup}){
   {rows.map(r=><div key={r.key} className="fitness-row"><span>{NAMES[r.key][i]}</span><strong>{summary(r)}</strong>{r.target&&r.logged?<Progress value={(r.key==="training"?r.total:r.average)/r.target*100} aria-label={NAMES[r.key][i]}/>:null}</div>)}
   {has("weight")&&<section className="mt-5"><h3 className="font-serif text-xl">{s("Weight","Peso")}</h3>{trend.current.average===null?<p className="text-sm text-muted-foreground">{s("No weigh-ins this week.","Sin pesajes esta semana.")}</p>:<><strong className="activity-big">{number(fromStored("weight",trend.current.average,units))} {unitOf("weight",units)}</strong><p className="text-sm text-muted-foreground">{s("Weekly average","Promedio semanal")} · {trend.current.count} {s(trend.current.count===1?"weigh-in":"weigh-ins",trend.current.count===1?"pesaje":"pesajes")}</p><p className="text-sm">{trend.change===null?s(`To compare weeks, log ${MIN_WEIGH_INS} weigh-ins in each.`,`Para comparar semanas, registra ${MIN_WEIGH_INS} pesajes en cada una.`):change(fromStored("weight",trend.change,units))+" "+unitOf("weight",units)+" "+s("vs. the week before.","vs. la semana anterior.")+(direction?" "+DIRECTION[direction][i]:"")}</p></>}<Trend weeks={trend.weeks} units={units} label={s("Weekly average weight, last 8 weeks","Peso promedio semanal, últimas 8 semanas")}/></section>}
   {measures.length>0&&<section className="mt-5"><h3 className="font-serif text-xl">{s("Measures","Medidas")}</h3>{measures.map(m=><div key={m.key} className="activity-list-row"><span>{NAMES[m.key][i]}</span><span className="text-right"><strong>{number(fromStored(m.key,m.latest.value,units))} {unitOf(m.key,units)}</strong><small className="block text-muted-foreground">{shortDay(m.latest.date)}{m.previous&&" · "+change(Math.round((fromStored(m.key,m.latest.value,units)-fromStored(m.key,m.previous.value,units))*10)/10)+" "+s("since","desde")+" "+shortDay(m.previous.date)}</small></span></div>)}</section>}
+  {has("weight")&&<BodyMass state={state} date={date} onSetup={onSetup}/>}
   <BodyForm key={date} state={state} date={date} onChange={onChange}/>
  </Card>;
 }
@@ -109,14 +130,16 @@ const DEFAULT_TRACKING=["calories","protein_g","training","steps","sleep_hours",
 // Goal, targets and what to show. Changing any of them never touches what was already logged.
 export function FitnessGoals({state,onChange}){
  const {s,i,f,units}=useFitness(state),[message,setMessage]=useState("");
+ const shownHeight=f.height_cm?String(Math.round(f.height_cm/(units==="imperial"?2.54:1)*10)/10):"";
  function save(e){
   e.preventDefault();const form=new FormData(e.currentTarget),tracking=form.getAll("tracking");
   if(!tracking.length||!f.consent&&!form.get("consent")){setMessage(s("Choose at least one thing and accept to continue.","Elige al menos una cosa y acepta para continuar."));return}
-  try{onChange(setupFitness(state,{tracking,units:form.get("units"),goal:form.get("goal"),targets:Object.fromEntries(Object.keys(TARGETS).map(k=>[k,form.get("target-"+k)??""]))}));setMessage(s("Saved.","Guardado."))}catch{setMessage(failed(s))}
+  try{onChange(setupFitness(state,{tracking,units:form.get("units"),goal:form.get("goal"),height_cm:form.get("height")===shownHeight?undefined:form.get("height")===""?"":Number(form.get("height"))*(units==="imperial"?2.54:1),targets:Object.fromEntries(Object.keys(TARGETS).map(k=>[k,form.get("target-"+k)??""]))}));setMessage(s("Saved.","Guardado."))}catch{setMessage(failed(s))}
  }
  return <Card className="p-5"><h2 className="editorial-title text-2xl">{s("Goals","Objetivos")}</h2><p className="text-sm text-muted-foreground">{s("Change them whenever you like. Your history stays.","Cámbialos cuando quieras. Tu historial se queda.")}</p>
-  <form key={JSON.stringify([f.goal,f.targets,f.tracking,f.units])} className="grid gap-4 mt-4" onSubmit={save}>
+  <form key={JSON.stringify([f.goal,f.targets,f.tracking,f.units,f.height_cm])} className="grid gap-4 mt-4" onSubmit={save}>
    <label className="grid gap-1.5 text-sm">{s("Your main goal","Tu objetivo principal")}<Select name="goal" defaultValue={f.goal||""}><option value="">{s("Prefer not to choose","Prefiero no elegir")}</option>{GOALS.map(k=><option key={k} value={k}>{GOAL_NAMES[k][i]}</option>)}</Select></label>
+   <label className="grid gap-1.5 text-sm">{s("Height (optional, for body mass index)","Estatura (opcional, para el índice de masa corporal)")+" ("+(units==="imperial"?"in":"cm")+")"}<Input name="height" type="number" inputMode="decimal" step="any" min={units==="imperial"?39.4:HEIGHT[0]} max={units==="imperial"?98.4:HEIGHT[1]} defaultValue={shownHeight}/></label>
    <fieldset className="grid gap-2"><legend className="text-sm font-medium mb-2">{s("Your targets (all optional)","Tus metas (todas opcionales)")}</legend><div className="fitness-fields">{Object.entries(TARGETS).map(([k,[min,max]])=><label key={k} className="grid gap-1 text-sm">{NAMES[k][i]}<small className="text-muted-foreground">{k==="training_sessions_per_week"?s("sessions per week","sesiones por semana"):k==="steps"?s("per day","al día"):unitOf(k,units)+" "+s("per day","al día")}</small><Input name={"target-"+k} type="number" inputMode="decimal" step="any" min={min} max={max} defaultValue={f.targets[k]??""}/></label>)}</div><p className="text-xs text-muted-foreground">{s("Melior never calculates a target for you.","Melior nunca calcula una meta por ti.")}</p></fieldset>
    <details open={!f.consent}><summary className="text-sm cursor-pointer">{s("What do you want to track?","¿Qué quieres medir?")}</summary><div className="grid gap-2 mt-3">{TRACKABLE.map(k=><label key={k} className="flex! flex-row! items-center gap-2"><Checkbox name="tracking" value={k} defaultChecked={f.consent?f.tracking.includes(k):DEFAULT_TRACKING.includes(k)}/>{NAMES[k][i]}</label>)}<label className="grid gap-1.5 text-sm mt-2">{s("Units","Unidades")}<Select name="units" defaultValue={units}><option value="metric">kg · cm</option><option value="imperial">lb · in</option></Select></label></div></details>
    {!f.consent&&<label className="flex! flex-row! items-start gap-2 text-sm"><Checkbox name="consent"/><span>{s("I agree to save this. Food, sleep, weight and measures may reveal health information. It is saved encrypted in your vault, goes into your backups and you can delete it.","Acepto que se guarde. Comida, sueño, peso y medidas pueden revelar información de salud. Se guarda cifrado en tu bóveda, entra en tus respaldos y puedes borrarlo.")} <a className="underline" href="/privacy" target="_blank" rel="noreferrer">{s("Privacy notice","Aviso de privacidad")}</a></span></label>}

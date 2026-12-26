@@ -31,7 +31,7 @@ iOS adds an optional daily reminder (off by default). On the web the same can be
 
 - [x] 12. 3D muscle atlas with male/female body and calisthenics/gym suggestions (web: `components/anatomy-atlas.jsx`, `lib/anatomy.js`, models in `public/models`). iOS bundles the same scene and data with `scripts/build-atlas.sh`; run it again after changing the atlas. Saved data is unchanged: atlas parts map to the same eight muscle groups.
 
-- [ ] 13. FitnessOS inside the exercise section (tabs Today, Progress, Goals): quick daily log with target bars, days logged, week vs targets, weight direction, goals editor (`lib/fitness.js`, `components/fitness.jsx`; iOS `Core/Fitness.swift`, `Views/FitnessViews.swift`). Saved in `life.fitness`; training and steps also read from `activity`. Tick once the iOS build passes and both apps read each other's data.
+- [ ] 13. FitnessOS inside the exercise section (tabs Today, Progress, Goals): quick daily log with target bars, days logged, week vs targets, weight direction, goals editor, body mass index with friendly states (`lib/fitness.js`, `components/fitness.jsx`; iOS `Core/Fitness.swift`, `Views/FitnessViews.swift`). Saved in `life.fitness`; training and steps also read from `activity`. Tick once the iOS build passes and both apps read each other's data.
 
 ## Platform features, no mirror planned
 
