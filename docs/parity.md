@@ -31,6 +31,8 @@ iOS adds an optional daily reminder (off by default). On the web the same can be
 
 - [x] 12. 3D muscle atlas with male/female body and calisthenics/gym suggestions (web: `components/anatomy-atlas.jsx`, `lib/anatomy.js`, models in `public/models`). iOS bundles the same scene and data with `scripts/build-atlas.sh`; run it again after changing the atlas. Saved data is unchanged: atlas parts map to the same eight muscle groups.
 
+- [ ] 13. FitnessOS inside Wellbeing: daily inputs, week summary, weight trend and measures (`lib/fitness.js`, `components/fitness.jsx`; iOS `Core/Fitness.swift`, `Views/FitnessViews.swift`). Saved in `state.fitness`; training and steps are read from `activity`. Tick once the iOS build passes and both apps read each other's data.
+
 ## Platform features, no mirror planned
 
 Apple Calendar and Reminders (EventKit), Face ID, automatic step count from Motion & Fitness. The web keeps external calendars deferred and has its own step tracker.

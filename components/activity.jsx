@@ -10,6 +10,7 @@ import {activityOf,weeklyActivity,dailySteps,drinksToday,coffeeDelay,recordSteps
 import {formatLocalDate,localeFor} from "@/lib/dates";
 import LocalizedDateInput from "@/components/localized-date";
 import ExerciseExplorer from "@/components/exercise-catalog";
+import Fitness from "@/components/fitness";
 import {MUSCLES} from "@/lib/muscles";
 import dynamic from "next/dynamic";
 const AnatomyAtlas=dynamic(()=>import("@/components/anatomy-atlas"),{ssr:false});
@@ -48,6 +49,7 @@ export default function ActivityPage({state,date,onChange,tracker}){
  const currentSteps=steps.count+(selected===date?tracker.estimate:0),max=Math.max(1,...wk.steps);
  return <div className="activity-page grid gap-5">
  <div className="flex flex-wrap items-center justify-between gap-3"><Field label={s("Date","Fecha")}><LocalizedDateInput value={selected} max={date} language={language} onChange={e=>{if(e.target.value)setSelected(e.target.value)}}/></Field><Button onClick={()=>show("workout")}><Plus/>{s("Log workout","Registrar ejercicio")}</Button></div>
+ <Fitness state={state} date={selected} onChange={onChange} onWorkout={()=>show("workout")}/>
  <div className="activity-top-grid">
  <Card className="p-5"><h2 className="editorial-title text-2xl">{s("This week","Semana seleccionada")}</h2><p className="text-sm text-muted-foreground">{periodLabel}</p><div className="activity-week-stats"><div><strong>{wk.workouts.length}</strong><span>{s("sessions","sesiones")}</span></div><div><strong>{wk.exercises}</strong><span>{s("exercises","ejercicios")}</span></div><div><strong>{wk.minutes}</strong><span>{s("minutes","minutos")}</span></div></div><div className="activity-step-chart" aria-label={s("Daily steps this week","Pasos diarios esta semana")}>{wk.days.map((day,j)=><div key={day} title={day+": "+wk.steps[j]}><span>{format(wk.steps[j],language)}</span><div className="activity-bar-track"><i style={{height:(wk.steps[j]/max*100)+"%"}}/></div><small>{new Date(day+"T12:00:00").toLocaleDateString(es?"es-MX":"en-US",{weekday:"short"})}</small></div>)}</div></Card>
  <Card className="p-5 activity-drink-card"><h2 className="editorial-title text-2xl flex items-center gap-2"><Droplets size={20}/>{s("Your drinks","Tus bebidas")}</h2><div className="activity-week-stats"><div><strong>{format(liquids.water,language)} ml</strong><span>{s("Plain water","Agua simple")}</span></div><div><strong>{format(liquids.ml,language)} ml</strong><span>{s("Total beverages","Bebidas registradas")}</span></div></div><div className="flex flex-wrap gap-2"><Button onClick={()=>onChange(saveDrink(state,{date:selected,time:nowTime(),type:"water",ml:250}))}><GlassWater/>{s("Water +250 ml","Agua +250 ml")}</Button><Button variant="outline" onClick={()=>show("drink")}><Plus/>{s("Other drink","Otra bebida")}</Button></div></Card>
